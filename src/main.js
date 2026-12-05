@@ -1,4 +1,5 @@
 import './style.css';
+import { startWebAuth } from './web-auth.js';
 
 const tg = window.Telegram?.WebApp;
 
@@ -307,9 +308,13 @@ async function loadFeed() {
 document.querySelector('#refresh-wallet').addEventListener('click', loadWallet);
 document.querySelector('#refresh-ranges').addEventListener('click', loadRanges);
 
-loadRanges();
-loadFeed();
-loadWallet();
+if (tg?.Serverless?.call) {
+  loadRanges();
+  loadFeed();
+  loadWallet();
 
-rangesTimer = setInterval(loadRanges, 180000);
-feedTimer = setInterval(loadFeed, 7000);
+  rangesTimer = setInterval(loadRanges, 180000);
+  feedTimer = setInterval(loadFeed, 7000);
+} else {
+  startWebAuth();
+}

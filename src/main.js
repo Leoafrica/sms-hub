@@ -24,7 +24,7 @@ document.querySelector('#app').innerHTML = `
     <div class="topbar-actions"><div class="status"><span></span> System online</div><button id="menu-toggle" class="menu-toggle" aria-label="Open menu" aria-expanded="false"><i></i><i></i><i></i></button></div>
   </header>
 
-  <nav id="side-menu" class="side-menu" aria-hidden="true"><div class="menu-heading"><strong>MRLEO DIGITAL Menu</strong><button id="menu-close" aria-label="Close menu">×</button></div><button class="menu-link active" data-go="home">Main Menu</button><button class="menu-link" data-go="numbers">Get Number</button><button class="menu-link" data-go="radar">Radar Feed</button><button class="menu-link" data-go="top-users">Top Users</button><button class="menu-link" data-go="withdrawals">Withdrawals</button><button class="menu-link menu-signout" id="menu-signout">Sign Out</button></nav><div id="menu-backdrop" class="menu-backdrop"></div>
+  <nav id="side-menu" class="side-menu" aria-hidden="true"><div class="menu-heading"><strong>MRLEO DIGITAL Menu</strong><button id="menu-close" aria-label="Close menu">×</button></div><button class="menu-link active" data-go="home">Main Menu</button><button class="menu-link" data-go="numbers">Get Number</button><button class="menu-link" data-go="radar">Radar Feed</button><button class="menu-link" data-go="top-users">Top Users</button><button class="menu-link" data-go="withdrawals">Withdrawals</button><button class="menu-link" data-go="announcements">Announcements</button><button class="menu-link" data-go="help">Help Centre</button><button class="menu-link" id="theme-toggle">Toggle dark mode</button><button class="menu-link menu-signout" id="menu-signout">Sign Out</button></nav><div id="menu-backdrop" class="menu-backdrop"></div>
   <main>
     <div class="screen active" id="screen-home" data-screen="home">
     <section class="welcome">
@@ -77,6 +77,7 @@ document.querySelector('#app').innerHTML = `
         <div class="loading">Loading available apps...</div>
       </div>
       <div id="range-browser" hidden>
+        <input id="country-search" class="feature-search" type="search" placeholder="Search country or range...">
         <button id="back-to-services" class="back-services">← All apps</button>
         <div id="selected-service-title" class="selected-service-title"></div>
         <div id="ranges" class="range-list">
@@ -110,6 +111,7 @@ document.querySelector('#app').innerHTML = `
         </div>
         <span class="live-label">LIVE</span>
       </div>
+      <input id="radar-search" class="feature-search" type="search" placeholder="Filter by country or app...">
       <div id="feed" class="feed-list">
         <div class="loading">Loading live activity...</div>
       </div>
@@ -117,6 +119,8 @@ document.querySelector('#app').innerHTML = `
 
     </div>
     <div class="screen" id="screen-top-users" data-screen="top-users"><section class="panel"><div class="section-heading"><div><p class="eyebrow">COMMUNITY</p><h2>Top Users</h2></div><span class="live-label">OTP RANKING</span></div><div id="top-users-list" class="feed-list"><div class="loading">Loading rankings...</div></div></section></div>
+    <div class="screen" id="screen-announcements" data-screen="announcements"><section class="panel"><div class="section-heading"><div><p class="eyebrow">UPDATES</p><h2>Announcements</h2></div><button class="refresh" id="refresh-announcements">Refresh</button></div><div id="announcement-admin" hidden class="announcement-compose"><input id="announcement-title" maxlength="100" placeholder="Announcement title"><textarea id="announcement-message" maxlength="2000" rows="3" placeholder="Write an update for users"></textarea><button id="publish-announcement" class="primary-action">Publish announcement</button><small id="announcement-status"></small></div><div id="announcements-list" class="feed-list"><div class="loading">Loading announcements...</div></div></section></div>
+    <div class="screen" id="screen-help" data-screen="help"><section class="panel"><div class="section-heading"><div><p class="eyebrow">SUPPORT</p><h2>Help Centre</h2></div></div><div class="help-list"><details><summary>How do I get a number?</summary><p>Open Get Number, choose an app, select a country and range, then tap Get number.</p></details><details><summary>Where can I see incoming SMS?</summary><p>After selecting a number, incoming messages appear in Your Inbox. Keep the page open while waiting.</p></details><details><summary>How do withdrawals work?</summary><p>Open Withdrawals. The minimum request is ₦5,000. Requests are reviewed manually; rejected requests are refunded.</p></details><details><summary>Why is an app unavailable?</summary><p>Availability depends on the live provider catalogue. Refresh the number list and check again later.</p></details><details><summary>How do I contact support?</summary><p>Use the official MRLEO DIGITAL support channel.</p></details></div></section></div>
     <div class="screen" id="screen-profile" data-screen="profile"><section class="panel"><div class="section-heading"><div><p class="eyebrow">ACCOUNT</p><h2>My Profile</h2></div></div><div id="profile-details" class="profile-details"></div></section></div>
     <div class="screen" id="screen-withdrawals" data-screen="withdrawals">
       <section class="panel">
@@ -458,6 +462,11 @@ function showServiceRanges(serviceKey) {
   container.querySelectorAll('.select-number').forEach(button => {
     button.addEventListener('click', () => provisionNumber(button.dataset.range, button));
   });
+  applyCountrySearch();
+}
+function applyCountrySearch() {
+  const query = (document.querySelector('#country-search')?.value || '').trim().toLowerCase();
+  document.querySelectorAll('.country-range-group').forEach(group => { group.hidden = !!query && !group.textContent.toLowerCase().includes(query); });
 }
 
 function showAllServices() {
@@ -586,6 +595,7 @@ function showScreen(name) {
   if (name === 'top-users') loadTopUsers();
   if (name === 'numbers') loadRanges();
   if (name === 'withdrawals') loadWithdrawals();
+  if (name === 'announcements') loadAnnouncements();
 }
 function openMenu() {
   document.querySelector('#side-menu').classList.add('open');
@@ -604,6 +614,15 @@ async function signOutUser() {
   if (error) alert('Unable to sign out. Please try again.');
   else window.location.reload();
 }
+async function loadAnnouncements() {
+ const list=document.querySelector('#announcements-list'); if(!list)return;
+ try { const {data,error}=await supabase.from('announcements').select('id,title,message,created_at').eq('active',true).order('created_at',{ascending:false}).limit(30); if(error)throw error;
+ if(!data?.length){list.innerHTML='<div class="empty-state">No announcements yet.</div>';return;}
+ list.innerHTML=data.map(x=>'<article class="announcement-card"><strong>'+escapeHTML(x.title)+'</strong><p>'+escapeHTML(x.message)+'</p><small>'+escapeHTML(new Date(x.created_at).toLocaleString())+'</small></article>').join('');
+ } catch {list.innerHTML='<div class="empty-state">Announcements temporarily unavailable.</div>';}
+}
+async function publishAnnouncement(){const title=document.querySelector('#announcement-title').value.trim(),message=document.querySelector('#announcement-message').value.trim(),status=document.querySelector('#announcement-status'),button=document.querySelector('#publish-announcement');if(title.length<3||message.length<3){status.textContent='Enter a title and message.';return;}button.disabled=true;status.textContent='Publishing...';const {error}=await supabase.from('announcements').insert({title,message});button.disabled=false;if(error){status.textContent='Could not publish. Try again.';return;}document.querySelector('#announcement-title').value='';document.querySelector('#announcement-message').value='';status.textContent='Published.';loadAnnouncements();}
+function toggleTheme(){const dark=document.body.classList.toggle('dark-theme');localStorage.setItem('mrleo-theme',dark?'dark':'light');document.querySelector('#theme-toggle').textContent=dark?'Switch to light mode':'Switch to dark mode';}
 async function loadTopUsers() {
   const container = document.querySelector('#top-users-list');
   try {
@@ -635,11 +654,19 @@ async function initializeDashboard(user = null) {
   document.querySelector('#back-to-services').addEventListener('click', showAllServices);
   document.querySelector('#refresh-withdrawals').addEventListener('click', loadWithdrawals);
   document.querySelector('#refresh-admin-withdrawals').addEventListener('click', loadWithdrawals);
+  document.querySelector('#refresh-announcements').addEventListener('click',loadAnnouncements);
+  document.querySelector('#publish-announcement').addEventListener('click',publishAnnouncement);
+  document.querySelector('#country-search').addEventListener('input',applyCountrySearch);
+  document.querySelector('#radar-search').addEventListener('input',()=>{const q=document.querySelector('#radar-search').value.toLowerCase();document.querySelectorAll('#feed .feed-item').forEach(x=>x.hidden=!x.textContent.toLowerCase().includes(q));});
+  document.querySelector('#theme-toggle').addEventListener('click',toggleTheme);
+  if(localStorage.getItem('mrleo-theme')==='dark'){document.body.classList.add('dark-theme');document.querySelector('#theme-toggle').textContent='Switch to light mode';}
   document.querySelector('#withdrawal-form').addEventListener('submit', submitWithdrawal);
   document.querySelector('#withdrawal-method').addEventListener('change', updateWithdrawalMethodFields);
   updateWithdrawalMethodFields();
 
   if (user) {
+    const isAdmin=(user.email||'').toLowerCase()==='desmondleosochima@gmail.com';
+    document.querySelector('#announcement-admin').hidden=!isAdmin;
     const status = document.querySelector('.status');
     let fullName = user.user_metadata?.full_name || '';
     let countryCode = '';
@@ -668,11 +695,13 @@ async function initializeDashboard(user = null) {
 
     document.querySelector('#profile-open').addEventListener('click', () => showScreen('profile'));
     document.querySelector('#profile-details').innerHTML = `
-      <div class="profile-detail-row"><small>FULL NAME</small><strong>${escapeHTML(displayName)}</strong></div>
+      <div class="profile-detail-row"><small>FULL NAME</small><strong id="profile-name-display">${escapeHTML(displayName)}</strong></div>
+      <div class="profile-customize"><label for="profile-name-edit">Change display name</label><input id="profile-name-edit" maxlength="80" minlength="2" value="${escapeHTML(displayName)}"><button id="save-profile-name" class="primary-action" type="button">Save profile</button><small id="profile-name-status"></small></div>
       <div class="profile-detail-row"><small>EMAIL ADDRESS</small><strong>${escapeHTML(user.email || '')}</strong></div>
       <div class="profile-detail-row"><small>ACCOUNT STATUS</small><strong>Verified account</strong></div>
       <div class="profile-country"><label for="profile-country">Country (for withdrawal options)</label><select id="profile-country"><option value="">Select country</option><option value="NG" ${countryCode === 'NG' ? 'selected' : ''}>Nigeria</option><option value="US" ${countryCode === 'US' ? 'selected' : ''}>United States</option><option value="GB" ${countryCode === 'GB' ? 'selected' : ''}>United Kingdom</option><option value="GH" ${countryCode === 'GH' ? 'selected' : ''}>Ghana</option><option value="ZA" ${countryCode === 'ZA' ? 'selected' : ''}>South Africa</option><option value="OTHER" ${countryCode && !['NG','US','GB','GH','ZA'].includes(countryCode) ? 'selected' : ''}>Other</option></select><button id="save-country" class="primary-action" type="button">Save country</button><small id="country-save-message"></small></div>
     `;
+    document.querySelector('#save-profile-name').addEventListener('click',async()=>{const value=document.querySelector('#profile-name-edit').value.trim(),msg=document.querySelector('#profile-name-status');if(value.length<2){msg.textContent='Name must be at least 2 characters.';return;}const {error}=await supabase.from('profiles').update({full_name:value}).eq('id',user.id);if(error){msg.textContent='Unable to save name.';return;}document.querySelector('#profile-name-display').textContent=value;document.querySelector('.profile-top-details strong').textContent=value;document.querySelector('.profile-avatar').textContent=value.charAt(0).toUpperCase();msg.textContent='Profile updated.';});
     document.querySelector('#save-country').addEventListener('click', async () => {
       const selected = document.querySelector('#profile-country').value;
       const msg = document.querySelector('#country-save-message');

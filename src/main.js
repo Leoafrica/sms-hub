@@ -110,6 +110,10 @@ document.querySelector('#app').innerHTML = `
         <p>Watch public SMS activity from supported apps and countries in real time.</p>
         <div class="radar-hero-bottom"><span><b class="radar-live-dot"></b> Network monitoring active</span><span id="feed-updated">Connecting…</span></div>
       </div>
+      <section class="radar-highlights" aria-label="Most active network statistics">
+        <article class="radar-highlight"><span class="radar-highlight-icon">🌍</span><div><small>MOST CODES BY COUNTRY</small><strong id="radar-top-country">—</strong><em id="radar-top-country-count">0 codes</em></div></article>
+        <article class="radar-highlight"><span class="radar-highlight-icon">▣</span><div><small>MOST CODES BY APP</small><strong id="radar-top-app">—</strong><em id="radar-top-app-count">0 codes</em></div></article>
+      </section>
       <section class="panel radar-panel">
         <div class="radar-toolbar">
           <div><p class="eyebrow">ACTIVITY STREAM</p><h3>Latest messages</h3></div>
@@ -590,25 +594,39 @@ async function loadFeed() {
       return;
     }
 
-    container.innerHTML = feed.slice(0, 25).map((item, index) => {
+    const countryCounts = new Map();
+    const appCounts = new Map();
+    feed.forEach(item => {
+      const serviceName = getServiceLabel(item.service || 'SMS');
+      const countryInfo = getCountryFromRange({ country: item.country || '', range: item.number || '' });
+      const countryName = countryInfo.name || item.country || 'Unknown country';
+      countryCounts.set(countryName, (countryCounts.get(countryName) || 0) + 1);
+      appCounts.set(serviceName, (appCounts.get(serviceName) || 0) + 1);
+    });
+    const topCountry = [...countryCounts.entries()].sort((a, b) => b[1] - a[1])[0];
+    const topApp = [...appCounts.entries()].sort((a, b) => b[1] - a[1])[0];
+    document.querySelector('#radar-top-country').textContent = topCountry?.[0] || '—';
+    document.querySelector('#radar-top-country-count').textContent = (topCountry?.[1] || 0) + ' codes';
+    document.querySelector('#radar-top-app').textContent = topApp?.[0] || '—';
+    document.querySelector('#radar-top-app-count').textContent = (topApp?.[1] || 0) + ' codes';
+
+    container.innerHTML = feed.slice(0, 25).map(item => {
       const service = getServiceLabel(item.service || 'SMS');
       const icon = getServiceIcon(service);
       const country = getCountryFromRange({ country: item.country || '', range: item.number || '' });
-      const timestamp = item.created_at || item.createdAt || item.timestamp || item.time;
       const number = item.number || 'Number hidden';
       const otp = item.otp || '';
       return `
         <article class="radar-event">
           <div class="radar-event-topline">
             <div class="radar-event-app">
-              <span class="radar-event-icon">${icon ? '<img src="' + escapeHTML(icon) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '<b>' + escapeHTML(service.charAt(0).toUpperCase()) + '</b>'}</span>
-              <span><strong>${escapeHTML(service)}</strong><small>SMS received</small></span>
+              <span class="radar-event-icon">${icon ? '<img src="' + escapeHTML(icon) + '" alt="" loading="lazy" onerror="this.style.display=\\'none\\'">' : '<b>' + escapeHTML(service.charAt(0).toUpperCase()) + '</b>'}</span>
+              <span><strong>${escapeHTML(service)}</strong></span>
             </div>
-            <time class="radar-event-time">${escapeHTML(formatFeedTime(timestamp))}</time>
           </div>
           <div class="radar-event-bottom">
             <div class="radar-event-destination"><span class="radar-event-country">${country.flag} ${escapeHTML(country.name || item.country || 'Unknown country')}</span><strong class="radar-event-number">${escapeHTML(number)}</strong></div>
-            <div class="radar-event-code"><small>VERIFICATION CODE</small><strong>${escapeHTML(otp || '—')}</strong></div>
+            <div class="radar-event-code"><small>OTP CODE</small><strong>${escapeHTML(otp || '—')}</strong></div>
           </div>
         </article>
       `;

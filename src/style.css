@@ -1164,3 +1164,24 @@ footer strong{letter-spacing:1px;color:#52647e}
 
 /* Respect the HTML hidden attribute for gated screens and admin controls. */
 [hidden] { display: none !important; }
+
+
+/* Unread announcement indicator */
+.menu-link[data-go="announcements"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.notification-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  margin-left: 10px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14);
+}
+.notification-dot[hidden] {
+  display: none !important;
+}

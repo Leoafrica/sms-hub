@@ -1471,3 +1471,24 @@ main > .screen:not(.active) { display: none !important; }
 main > .screen.active:not(.developer-screen) { display: block !important; }
 main > .screen.active.developer-screen { display: grid !important; }
 main > .screen[hidden] { display: none !important; }
+
+/* Number order tracker */
+.order-tracker-note{display:block;margin-top:5px;color:#8290a5;font-size:11px}
+.number-order-list{display:grid;gap:10px}
+.number-order-card{padding:14px;border:1px solid #e1e9f4;border-radius:13px;background:#f9fbff}
+.number-order-main,.number-order-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.number-order-main>div{display:grid;gap:5px;min-width:0}
+.number-order-main>div>strong{color:#1c2d48;font-size:14px;overflow-wrap:anywhere}
+.number-order-main small,.number-order-bottom small{color:#8391a5;font-size:10px}
+.order-status{padding:6px 10px;border-radius:20px;font-size:10px;font-weight:800;white-space:nowrap}
+.order-status-pending{background:#fff3d8;color:#9a6500}
+.order-status-success{background:#dcf8e9;color:#087b46}
+.order-status-failed{background:#ffe5e7;color:#b42332}
+.number-order-bottom{margin-top:11px;padding-top:10px;border-top:1px solid #e9eef6}
+.order-countdown{font-variant-numeric:tabular-nums;font-weight:800;color:#245ec0!important}
+.order-expiry-label{color:#8b98aa;font-size:10px}
+.dark-theme .number-order-card{border-color:#34455d;background:#111d30}
+.dark-theme .number-order-main>div>strong{color:#e8f0fc}
+.dark-theme .number-order-bottom{border-color:#30415a}
+.dark-theme .order-tracker-note{color:#a8b7cc}
+@media(max-width:420px){.number-order-main{align-items:flex-start}.number-order-bottom{align-items:flex-start}}

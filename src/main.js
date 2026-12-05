@@ -372,9 +372,17 @@ if (isTelegramWebApp) {
   initializeDashboard();
 } else {
   startWebAuth({
-    onAuthenticated(user) {
+    onAuthenticated(user, notice = {}) {
       document.querySelector('#app').innerHTML = dashboardMarkup;
       initializeDashboard(user);
+
+      if (notice.emailConfirmed) {
+        const message = document.createElement('div');
+        message.className = 'auth-message success callback-message';
+        message.setAttribute('role', 'status');
+        message.textContent = 'Your email address has been confirmed successfully.';
+        document.querySelector('.welcome')?.before(message);
+      }
     }
   });
 }

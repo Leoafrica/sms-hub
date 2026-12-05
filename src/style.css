@@ -1461,3 +1461,7 @@ footer p{color:#8099bd}
 .dark-theme .settings-option button,.dark-theme .settings-option select{border-color:#35445a;background:#101a2a;color:#cfe0ff}
 @media(max-width:899px){.menu-brand{padding-top:4px}.side-menu .menu-heading{display:flex}}
 @media(max-width:420px){.settings-option{align-items:flex-start;flex-direction:column;gap:11px}.settings-option button,.settings-option select{width:100%}}
+
+
+/* Strict page isolation: inactive screens must never render. */
+[data-screen][hidden]{display:none!important}

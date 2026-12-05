@@ -45,24 +45,6 @@ document.querySelector('#app').innerHTML = `
       </article>
     </section>
 
-    <section class="panel wallet-panel">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">MY WALLET</p>
-          <h2>Wallet balance</h2>
-        </div>
-        <button class="refresh" id="refresh-wallet">Refresh</button>
-      </div>
-      <div class="wallet-balance">
-        <small>AVAILABLE BALANCE</small>
-        <strong id="wallet-balance">₦0.00</strong>
-        <span>Earn ₦5 for each eligible OTP received on your number.</span>
-      </div>
-      <div class="wallet-history-heading">Recent transactions</div>
-      <div id="wallet-history" class="wallet-history">
-        <div class="loading">Loading wallet...</div>
-      </div>
-    </section>
     <footer>
       <strong>MRLEO DIGITAL</strong>
       <p>Public SMS gateway · Use responsibly</p>
@@ -209,6 +191,24 @@ x-api-key: YOUR_MRLEO_API_KEY</code></pre>
     <div class="screen" id="screen-profile" data-screen="profile" hidden><section class="panel"><div class="section-heading"><div><p class="eyebrow">ACCOUNT</p><h2>My Profile</h2></div></div><div id="profile-details" class="profile-details"></div></section></div><div class="screen" id="screen-settings" data-screen="settings" hidden><section class="panel settings-panel"><div class="section-heading"><div><p class="eyebrow">PREFERENCES</p><h2>Settings</h2></div></div><p class="settings-intro">Personalise how MRLEO DIGITAL looks and feels on this device.</p><div class="settings-option"><div><strong>Appearance</strong><small>Choose light or dark mode.</small></div><button type="button" class="primary-action" id="settings-theme-toggle">Switch to dark mode</button></div><div class="settings-option"><div><strong>App language</strong><small>Choose your preferred language.</small></div><select id="settings-language"><option value="en">English</option><option value="pidgin">Nigerian Pidgin</option></select></div><div class="settings-option"><div><strong>Account details</strong><small>Manage your name, email and country.</small></div><button type="button" class="secondary-action" id="settings-account-link">Open My Account</button></div></section></div>
     <div class="screen" id="screen-admin" data-screen="admin" hidden><section class="admin-hero"><span class="admin-kicker">MRLEO DIGITAL · CONTROL CENTER</span><h2>Admin Panel</h2><p id="admin-access-status">Checking secure admin access…</p><div class="admin-metrics"><article><small>PENDING WITHDRAWALS</small><strong id="admin-pending-count">—</strong></article><article><small>OPEN REVIEW QUEUE</small><strong id="admin-review-count">—</strong></article></div></section><section class="admin-actions"><button type="button" data-admin-go="withdrawals"><span>₦</span><strong>Withdrawal management</strong><small>Review, approve, reject and mark payments as paid.</small></button><button type="button" data-admin-go="announcements"><span>✦</span><strong>Announcements</strong><small>Publish updates that appear to all users.</small></button><button type="button" data-admin-go="developer-api"><span>API</span><strong>Developer API approvals</strong><small>Review developer access applications and manage approvals.</small></button></section><section class="panel admin-analytics-panel" id="admin-analytics-panel" hidden><div class="section-heading"><div><p class="eyebrow">LIVE OVERVIEW</p><h2>Admin Analytics</h2></div><button class="refresh" id="refresh-admin-analytics" type="button">Refresh</button></div><div class="analytics-grid"><article><small>REGISTERED USERS</small><strong id="analytics-users">—</strong></article><article><small>NUMBERS ASSIGNED</small><strong id="analytics-numbers">—</strong></article><article><small>OTP REWARDS</small><strong id="analytics-otps">—</strong></article><article><small>PENDING WITHDRAWALS</small><strong id="analytics-pending">—</strong></article><article><small>APPROVED WITHDRAWALS</small><strong id="analytics-approved">—</strong></article><article><small>PAID WITHDRAWALS</small><strong id="analytics-paid">—</strong></article><article><small>ACTIVE ANNOUNCEMENTS</small><strong id="analytics-announcements">—</strong></article></div><small class="analytics-updated" id="analytics-updated">Analytics not loaded yet.</small></section><section class="panel" id="withdrawal-admin-panel" hidden><div class="section-heading"><div><p class="eyebrow">ADMIN</p><h2>Withdrawal requests</h2></div><button class="refresh" id="refresh-admin-withdrawals">Refresh</button></div><div id="admin-withdrawal-list" class="withdrawal-list"></div></section></div>
     <div class="screen" id="screen-withdrawals" data-screen="withdrawals" hidden>
+    <section class="panel wallet-panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">MY WALLET</p>
+          <h2>Wallet balance</h2>
+        </div>
+        <button class="refresh" id="refresh-wallet">Refresh</button>
+      </div>
+      <div class="wallet-balance">
+        <small>AVAILABLE BALANCE</small>
+        <strong id="wallet-balance">₦0.00</strong>
+        <span>Earn ₦5 for each eligible OTP received on your number.</span>
+      </div>
+      <div class="wallet-history-heading">Recent transactions</div>
+      <div id="wallet-history" class="wallet-history">
+        <div class="loading">Loading wallet...</div>
+      </div>
+    </section>
       <section class="panel">
         <div class="section-heading"><div><p class="eyebrow">WALLET</p><h2>Request withdrawal</h2></div><button class="refresh" id="refresh-withdrawals">Refresh</button></div>
         <p class="withdrawal-help">Minimum withdrawal: ₦5,000. Requests are reviewed manually. Your balance is reserved when you submit; rejected requests are refunded.</p>

@@ -728,3 +728,8 @@ body.web-auth-mode {
     padding: 6px 7px;
   }
 }
+
+.callback-message {
+  margin: 0 auto 14px;
+  width: min(100% - 32px, 760px);
+}

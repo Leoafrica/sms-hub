@@ -620,7 +620,7 @@ async function loadFeed() {
         <article class="radar-event">
           <div class="radar-event-topline">
             <div class="radar-event-app">
-              <span class="radar-event-icon">${icon ? '<img src="' + escapeHTML(icon) + '" alt="" loading="lazy" onerror="this.style.display=\\'none\\'">' : '<b>' + escapeHTML(service.charAt(0).toUpperCase()) + '</b>'}</span>
+              <span class="radar-event-icon">${icon ? '<img src="' + escapeHTML(icon) + '" alt="" loading="lazy">' : '<b>' + escapeHTML(service.charAt(0).toUpperCase()) + '</b>'}</span>
               <span><strong>${escapeHTML(service)}</strong></span>
             </div>
           </div>

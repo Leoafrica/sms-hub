@@ -341,6 +341,7 @@ function getServiceIcon(label) {
   return key ? icons[key] : '';
 }
 
+function getFavouriteApps(){try{return JSON.parse(localStorage.getItem('mrleo-favourite-apps')||'[]')}catch{return []}}
 function renderServicePicker() {
   const picker = document.querySelector('#service-picker');
   const allowedServices = new Set(['Facebook', 'WhatsApp', 'TikTok', 'Instagram', 'Telegram', 'WeChat', 'imo']);
@@ -352,11 +353,12 @@ function renderServicePicker() {
   picker.innerHTML = services.map(label => {
     const count = allRanges.filter(item => getServiceLabel(getServiceKey(item)) === label).length;
     return `
-      <button class="service-card" type="button" data-service="${escapeHTML(label)}">
+      <div class="service-card" data-service="${escapeHTML(label)}">
         <span class="service-icon">${getServiceIcon(label) ? `<img src="${getServiceIcon(label)}" alt="${escapeHTML(label)} logo" loading="lazy">` : escapeHTML(getServiceIcon(label) || '▦')}</span>
         <span class="service-card-copy"><strong>${escapeHTML(label)}</strong><small>${count} available range${count === 1 ? '' : 's'}</small></span>
+        <button class="favorite-toggle" type="button" data-favorite="${escapeHTML(label)}" aria-label="Toggle favourite">${getFavouriteApps().includes(label)?'★':'☆'}</button>
         <span class="service-arrow">›</span>
-      </button>
+      </div>
     `;
   }).join('');
 }
@@ -622,6 +624,7 @@ async function loadAnnouncements() {
  } catch {list.innerHTML='<div class="empty-state">Announcements temporarily unavailable.</div>';}
 }
 async function publishAnnouncement(){const title=document.querySelector('#announcement-title').value.trim(),message=document.querySelector('#announcement-message').value.trim(),status=document.querySelector('#announcement-status'),button=document.querySelector('#publish-announcement');if(title.length<3||message.length<3){status.textContent='Enter a title and message.';return;}button.disabled=true;status.textContent='Publishing...';const {error}=await supabase.from('announcements').insert({title,message});button.disabled=false;if(error){status.textContent='Could not publish. Try again.';return;}document.querySelector('#announcement-title').value='';document.querySelector('#announcement-message').value='';status.textContent='Published.';loadAnnouncements();}
+function applyLanguage(){const pidgin=localStorage.getItem('mrleo-language')==='pidgin';const labels=pidgin?['Main Menu','Get Number','Radar Feed','Top Users','Withdrawals','Announcements','Help Centre']:['Main Menu','Get Number','Radar Feed','Top Users','Withdrawals','Announcements','Help Centre'];document.querySelectorAll('.menu-link[data-go]').forEach((node,i)=>{if(labels[i])node.textContent=labels[i];});if(pidgin){document.querySelector('.welcome .eyebrow').textContent='WELCOME TO MRLEO DIGITAL';document.querySelector('.welcome .intro').textContent='Choose number wey dey available and check messages for one place.';}else{document.querySelector('.welcome .eyebrow').textContent='WELCOME TO MRLEO DIGITAL';document.querySelector('.welcome .intro').textContent='Choose an available number and view incoming messages in one place.';}}
 function toggleTheme(){const dark=document.body.classList.toggle('dark-theme');localStorage.setItem('mrleo-theme',dark?'dark':'light');document.querySelector('#theme-toggle').textContent=dark?'Switch to light mode':'Switch to dark mode';}
 async function loadTopUsers() {
   const container = document.querySelector('#top-users-list');
@@ -648,6 +651,8 @@ async function initializeDashboard(user = null) {
   document.querySelector('#refresh-wallet').addEventListener('click', loadWallet);
   document.querySelector('#refresh-ranges').addEventListener('click', loadRanges);
   document.querySelector('#service-picker').addEventListener('click', event => {
+    const favourite = event.target.closest('[data-favorite]');
+    if (favourite) { const label=favourite.dataset.favorite,items=getFavouriteApps(),next=items.includes(label)?items.filter(x=>x!==label):[...items,label];localStorage.setItem('mrleo-favourite-apps',JSON.stringify(next));renderServicePicker();event.stopPropagation();return; }
     const card = event.target.closest('[data-service]');
     if (card) showServiceRanges(card.dataset.service);
   });
@@ -699,8 +704,10 @@ async function initializeDashboard(user = null) {
       <div class="profile-customize"><label for="profile-name-edit">Change display name</label><input id="profile-name-edit" maxlength="80" minlength="2" value="${escapeHTML(displayName)}"><button id="save-profile-name" class="primary-action" type="button">Save profile</button><small id="profile-name-status"></small></div>
       <div class="profile-detail-row"><small>EMAIL ADDRESS</small><strong>${escapeHTML(user.email || '')}</strong></div>
       <div class="profile-detail-row"><small>ACCOUNT STATUS</small><strong>Verified account</strong></div>
+      <div class="profile-customize"><label for="profile-language">App language</label><select id="profile-language"><option value="en">English</option><option value="pidgin">Nigerian Pidgin</option></select><small id="language-status">Language preference is saved on this device.</small></div>
       <div class="profile-country"><label for="profile-country">Country (for withdrawal options)</label><select id="profile-country"><option value="">Select country</option><option value="NG" ${countryCode === 'NG' ? 'selected' : ''}>Nigeria</option><option value="US" ${countryCode === 'US' ? 'selected' : ''}>United States</option><option value="GB" ${countryCode === 'GB' ? 'selected' : ''}>United Kingdom</option><option value="GH" ${countryCode === 'GH' ? 'selected' : ''}>Ghana</option><option value="ZA" ${countryCode === 'ZA' ? 'selected' : ''}>South Africa</option><option value="OTHER" ${countryCode && !['NG','US','GB','GH','ZA'].includes(countryCode) ? 'selected' : ''}>Other</option></select><button id="save-country" class="primary-action" type="button">Save country</button><small id="country-save-message"></small></div>
     `;
+    const languageSelect=document.querySelector('#profile-language');languageSelect.value=localStorage.getItem('mrleo-language')||'en';languageSelect.addEventListener('change',()=>{localStorage.setItem('mrleo-language',languageSelect.value);applyLanguage();});applyLanguage();
     document.querySelector('#save-profile-name').addEventListener('click',async()=>{const value=document.querySelector('#profile-name-edit').value.trim(),msg=document.querySelector('#profile-name-status');if(value.length<2){msg.textContent='Name must be at least 2 characters.';return;}const {error}=await supabase.from('profiles').update({full_name:value}).eq('id',user.id);if(error){msg.textContent='Unable to save name.';return;}document.querySelector('#profile-name-display').textContent=value;document.querySelector('.profile-top-details strong').textContent=value;document.querySelector('.profile-avatar').textContent=value.charAt(0).toUpperCase();msg.textContent='Profile updated.';});
     document.querySelector('#save-country').addEventListener('click', async () => {
       const selected = document.querySelector('#profile-country').value;

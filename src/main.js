@@ -103,20 +103,24 @@ document.querySelector('#app').innerHTML = `
 
     </div>
     <div class="screen" id="screen-radar" data-screen="radar">
-    <section class="panel radar-panel">
-      <div class="section-heading radar-heading">
-        <div>
-          <p class="eyebrow">GLOBAL NETWORK</p>
-          <h2>Live SMS activity</h2>
-          <p class="radar-subtitle">Recent public SMS events across supported networks.</p>
+    <section class="radar-page">
+      <div class="radar-hero">
+        <div class="radar-hero-top"><span class="radar-kicker">MRLEO NETWORK</span><span class="radar-live-pill"><i></i> LIVE NETWORK</span></div>
+        <h2>SMS Radar</h2>
+        <p>Watch public SMS activity from supported apps and countries in real time.</p>
+        <div class="radar-hero-bottom"><span><b class="radar-live-dot"></b> Network monitoring active</span><span id="feed-updated">Connecting…</span></div>
+      </div>
+      <section class="panel radar-panel">
+        <div class="radar-toolbar">
+          <div><p class="eyebrow">ACTIVITY STREAM</p><h3>Latest messages</h3></div>
+          <button class="refresh radar-refresh" id="refresh-feed" type="button">↻ Refresh</button>
         </div>
-        <div class="radar-actions"><span class="live-label"><i></i> LIVE</span><button class="refresh" id="refresh-feed" type="button">Refresh</button></div>
-      </div>
-      <div class="radar-toolbar"><input id="radar-search" class="feature-search" type="search" placeholder="Search country, app or number..." aria-label="Search live feed"><span id="feed-updated" class="feed-updated">Connecting…</span></div>
-      <div id="feed" class="feed-list radar-feed">
-        <div class="loading">Connecting to live activity…</div>
-      </div>
-      <p class="radar-footnote">Public activity only. Private inbox messages are not shown here.</p>
+        <label class="radar-search-wrap"><span>⌕</span><input id="radar-search" type="search" placeholder="Find an app, country or number…" aria-label="Search live feed"></label>
+        <div id="feed" class="feed-list radar-feed">
+          <div class="loading">Connecting to live activity…</div>
+        </div>
+        <p class="radar-footnote">Only public network activity is displayed. Your private inbox remains private.</p>
+      </section>
     </section>
 
     </div>
@@ -595,13 +599,17 @@ async function loadFeed() {
       const otp = item.otp || '';
       return `
         <article class="radar-event">
-          <div class="radar-event-icon">${icon ? '<img src="' + escapeHTML(icon) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '<span>' + escapeHTML(service.charAt(0).toUpperCase()) + '</span>'}</div>
-          <div class="radar-event-main">
-            <div class="radar-event-title"><strong>${escapeHTML(service)}</strong><span class="radar-event-country">${country.flag} ${escapeHTML(country.name || item.country || 'Unknown country')}</span></div>
-            <div class="radar-event-number">${escapeHTML(number)}</div>
-            <div class="radar-event-time">${escapeHTML(formatFeedTime(timestamp))}</div>
+          <div class="radar-event-topline">
+            <div class="radar-event-app">
+              <span class="radar-event-icon">${icon ? '<img src="' + escapeHTML(icon) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '<b>' + escapeHTML(service.charAt(0).toUpperCase()) + '</b>'}</span>
+              <span><strong>${escapeHTML(service)}</strong><small>SMS received</small></span>
+            </div>
+            <time class="radar-event-time">${escapeHTML(formatFeedTime(timestamp))}</time>
           </div>
-          <div class="radar-event-code"><small>OTP</small><strong>${escapeHTML(otp || '—')}</strong></div>
+          <div class="radar-event-bottom">
+            <div class="radar-event-destination"><span class="radar-event-country">${country.flag} ${escapeHTML(country.name || item.country || 'Unknown country')}</span><strong class="radar-event-number">${escapeHTML(number)}</strong></div>
+            <div class="radar-event-code"><small>VERIFICATION CODE</small><strong>${escapeHTML(otp || '—')}</strong></div>
+          </div>
         </article>
       `;
     }).join('');

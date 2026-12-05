@@ -1139,3 +1139,24 @@ footer strong{letter-spacing:1px;color:#52647e}
   .wallet-balance{padding:18px;min-height:135px}
   .wallet-balance strong{font-size:29px}
 }
+
+
+/* Secure admin control center */
+.admin-hero { position:relative; overflow:hidden; padding:25px; border-radius:20px; color:#f8fbff; background:radial-gradient(circle at 88% 12%,rgba(92,145,255,.38),transparent 14rem),linear-gradient(125deg,#101d39,#1d3f78 68%,#2459a8); box-shadow:0 16px 36px rgba(20,45,90,.16); }
+.admin-kicker { color:#b7d0ff; font-size:9px; font-weight:800; letter-spacing:1.5px; }
+.admin-hero h2 { margin-top:12px; color:#fff; font-size:25px; letter-spacing:-.7px; }
+.admin-hero p { margin:8px 0 0; color:#d2def3; font-size:12px; }
+.admin-metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:22px; }
+.admin-metrics article { display:grid; gap:7px; padding:13px; border:1px solid rgba(255,255,255,.16); border-radius:13px; background:rgba(255,255,255,.09); }
+.admin-metrics small { color:#c5d6f2; font-size:8px; font-weight:800; letter-spacing:.8px; }
+.admin-metrics strong { color:#fff; font-size:24px; }
+.admin-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:14px; }
+.admin-actions button { display:grid; justify-items:start; gap:8px; min-height:145px; padding:17px; border:1px solid #e2e9f5; border-radius:16px; background:#fff; color:#24324a; text-align:left; box-shadow:0 6px 20px rgba(25,45,80,.035); }
+.admin-actions button > span { display:grid; width:34px; height:34px; place-items:center; border-radius:11px; background:#eaf1ff; color:#2459d3; font-size:17px; font-weight:800; }
+.admin-actions button strong { font-size:12px; }
+.admin-actions button small { color:#7b879a; font-size:10px; line-height:1.5; }
+#admin-menu-link { color:#2459d3; font-weight:800; }
+.dark-theme .admin-actions button { border-color:#2b3a54; background:#17243a; color:#e8eef8; }
+.dark-theme .admin-actions button small { color:#a8b5c9; }
+.dark-theme .admin-actions button > span { background:#263b60; color:#a9c6ff; }
+@media (max-width:420px) { .admin-hero { padding:20px; } .admin-actions { grid-template-columns:1fr; } .admin-actions button { min-height:112px; } }

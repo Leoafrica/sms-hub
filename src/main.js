@@ -110,9 +110,9 @@ document.querySelector('#app').innerHTML = `
         <p>Watch public SMS activity from supported apps and countries in real time.</p>
         <div class="radar-hero-bottom"><span><b class="radar-live-dot"></b> Network monitoring active</span><span id="feed-updated">Connecting…</span></div>
       </div>
-      <section class="radar-highlights" aria-label="Most active network statistics">
-        <article class="radar-highlight"><span class="radar-highlight-icon">🌍</span><div><small>MOST CODES BY COUNTRY</small><strong id="radar-top-country">—</strong><em id="radar-top-country-count">0 codes</em></div></article>
-        <article class="radar-highlight"><span class="radar-highlight-icon">▣</span><div><small>MOST CODES BY APP</small><strong id="radar-top-app">—</strong><em id="radar-top-app-count">0 codes</em></div></article>
+      <section class="radar-highlights" aria-label="Top three countries and apps">
+        <article class="radar-highlight"><small class="radar-highlight-title">TOP 3 COUNTRIES</small><div class="radar-ranking-list" id="radar-top-countries"><span class="radar-ranking-empty">Waiting for activity…</span></div></article>
+        <article class="radar-highlight"><small class="radar-highlight-title">TOP 3 APPS</small><div class="radar-ranking-list" id="radar-top-apps"><span class="radar-ranking-empty">Waiting for activity…</span></div></article>
       </section>
       <section class="panel radar-panel">
         <div class="radar-toolbar">
@@ -598,17 +598,26 @@ async function loadFeed() {
     const appCounts = new Map();
     feed.forEach(item => {
       const serviceName = getServiceLabel(item.service || 'SMS');
+      const icon = getServiceIcon(serviceName);
       const countryInfo = getCountryFromRange({ country: item.country || '', range: item.number || '' });
       const countryName = countryInfo.name || item.country || 'Unknown country';
-      countryCounts.set(countryName, (countryCounts.get(countryName) || 0) + 1);
-      appCounts.set(serviceName, (appCounts.get(serviceName) || 0) + 1);
+      const countryEntry = countryCounts.get(countryName) || { count: 0, flag: countryInfo.flag || '🌍' };
+      countryEntry.count += 1;
+      countryCounts.set(countryName, countryEntry);
+      const appEntry = appCounts.get(serviceName) || { count: 0, icon };
+      appEntry.count += 1;
+      appCounts.set(serviceName, appEntry);
     });
-    const topCountry = [...countryCounts.entries()].sort((a, b) => b[1] - a[1])[0];
-    const topApp = [...appCounts.entries()].sort((a, b) => b[1] - a[1])[0];
-    document.querySelector('#radar-top-country').textContent = topCountry?.[0] || '—';
-    document.querySelector('#radar-top-country-count').textContent = (topCountry?.[1] || 0) + ' codes';
-    document.querySelector('#radar-top-app').textContent = topApp?.[0] || '—';
-    document.querySelector('#radar-top-app-count').textContent = (topApp?.[1] || 0) + ' codes';
+    const topCountries = [...countryCounts.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 3);
+    const topApps = [...appCounts.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 3);
+    const countryList = document.querySelector('#radar-top-countries');
+    const appList = document.querySelector('#radar-top-apps');
+    if (countryList) countryList.innerHTML = topCountries.map(([name, data], index) =>
+      '<div class="radar-ranking-row"><span class="radar-ranking-rank">' + (index + 1) + '</span><span class="radar-ranking-symbol">' + data.flag + '</span><strong>' + escapeHTML(name) + '</strong><em>' + data.count + ' codes</em></div>'
+    ).join('');
+    if (appList) appList.innerHTML = topApps.map(([name, data], index) =>
+      '<div class="radar-ranking-row"><span class="radar-ranking-rank">' + (index + 1) + '</span><span class="radar-ranking-symbol">' + (data.icon ? '<img src="' + escapeHTML(data.icon) + '" alt="" loading="lazy">' : escapeHTML(name.charAt(0).toUpperCase())) + '</span><strong>' + escapeHTML(name) + '</strong><em>' + data.count + ' codes</em></div>'
+    ).join('');
 
     container.innerHTML = feed.slice(0, 25).map(item => {
       const service = getServiceLabel(item.service || 'SMS');

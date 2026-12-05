@@ -10,28 +10,9 @@ function showMessage(message, type = 'info') {
   node.hidden = false;
 }
 
-function renderSignedIn(user) {
-  app.innerHTML = `
-    <main class="auth-shell">
-      <section class="auth-card">
-        <div class="auth-brand"><div class="brand-icon">S</div></div>
-        <p class="eyebrow">SMS HUB ACCOUNT</p>
-        <h1>You're signed in.</h1>
-        <p class="auth-subtitle">Your account is ready.</p>
-        <div class="account-summary">
-          <span>Signed in as</span>
-          <strong>${escapeHTML(user.email || '')}</strong>
-        </div>
-        <p class="auth-note">We're connecting the SMS services to web accounts. Your wallet and number features will appear here when that backend is ready.</p>
-        <button id="auth-signout" class="auth-submit">Sign out</button>
-      </section>
-    </main>
-  `;
-  document.querySelector('#auth-signout').addEventListener('click', async () => {
-    const { error } = await supabase.auth.signOut();
-    if (error) showMessage(error.message, 'error');
-    else renderAuth();
-  });
+function renderSignedIn(user, onAuthenticated) {
+  onAuthenticated(user);
+
 }
 
 function escapeHTML(value = '') {
@@ -90,7 +71,7 @@ function renderAuth(mode = 'login') {
         });
         if (error) throw error;
         if (data.session) {
-          renderSignedIn(data.user);
+          renderSignedIn(data.user, onAuthenticated);
         } else {
           showMessage('Account created. Check your email and confirm your address before signing in.', 'success');
         }
@@ -124,13 +105,13 @@ function renderAuth(mode = 'login') {
   }
 }
 
-export async function startWebAuth() {
+export async function startWebAuth({ onAuthenticated } = {}) {
   document.body.classList.add('web-auth-mode');
   try {
     const { data, error } = await supabase.auth.getSession();
     if (error) throw error;
     if (data.session?.user) {
-      renderSignedIn(data.session.user);
+      renderSignedIn(data.session.user, onAuthenticated);
       return;
     }
   } catch {

@@ -246,7 +246,7 @@ async function loadWithdrawals() {
     if (!Array.isArray(rows) || !rows.length) list.innerHTML = '<div class="empty-state">You have not made any withdrawal requests.</div>';
     else list.innerHTML = rows.map(row => {
       const method = row.method === 'binance_bep20' ? 'USDT · Binance BEP20' : 'Nigerian bank';
-      const details = row.method === 'binance_bep20' ? 'Wallet: ' + String(row.payout_details?.address || '') : String(row.payout_details?.bank_name || '') + ' · ' + String(row.payout_details?.account_number || '');
+      const details = row.method === 'binance_bep20' ? 'Wallet: ' + String(row.payout_details?.wallet_address || '') : String(row.payout_details?.bank_name || '') + ' · ' + String(row.payout_details?.account_number || '');
       return '<article class="withdrawal-item"><div class="withdrawal-item-top"><strong>' + formatNaira(row.amount) + '</strong><span class="withdrawal-status status-' + escapeHTML(row.status) + '">' + escapeHTML(row.status.toUpperCase()) + '</span></div><small>' + escapeHTML(method) + '</small><small class="withdrawal-detail">' + escapeHTML(details) + '</small><small>' + escapeHTML(new Date(row.created_at).toLocaleString()) + '</small>' + (row.admin_note ? '<small>Admin note: ' + escapeHTML(row.admin_note) + '</small>' : '') + '</article>';
     }).join('');
     const adminPanel = document.querySelector('#withdrawal-admin-panel');
@@ -280,7 +280,7 @@ async function submitWithdrawal(event) {
   const amount = Number(document.querySelector('#withdrawal-amount').value);
   const method = document.querySelector('#withdrawal-method').value;
   let payout_details;
-  if (method === 'binance_bep20') payout_details = { address: document.querySelector('#binance-address').value.trim() };
+  if (method === 'binance_bep20') payout_details = { wallet_address: document.querySelector('#binance-address').value.trim() };
   else payout_details = { bank_name: document.querySelector('#bank-name').value.trim(), account_number: document.querySelector('#bank-account').value.trim(), account_name: document.querySelector('#bank-account-name').value.trim() };
   if (!Number.isSafeInteger(amount) || amount < 5000) { setWithdrawalMessage('Minimum withdrawal is ₦5,000.', true); return; }
   if (method === 'binance_bep20' && !/^0x[a-fA-F0-9]{40}$/.test(payout_details.address)) { setWithdrawalMessage('Enter a valid USDT BEP20 wallet address.', true); return; }

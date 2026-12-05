@@ -218,18 +218,20 @@ function getServiceKey(item) {
 
 function getServiceLabel(key) {
   const value = String(key || '').trim();
-  const normalized = value.toLowerCase().replace(/[\s_-]+/g, '');
+  const normalized = value.toLowerCase().replace(/[\\s_-]+/g, '');
   const aliases = {
     fb: 'Facebook', facebook: 'Facebook',
     wa: 'WhatsApp', whatsapp: 'WhatsApp',
     tt: 'TikTok', tiktok: 'TikTok',
     tg: 'Telegram', telegram: 'Telegram',
+    ig: 'Instagram', insta: 'Instagram', instagram: 'Instagram',
     wechat: 'WeChat', wx: 'WeChat',
     imo: 'imo'
   };
-  return aliases[normalized] || value.replace(/[_-]+/g, ' ').replace(/\b\\w/g, char => char.toUpperCase());
+  if (aliases[normalized]) return aliases[normalized];
+  if (normalized.includes('instagram')) return 'Instagram';
+  return value.replace(/[_-]+/g, ' ').replace(/\\b\\w/g, char => char.toUpperCase());
 }
-
 function getServiceIcon(label) {
   const name = label.toLowerCase();
   const icons = {
@@ -237,7 +239,9 @@ function getServiceIcon(label) {
     whatsapp: 'https://cdn.simpleicons.org/whatsapp/25D366',
     tiktok: 'https://cdn.simpleicons.org/tiktok/000000',
     instagram: 'https://cdn.simpleicons.org/instagram/E4405F',
-    telegram: 'https://cdn.simpleicons.org/telegram/26A5E4'
+    telegram: 'https://cdn.simpleicons.org/telegram/26A5E4',
+    wechat: 'https://cdn.simpleicons.org/wechat/07C160',
+    imo: 'https://api.iconify.design/token/imo.svg?color=%2333A9FF'
   };
   const key = Object.keys(icons).find(app => name.includes(app));
   return key ? icons[key] : '';

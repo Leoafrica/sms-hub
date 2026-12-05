@@ -213,7 +213,7 @@ async function loadWallet() {
 }
 
 function getServiceKey(item) {
-  return String(item.tag || item.service || item.app || item.service_name || item.name || 'Other').trim();
+  return String(item.service || item.app || item.service_name || item.tag || item.name || 'Other').trim();
 }
 
 function getServiceLabel(key) {

@@ -24,7 +24,7 @@ document.querySelector('#app').innerHTML = `
     <div class="topbar-actions"><div class="status"><span></span> System online</div><button id="menu-toggle" class="menu-toggle" aria-label="Open menu" aria-expanded="false"><i></i><i></i><i></i></button></div>
   </header>
 
-  <nav id="side-menu" class="side-menu" aria-hidden="true"><div class="menu-heading"><strong>MRLEO DIGITAL Menu</strong><button id="menu-close" aria-label="Close menu">×</button></div><button class="menu-link active" data-go="home">Main Menu</button><button class="menu-link" data-go="numbers">Get Number</button><button class="menu-link" data-go="radar">Radar Feed</button><button class="menu-link" data-go="top-users">Top Users</button><button class="menu-link menu-signout" id="menu-signout">Sign Out</button></nav><div id="menu-backdrop" class="menu-backdrop"></div>
+  <nav id="side-menu" class="side-menu" aria-hidden="true"><div class="menu-heading"><strong>MRLEO DIGITAL Menu</strong><button id="menu-close" aria-label="Close menu">×</button></div><button class="menu-link active" data-go="home">Main Menu</button><button class="menu-link" data-go="numbers">Get Number</button><button class="menu-link" data-go="radar">Radar Feed</button><button class="menu-link" data-go="top-users">Top Users</button><button class="menu-link" data-go="withdrawals">Withdrawals</button><button class="menu-link menu-signout" id="menu-signout">Sign Out</button></nav><div id="menu-backdrop" class="menu-backdrop"></div>
   <main>
     <div class="screen active" id="screen-home" data-screen="home">
     <section class="welcome">
@@ -118,6 +118,26 @@ document.querySelector('#app').innerHTML = `
     </div>
     <div class="screen" id="screen-top-users" data-screen="top-users"><section class="panel"><div class="section-heading"><div><p class="eyebrow">COMMUNITY</p><h2>Top Users</h2></div><span class="live-label">OTP RANKING</span></div><div id="top-users-list" class="feed-list"><div class="loading">Loading rankings...</div></div></section></div>
     <div class="screen" id="screen-profile" data-screen="profile"><section class="panel"><div class="section-heading"><div><p class="eyebrow">ACCOUNT</p><h2>My Profile</h2></div></div><div id="profile-details" class="profile-details"></div></section></div>
+    <div class="screen" id="screen-withdrawals" data-screen="withdrawals">
+      <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">WALLET</p><h2>Request withdrawal</h2></div><button class="refresh" id="refresh-withdrawals">Refresh</button></div>
+        <p class="withdrawal-help">Minimum withdrawal: ₦5,000. Requests are reviewed manually. Your balance is reserved when you submit; rejected requests are refunded.</p>
+        <form id="withdrawal-form" class="withdrawal-form">
+          <label>Amount (NGN)<input id="withdrawal-amount" type="number" min="5000" step="1" placeholder="5000" required></label>
+          <label>Payment method<select id="withdrawal-method" required><option value="binance_bep20">USDT · Binance (BEP20)</option><option value="nigerian_bank">Nigerian bank transfer</option></select></label>
+          <div id="binance-fields"><label>USDT BEP20 wallet address<input id="binance-address" type="text" placeholder="0x..." autocomplete="off"></label></div>
+          <div id="bank-fields" hidden>
+            <label>Bank name<input id="bank-name" type="text" placeholder="e.g. Access Bank"></label>
+            <label>Account number<input id="bank-account" type="text" inputmode="numeric" maxlength="10" placeholder="10-digit account number"></label>
+            <label>Account name<input id="bank-account-name" type="text" placeholder="Account holder name"></label>
+          </div>
+          <button class="primary-action" type="submit" id="withdrawal-submit">Submit withdrawal request</button>
+          <p id="withdrawal-message" class="form-message" role="status"></p>
+        </form>
+      </section>
+      <section class="panel"><div class="section-heading"><div><p class="eyebrow">ACTIVITY</p><h2>Withdrawal history</h2></div></div><div id="withdrawal-history" class="withdrawal-list"><div class="loading">Loading withdrawal history...</div></div></section>
+      <section class="panel" id="withdrawal-admin-panel" hidden><div class="section-heading"><div><p class="eyebrow">ADMIN</p><h2>Withdrawal requests</h2></div><button class="refresh" id="refresh-admin-withdrawals">Refresh</button></div><div id="admin-withdrawal-list" class="withdrawal-list"></div></section>
+    </div>
     <footer>
       <strong>MRLEO DIGITAL</strong>
       <p>Public SMS gateway · Use responsibly</p>
@@ -210,6 +230,76 @@ async function loadWallet() {
   } catch {
     historyElement.innerHTML = '<div class="empty-state">Wallet temporarily unavailable. Try refreshing.</div>';
   }
+}
+
+
+function formatNaira(value) { return '₦' + Number(value || 0).toLocaleString('en-NG'); }
+function setWithdrawalMessage(message, isError = false) {
+  const node = document.querySelector('#withdrawal-message');
+  if (node) { node.textContent = message; node.classList.toggle('error-text', isError); }
+}
+async function loadWithdrawals() {
+  const list = document.querySelector('#withdrawal-history');
+  if (!list) return;
+  try {
+    const rows = await callEndpoint('getWithdrawals');
+    if (!Array.isArray(rows) || !rows.length) list.innerHTML = '<div class="empty-state">You have not made any withdrawal requests.</div>';
+    else list.innerHTML = rows.map(row => {
+      const method = row.method === 'binance_bep20' ? 'USDT · Binance BEP20' : 'Nigerian bank';
+      const details = row.method === 'binance_bep20' ? 'Wallet: ' + String(row.payout_details?.address || '') : String(row.payout_details?.bank_name || '') + ' · ' + String(row.payout_details?.account_number || '');
+      return '<article class="withdrawal-item"><div class="withdrawal-item-top"><strong>' + formatNaira(row.amount) + '</strong><span class="withdrawal-status status-' + escapeHTML(row.status) + '">' + escapeHTML(row.status.toUpperCase()) + '</span></div><small>' + escapeHTML(method) + '</small><small class="withdrawal-detail">' + escapeHTML(details) + '</small><small>' + escapeHTML(new Date(row.created_at).toLocaleString()) + '</small>' + (row.admin_note ? '<small>Admin note: ' + escapeHTML(row.admin_note) + '</small>' : '') + '</article>';
+    }).join('');
+    const adminPanel = document.querySelector('#withdrawal-admin-panel');
+    try {
+      const adminRows = await callEndpoint('getAdminWithdrawals');
+      adminPanel.hidden = false;
+      renderAdminWithdrawals(adminRows);
+    } catch { adminPanel.hidden = true; }
+  } catch { list.innerHTML = '<div class="empty-state">Unable to load withdrawals. Please refresh.</div>'; }
+}
+function renderAdminWithdrawals(rows) {
+  const list = document.querySelector('#admin-withdrawal-list');
+  if (!list) return;
+  if (!Array.isArray(rows) || !rows.length) { list.innerHTML = '<div class="empty-state">No requests waiting for review.</div>'; return; }
+  list.innerHTML = rows.map(row => {
+    const details = row.method === 'binance_bep20' ? 'USDT BEP20: ' + String(row.payout_details?.address || '') : [row.payout_details?.bank_name, row.payout_details?.account_number, row.payout_details?.account_name].filter(Boolean).join(' · ');
+    return '<article class="withdrawal-item"><div class="withdrawal-item-top"><strong>' + formatNaira(row.amount) + '</strong><span class="withdrawal-status status-' + escapeHTML(row.status) + '">' + escapeHTML(row.status.toUpperCase()) + '</span></div><small>User: ' + escapeHTML(row.user_id) + '</small><small>' + escapeHTML(details) + '</small><small>' + escapeHTML(new Date(row.created_at).toLocaleString()) + '</small><div class="withdrawal-actions">' + (row.status === 'pending' ? '<button data-review="approve" data-id="' + escapeHTML(row.id) + '">Approve</button>' : '') + '<button data-review="reject" data-id="' + escapeHTML(row.id) + '">Reject & refund</button>' + (row.status === 'approved' ? '<button data-review="paid" data-id="' + escapeHTML(row.id) + '">Mark paid</button>' : '') + '</div></article>';
+  }).join('');
+  list.querySelectorAll('[data-review]').forEach(button => button.addEventListener('click', async () => {
+    const action = button.dataset.review;
+    const note = action === 'reject' ? (prompt('Reason for rejection (optional):') || '') : '';
+    if (action === 'reject' && !confirm('Reject this request and refund the user?')) return;
+    if (action === 'paid' && !confirm('Confirm that you have sent the withdrawal payment?')) return;
+    button.disabled = true;
+    try { await callEndpoint('reviewWithdrawal', { request_id: button.dataset.id, review_action: action, admin_note: note }); await loadWithdrawals(); }
+    catch (error) { alert(error.message || 'Unable to update withdrawal.'); button.disabled = false; }
+  }));
+}
+async function submitWithdrawal(event) {
+  event.preventDefault();
+  const amount = Number(document.querySelector('#withdrawal-amount').value);
+  const method = document.querySelector('#withdrawal-method').value;
+  let payout_details;
+  if (method === 'binance_bep20') payout_details = { address: document.querySelector('#binance-address').value.trim() };
+  else payout_details = { bank_name: document.querySelector('#bank-name').value.trim(), account_number: document.querySelector('#bank-account').value.trim(), account_name: document.querySelector('#bank-account-name').value.trim() };
+  if (!Number.isSafeInteger(amount) || amount < 5000) { setWithdrawalMessage('Minimum withdrawal is ₦5,000.', true); return; }
+  if (method === 'binance_bep20' && !/^0x[a-fA-F0-9]{40}$/.test(payout_details.address)) { setWithdrawalMessage('Enter a valid USDT BEP20 wallet address.', true); return; }
+  if (method === 'nigerian_bank' && (!payout_details.bank_name || !/^\d{10}$/.test(payout_details.account_number) || !payout_details.account_name)) { setWithdrawalMessage('Enter bank name, a 10-digit account number and account name.', true); return; }
+  const button = document.querySelector('#withdrawal-submit');
+  button.disabled = true; setWithdrawalMessage('Submitting your request...');
+  try {
+    await callEndpoint('createWithdrawal', { amount, method, payout_details });
+    document.querySelector('#withdrawal-form').reset();
+    setWithdrawalMessage('Request submitted. Your wallet balance has been reserved.');
+    updateWithdrawalMethodFields();
+    await Promise.all([loadWallet(), loadWithdrawals()]);
+  } catch (error) { setWithdrawalMessage(error.message || 'Unable to submit request.', true); }
+  finally { button.disabled = false; }
+}
+function updateWithdrawalMethodFields() {
+  const bank = document.querySelector('#withdrawal-method')?.value === 'nigerian_bank';
+  document.querySelector('#bank-fields').hidden = !bank;
+  document.querySelector('#binance-fields').hidden = bank;
 }
 
 function getServiceKey(item) {
@@ -542,6 +632,11 @@ async function initializeDashboard(user = null) {
     if (card) showServiceRanges(card.dataset.service);
   });
   document.querySelector('#back-to-services').addEventListener('click', showAllServices);
+  document.querySelector('#refresh-withdrawals').addEventListener('click', loadWithdrawals);
+  document.querySelector('#refresh-admin-withdrawals').addEventListener('click', loadWithdrawals);
+  document.querySelector('#withdrawal-form').addEventListener('submit', submitWithdrawal);
+  document.querySelector('#withdrawal-method').addEventListener('change', updateWithdrawalMethodFields);
+  updateWithdrawalMethodFields();
 
   if (user) {
     const status = document.querySelector('.status');

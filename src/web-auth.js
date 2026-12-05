@@ -37,6 +37,7 @@ function renderAuth(mode = 'login') {
           <button class="auth-submit" type="submit">${signup ? 'Create account' : 'Sign in'}</button>
         </form>
         <button id="auth-forgot" class="auth-link" type="button" ${signup ? 'hidden' : ''}>Forgot password?</button>
+        <button id="auth-resend" class="auth-link" type="button" ${signup ? 'hidden' : ''}>Resend confirmation email</button>
         <div id="auth-message" class="auth-message" role="status" hidden></div>
         <p class="auth-switch">${signup ? 'Already have an account?' : "Don't have an account?"}
           <button id="auth-toggle" class="auth-link" type="button">${signup ? 'Sign in' : 'Create account'}</button>
@@ -88,6 +89,25 @@ function renderAuth(mode = 'login') {
       button.textContent = signup ? 'Create account' : 'Sign in';
     }
   });
+
+  const resend = document.querySelector('#auth-resend');
+  if (resend) {
+    resend.addEventListener('click', async () => {
+      const email = String(document.querySelector('[name="email"]').value || '').trim();
+      if (!email) {
+        showMessage('Enter your email address first, then choose Resend confirmation email.', 'error');
+        return;
+      }
+      resend.disabled = true;
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email,
+        options: { emailRedirectTo: window.location.origin }
+      });
+      resend.disabled = false;
+      showMessage(error ? error.message : 'A fresh confirmation email has been requested. Check your inbox and spam folder.', error ? 'error' : 'success');
+    });
+  }
 
   const forgot = document.querySelector('#auth-forgot');
   if (forgot) {

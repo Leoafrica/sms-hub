@@ -130,21 +130,78 @@ document.querySelector('#app').innerHTML = `
     </div>
     <div class="screen" id="screen-top-users" data-screen="top-users"><section class="panel"><div class="section-heading"><div><p class="eyebrow">COMMUNITY</p><h2>Top Users</h2></div><span class="live-label">OTP RANKING</span></div><div id="top-users-list" class="feed-list"><div class="loading">Loading rankings...</div></div></section></div>
     <div class="screen" id="screen-announcements" data-screen="announcements"><section class="panel"><div class="section-heading"><div><p class="eyebrow">UPDATES</p><h2>Announcements</h2></div><button class="refresh" id="refresh-announcements">Refresh</button></div><div id="announcement-admin" hidden class="announcement-compose"><input id="announcement-title" maxlength="100" placeholder="Announcement title"><textarea id="announcement-message" maxlength="2000" rows="3" placeholder="Write an update for users"></textarea><button id="publish-announcement" class="primary-action">Publish announcement</button><small id="announcement-status"></small></div><div id="announcements-list" class="feed-list"><div class="loading">Loading announcements...</div></div></section></div>
-    <div class="screen" id="screen-developer-api" data-screen="developer-api">
-<section class="developer-hero"><span class="developer-kicker">BUILD WITH MRLEO DIGITAL</span><h2>Developer API</h2><p>Connect your app to available SMS ranges, number provisioning and incoming OTP messages.</p><div class="developer-pills"><span>REST API</span><span>JSON responses</span><span>API key access</span></div></section>
-<section class="panel developer-docs"><div class="section-heading"><div><p class="eyebrow">DOCUMENTATION</p><h2>Quick start</h2></div><span class="live-label">V1</span></div><p class="developer-copy">All requests use HTTPS POST and return JSON. Include your key in the <code>x-api-key</code> header. Keep your key on your server; never put it in a public website or mobile app.</p>
-<div class="developer-code-heading">API endpoint</div><pre class="developer-code"><code>https://boroytbohktoelzsaefh.supabase.co/functions/v1/smshub-api</code></pre>
-<div class="developer-code-heading">Request headers</div><pre class="developer-code"><code>Content-Type: application/json
+    <div class="screen developer-screen" id="screen-developer-api" data-screen="developer-api">
+      <section class="developer-hero">
+        <div class="developer-hero-copy">
+          <span class="developer-kicker"><span class="developer-kicker-dot"></span> DEVELOPER PLATFORM</span>
+          <h2>Build on<br><span>MRLEO DIGITAL.</span></h2>
+          <p>Integrate number discovery, number provisioning and SMS inbox access into your own application with one secure API.</p>
+          <div class="developer-pills"><span><b>01</b> REST-style API</span><span><b>02</b> JSON responses</span><span><b>03</b> Private API keys</span></div>
+        </div>
+        <div class="developer-terminal" aria-label="API request example">
+          <div class="developer-terminal-top"><span></span><span></span><span></span><small>MRLEO · API</small></div>
+          <div class="developer-terminal-body"><small>REQUEST</small><code><i>POST</i> /functions/v1/smshub-api</code><small>AUTHORIZATION</small><code>x-api-key: mleo_live_••••••••</code><small>PAYLOAD</small><code>{ "action": "getRanges" }</code><div class="developer-terminal-response"><span>●</span> 200 · JSON response</div></div>
+        </div>
+      </section>
+
+      <nav class="developer-subnav" aria-label="Developer API sections">
+        <a href="#developer-overview">Overview</a><a href="#developer-reference">API reference</a><a href="#developer-access">Access</a><a href="#developer-credentials">API keys</a>
+      </nav>
+
+      <section class="developer-feature-grid" id="developer-overview">
+        <article class="developer-feature"><span class="developer-feature-icon">⌕</span><div><strong>Discover ranges</strong><p>Retrieve the live catalogue of supported apps, countries and number ranges.</p></div></article>
+        <article class="developer-feature"><span class="developer-feature-icon">＋</span><div><strong>Provision numbers</strong><p>Request a number and associate it with your developer account.</p></div></article>
+        <article class="developer-feature"><span class="developer-feature-icon">▤</span><div><strong>Read SMS inboxes</strong><p>Check incoming messages for numbers assigned to your account.</p></div></article>
+        <article class="developer-feature"><span class="developer-feature-icon">◉</span><div><strong>Monitor public feed</strong><p>Connect to the public Radar activity feed from your application.</p></div></article>
+      </section>
+
+      <section class="panel developer-docs" id="developer-reference">
+        <div class="developer-section-top"><div><p class="eyebrow">INTEGRATION GUIDE</p><h2>Start building</h2><p class="developer-section-intro">Every action is sent to the same HTTPS endpoint using a POST request with a JSON body.</p></div><span class="developer-version">API · V1</span></div>
+        <div class="developer-callout"><span>i</span><p><strong>Keep your API key private.</strong> Make API calls from your backend server. Never expose your key in browser JavaScript, public repositories or mobile application bundles.</p></div>
+        <div class="developer-doc-grid">
+          <div class="developer-doc-main">
+            <div class="developer-code-heading">Base endpoint <button type="button" class="developer-copy" data-copy-value="https://boroytbohktoelzsaefh.supabase.co/functions/v1/smshub-api">Copy URL</button></div>
+            <pre class="developer-code"><code>https://boroytbohktoelzsaefh.supabase.co/functions/v1/smshub-api</code></pre>
+            <div class="developer-code-heading">Required headers</div>
+            <pre class="developer-code"><code>Content-Type: application/json
 x-api-key: YOUR_MRLEO_API_KEY</code></pre>
-<div class="developer-code-heading">Get available ranges</div><pre class="developer-code"><code>curl -X POST "https://boroytbohktoelzsaefh.supabase.co/functions/v1/smshub-api" \
-  -H "Content-Type: application/json" \
-  -H "x-api-key: YOUR_MRLEO_API_KEY" \
+            <div class="developer-code-heading">Example · Get available ranges</div>
+            <pre class="developer-code"><code>curl -X POST "https://boroytbohktoelzsaefh.supabase.co/functions/v1/smshub-api" \\
+  -H "Content-Type: application/json" \\
+  -H "x-api-key: YOUR_MRLEO_API_KEY" \\
   -d '{"action":"getRanges"}'</code></pre>
-<div class="developer-endpoints"><article><strong>getRanges</strong><small>Returns available country, app and number ranges.</small></article><article><strong>getFeed</strong><small>Returns the public SMS Radar activity feed.</small></article><article><strong>provisionNumber</strong><small>Request a number from a range. Body: <code>{"action":"provisionNumber","range":"RANGE_ID"}</code>. Assigned numbers belong to your developer account.</small></article><article><strong>getInbox</strong><small>Check messages for a number assigned to your account. Body: <code>{"action":"getInbox","number":"+123456789"}</code>.</small></article></div><p class="developer-note">Provisioning depends on live provider availability. Each API key is private to your account and can be revoked here.</p></section>
-<section class="panel developer-request-panel"><div class="section-heading"><div><p class="eyebrow">DEVELOPER ACCESS</p><h2>Request API access</h2></div></div><form id="developer-request-form" class="developer-form"><label>Project or company name<input id="developer-project" maxlength="100" minlength="2" required placeholder="e.g. My SMS application"></label><label>Website (optional)<input id="developer-website" maxlength="250" type="url" placeholder="https://example.com"></label><label>How will you use the API?<textarea id="developer-use-case" rows="4" maxlength="1500" minlength="20" required placeholder="Describe your app, intended users and which API features you need (at least 20 characters)."></textarea></label><button class="primary-action" id="developer-request-submit" type="submit">Submit access request</button><small id="developer-request-message" role="status"></small></form><div id="developer-access-status" class="developer-access-status"><div class="loading">Loading developer access...</div></div></section>
-<section class="panel developer-keys-panel" id="developer-keys-panel" hidden><div class="section-heading"><div><p class="eyebrow">YOUR CREDENTIALS</p><h2>API keys</h2></div></div><div class="developer-key-create"><input id="developer-key-name" maxlength="60" placeholder="Key name (e.g. Production)"><button class="primary-action" id="create-developer-key" type="button">Generate API key</button></div><div id="developer-new-key" class="developer-new-key" hidden></div><div id="developer-keys-list" class="developer-keys-list"></div></section>
-<section class="panel admin-developer-panel" id="admin-developer-requests" hidden><div class="section-heading"><div><p class="eyebrow">ADMIN REVIEW</p><h2>Developer access requests</h2></div><button class="refresh" id="refresh-developer-requests" type="button">Refresh</button></div><div id="admin-developer-request-list" class="developer-admin-list"><div class="loading">Loading requests...</div></div></section>
-</div>
+          </div>
+          <aside class="developer-doc-aside"><strong>Request format</strong><div><small>METHOD</small><b>POST</b></div><div><small>CONTENT TYPE</small><b>application/json</b></div><div><small>AUTH HEADER</small><b>x-api-key</b></div><div><small>API VERSION</small><b>v1</b></div></aside>
+        </div>
+
+        <div class="developer-reference-heading"><div><p class="eyebrow">AVAILABLE ACTIONS</p><h3>API reference</h3></div><span>4 actions</span></div>
+        <div class="developer-endpoints">
+          <article><div class="developer-endpoint-top"><strong>getRanges</strong><span>READ</span></div><p>Returns currently available number ranges from the provider catalogue.</p><pre><code>{ "action": "getRanges" }</code></pre></article>
+          <article><div class="developer-endpoint-top"><strong>getFeed</strong><span>READ</span></div><p>Returns public activity from the MRLEO SMS Radar feed.</p><pre><code>{ "action": "getFeed" }</code></pre></article>
+          <article><div class="developer-endpoint-top"><strong>provisionNumber</strong><span>CREATE</span></div><p>Requests a number from a range. The returned number is assigned to your developer account.</p><pre><code>{ "action": "provisionNumber", "range": "RANGE_ID" }</code></pre></article>
+          <article><div class="developer-endpoint-top"><strong>getInbox</strong><span>READ</span></div><p>Checks messages for a number already assigned to your account. Unassigned numbers are rejected.</p><pre><code>{ "action": "getInbox", "number": "+123456789" }</code></pre></article>
+        </div>
+        <div class="developer-guidance"><strong>Important integration notes</strong><ul><li>Use the exact range identifier returned by <code>getRanges</code> when provisioning.</li><li>Store the provisioned number and use that exact number when calling <code>getInbox</code>.</li><li>Provider availability can change; handle unavailable-number responses and retry only when appropriate.</li><li>Never send your API key to end users or include it in client-side code.</li></ul></div>
+      </section>
+
+      <section class="panel developer-request-panel" id="developer-access">
+        <div class="developer-section-top"><div><p class="eyebrow">ACCESS PROGRAMME</p><h2>Get API access</h2><p class="developer-section-intro">Access is reviewed before credentials can be created. Submit your project details to get started.</p></div><span class="developer-version">REVIEWED ACCESS</span></div>
+        <div class="developer-steps"><div><b>1</b><span><strong>Apply</strong><small>Tell us about your project.</small></span></div><div><b>2</b><span><strong>Review</strong><small>Our team reviews your use case.</small></span></div><div><b>3</b><span><strong>Connect</strong><small>Generate a key after approval.</small></span></div></div>
+        <form id="developer-request-form" class="developer-form"><label>Project or company name<input id="developer-project" maxlength="100" minlength="2" required placeholder="e.g. My SMS application"></label><label>Website <span class="developer-optional">Optional</span><input id="developer-website" maxlength="250" type="url" placeholder="https://example.com"></label><label>How will you use the API?<textarea id="developer-use-case" rows="4" maxlength="1500" minlength="20" required placeholder="Describe your application, intended users and the API actions you need."></textarea><small>Minimum 20 characters. Be specific about your intended integration.</small></label><button class="primary-action" id="developer-request-submit" type="submit">Submit access request <span>→</span></button><small id="developer-request-message" role="status"></small></form>
+        <div id="developer-access-status" class="developer-access-status"><div class="loading">Loading developer access...</div></div>
+      </section>
+
+      <section class="panel developer-keys-panel" id="developer-credentials" hidden>
+        <div class="developer-section-top"><div><p class="eyebrow">CREDENTIAL MANAGEMENT</p><h2>Your API keys</h2><p class="developer-section-intro">Create separate keys for your environments and revoke any key you no longer use.</p></div><span class="developer-version">UP TO 5 ACTIVE</span></div>
+        <div class="developer-key-create"><input id="developer-key-name" maxlength="60" placeholder="Key name (e.g. Production)"><button class="primary-action" id="create-developer-key" type="button">Generate API key <span>＋</span></button></div>
+        <div id="developer-new-key" class="developer-new-key" hidden></div><div id="developer-keys-list" class="developer-keys-list"></div>
+      </section>
+
+      <section class="panel admin-developer-panel" id="admin-developer-requests" hidden>
+        <div class="developer-section-top"><div><p class="eyebrow">ADMIN WORKSPACE</p><h2>Developer applications</h2><p class="developer-section-intro">Review access applications and approve or decline requests.</p></div><button class="refresh" id="refresh-developer-requests" type="button">Refresh</button></div>
+        <div id="admin-developer-request-list" class="developer-admin-list"><div class="loading">Loading requests...</div></div>
+      </section>
+    </div>
 <div class="screen" id="screen-help" data-screen="help"><section class="panel"><div class="section-heading"><div><p class="eyebrow">SUPPORT</p><h2>Help Centre</h2></div></div><div class="help-list"><details><summary>How do I get a number?</summary><p>Open Get Number, choose an app, select a country and range, then tap Get number.</p></details><details><summary>Where can I see incoming SMS?</summary><p>After selecting a number, incoming messages appear in Your Inbox. Keep the page open while waiting.</p></details><details><summary>How do withdrawals work?</summary><p>Open Withdrawals. The minimum request is ₦5,000. Requests are reviewed manually; rejected requests are refunded.</p></details><details><summary>Why is an app unavailable?</summary><p>Availability depends on the live provider catalogue. Refresh the number list and check again later.</p></details><details><summary>How do I contact support?</summary><p>Use the official MRLEO DIGITAL support channel.</p></details></div></section></div>
     <div class="screen" id="screen-profile" data-screen="profile"><section class="panel"><div class="section-heading"><div><p class="eyebrow">ACCOUNT</p><h2>My Profile</h2></div></div><div id="profile-details" class="profile-details"></div></section></div>
     <div class="screen" id="screen-admin" data-screen="admin"><section class="admin-hero"><span class="admin-kicker">MRLEO DIGITAL · CONTROL CENTER</span><h2>Admin Panel</h2><p id="admin-access-status">Checking secure admin access…</p><div class="admin-metrics"><article><small>PENDING WITHDRAWALS</small><strong id="admin-pending-count">—</strong></article><article><small>OPEN REVIEW QUEUE</small><strong id="admin-review-count">—</strong></article></div></section><section class="admin-actions"><button type="button" data-admin-go="withdrawals"><span>₦</span><strong>Withdrawal management</strong><small>Review, approve, reject and mark payments as paid.</small></button><button type="button" data-admin-go="announcements"><span>✦</span><strong>Announcements</strong><small>Publish updates that appear to all users.</small></button><button type="button" data-admin-go="developer-api"><span>API</span><strong>Developer API approvals</strong><small>Review developer access applications and manage approvals.</small></button></section><section class="panel admin-analytics-panel" id="admin-analytics-panel" hidden><div class="section-heading"><div><p class="eyebrow">LIVE OVERVIEW</p><h2>Admin Analytics</h2></div><button class="refresh" id="refresh-admin-analytics" type="button">Refresh</button></div><div class="analytics-grid"><article><small>REGISTERED USERS</small><strong id="analytics-users">—</strong></article><article><small>NUMBERS ASSIGNED</small><strong id="analytics-numbers">—</strong></article><article><small>OTP REWARDS</small><strong id="analytics-otps">—</strong></article><article><small>PENDING WITHDRAWALS</small><strong id="analytics-pending">—</strong></article><article><small>APPROVED WITHDRAWALS</small><strong id="analytics-approved">—</strong></article><article><small>PAID WITHDRAWALS</small><strong id="analytics-paid">—</strong></article><article><small>ACTIVE ANNOUNCEMENTS</small><strong id="analytics-announcements">—</strong></article></div><small class="analytics-updated" id="analytics-updated">Analytics not loaded yet.</small></section><section class="panel" id="withdrawal-admin-panel" hidden><div class="section-heading"><div><p class="eyebrow">ADMIN</p><h2>Withdrawal requests</h2></div><button class="refresh" id="refresh-admin-withdrawals">Refresh</button></div><div id="admin-withdrawal-list" class="withdrawal-list"></div></section></div>
@@ -834,6 +891,7 @@ async function initializeDashboard(user = null) {
   document.querySelector('#refresh-announcements').addEventListener('click',loadAnnouncements);
   document.querySelector('#refresh-admin-analytics').addEventListener('click',loadAdminAnalytics);
   document.querySelector('#developer-request-form').addEventListener('submit',submitDeveloperRequest);
+  document.querySelectorAll('[data-copy-value]').forEach(button=>button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(button.dataset.copyValue);button.textContent='Copied';setTimeout(()=>button.textContent='Copy URL',1600);}catch{button.textContent='Select URL to copy';}}));
   document.querySelector('#create-developer-key').addEventListener('click',createDeveloperKey);
   document.querySelector('#refresh-developer-requests').addEventListener('click',async()=>{try{renderAdminDeveloperRequests(await callEndpoint('getAdminDeveloperRequests'));}catch{document.querySelector('#admin-developer-request-list').textContent='Unable to load requests.';}});
   document.querySelector('#publish-announcement').addEventListener('click',publishAnnouncement);

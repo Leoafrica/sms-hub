@@ -617,7 +617,7 @@ async function loadFeed() {
       const number = item.number || 'Number hidden';
       const otpFields = [item.otp, item.code, item.otp_code, item.otpCode, item.verification_code, item.verificationCode, item.pin];
       const cleanOtp = value => {
-        const digits = String(value ?? '').replace(/\\D/g, '');
+        const digits = String(value ?? '').replace(/\D/g, '');
         return digits.length >= 4 && digits.length <= 8 ? digits : '';
       };
       let otp = '';
@@ -625,14 +625,13 @@ async function loadFeed() {
         otp = cleanOtp(value);
         if (otp) break;
       }
+      const messageText = [item.message, item.sms, item.body, item.text, item.content].filter(Boolean).join(' ');
       if (!otp) {
-        const messageText = [item.message, item.sms, item.body, item.text, item.content].filter(Boolean).join(' ');
-        const labelled = messageText.match(/(?:whatsapp\\s+)?(?:otp|verification|security|login)\\s*(?:code|pin)?\\s*(?:is|:|-)?\\s*([0-9][0-9\\s-]{2,10}[0-9])/i);
+        const labelled = messageText.match(/(?:whatsapp\s+)?(?:otp|verification|security|login)\s*(?:code|pin)?\s*(?:is|:|-)?\s*([0-9][0-9\s-]{2,10}[0-9])/i);
         if (labelled) otp = cleanOtp(labelled[1]);
       }
       if (!otp) {
-        const messageText = [item.message, item.sms, item.body, item.text, item.content].filter(Boolean).join(' ');
-        const separated = messageText.match(/(?:^|\\D)(\\d{3}[ -]?\\d{3})(?:\\D|$)/);
+        const separated = messageText.match(/(?:^|\D)(\d{3}[ -]?\d{3})(?:\D|$)/);
         if (separated) otp = cleanOtp(separated[1]);
       }
       return `

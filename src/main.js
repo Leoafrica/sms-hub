@@ -186,10 +186,8 @@ x-api-key: YOUR_MRLEO_API_KEY</code></pre>
       </section>
 
       <section class="panel developer-request-panel" id="developer-access">
-        <div class="developer-section-top"><div><p class="eyebrow">ACCESS PROGRAMME</p><h2>Get API access</h2><p class="developer-section-intro">Access is reviewed before credentials can be created. Submit your project details to get started.</p></div><span class="developer-version">REVIEWED ACCESS</span></div>
-        <div class="developer-steps"><div><b>1</b><span><strong>Apply</strong><small>Tell us about your project.</small></span></div><div><b>2</b><span><strong>Review</strong><small>Our team reviews your use case.</small></span></div><div><b>3</b><span><strong>Connect</strong><small>Generate a key after approval.</small></span></div></div>
-        <form id="developer-request-form" class="developer-form"><label>Project or company name<input id="developer-project" maxlength="100" minlength="2" required placeholder="e.g. My SMS application"></label><label>Website <span class="developer-optional">Optional</span><input id="developer-website" maxlength="250" type="url" placeholder="https://example.com"></label><label>How will you use the API?<textarea id="developer-use-case" rows="4" maxlength="1500" minlength="20" required placeholder="Describe your application, intended users and the API actions you need."></textarea><small>Minimum 20 characters. Be specific about your intended integration.</small></label><button class="primary-action" id="developer-request-submit" type="submit">Submit access request <span>→</span></button><small id="developer-request-message" role="status"></small></form>
-        <div id="developer-access-status" class="developer-access-status"><div class="loading">Loading developer access...</div></div>
+        <div class="developer-section-top"><div><p class="eyebrow">INSTANT DEVELOPER ACCESS</p><h2>Start building now</h2><p class="developer-section-intro">No application or manual approval required. Every signed-in user can create an API key and start integrating immediately.</p></div><span class="developer-version">OPEN ACCESS</span></div>
+        <div class="developer-callout"><span>✓</span><p><strong>Your API access is ready.</strong> Create a private API key below. Keep it on your backend server and never expose it in browser or mobile app code.</p></div>
       </section>
 
       <section class="panel developer-keys-panel" id="developer-credentials" hidden>
@@ -760,13 +758,11 @@ function showScreen(name) {
 }
 
 async function loadDeveloperAccess(){
- const status=document.querySelector('#developer-access-status'),panel=document.querySelector('#developer-keys-panel');if(!status)return;status.innerHTML='<div class="loading">Loading developer access...</div>';
- try{const data=await callEndpoint('getDeveloperAccess'),requests=data.requests||[],latest=requests[0];
- if(!latest){status.innerHTML='<div class="developer-status-card"><strong>No access request yet</strong><p>Submit the form above. Our admin team will review your project before API keys can be generated.</p></div>';panel.hidden=true;}
- else{const label=latest.status.charAt(0).toUpperCase()+latest.status.slice(1);status.innerHTML='<div class="developer-status-card"><div class="developer-status-top"><strong>Access request</strong><span class="developer-state state-'+escapeHTML(latest.status)+'">'+escapeHTML(label)+'</span></div><p><b>'+escapeHTML(latest.project_name)+'</b></p>'+(latest.admin_note?'<small>Admin note: '+escapeHTML(latest.admin_note)+'</small>':'')+'<small>Submitted '+escapeHTML(new Date(latest.created_at).toLocaleString())+'</small></div>';panel.hidden=latest.status!=='approved';}
- const keys=data.keys||[],list=document.querySelector('#developer-keys-list');list.innerHTML=keys.length?keys.map(key=>'<article class="developer-key-row"><div><strong>'+escapeHTML(key.name)+'</strong><code>'+escapeHTML(key.key_prefix)+'</code><small>Created '+escapeHTML(new Date(key.created_at).toLocaleDateString())+(key.last_used_at?' · Last used '+escapeHTML(new Date(key.last_used_at).toLocaleString()):'')+'</small></div>'+(key.revoked_at?'<span class="developer-state state-rejected">Revoked</span>':'<button type="button" data-revoke-key="'+escapeHTML(key.id)+'">Revoke</button>')+'</article>').join(''):'<div class="empty-state">No API keys generated yet.</div>';
+ const panel=document.querySelector('#developer-credentials');if(!panel)return;panel.hidden=false;
+ try{const data=await callEndpoint('getDeveloperAccess');
+ const keys=data.keys||[],list=document.querySelector('#developer-keys-list');list.innerHTML=keys.length?keys.map(key=>'<article class="developer-key-row"><div><strong>'+escapeHTML(key.name)+'</strong><code>'+escapeHTML(key.key_prefix)+'</code><small>Created '+escapeHTML(new Date(key.created_at).toLocaleDateString())+(key.last_used_at?' · Last used '+escapeHTML(new Date(key.last_used_at).toLocaleString()):'')+'</small></div>'+(key.revoked_at?'<span class="developer-state state-rejected">Revoked</span>':'<button type="button" data-revoke-key="'+escapeHTML(key.id)+'">Revoke</button>')+'</article>').join(''):'<div class="empty-state">No API keys generated yet. Create your first key above.</div>';
  list.querySelectorAll('[data-revoke-key]').forEach(button=>button.addEventListener('click',async()=>{if(!confirm('Revoke this API key? Any application using it will stop working.'))return;button.disabled=true;try{await callEndpoint('revokeDeveloperApiKey',{key_id:button.dataset.revokeKey});await loadDeveloperAccess();}catch(error){alert(error.message||'Unable to revoke API key.');button.disabled=false;}}));
- }catch{status.innerHTML='<div class="empty-state">Unable to load developer access. Please sign in and try again.</div>';}
+ }catch{document.querySelector('#developer-keys-list').innerHTML='<div class="empty-state">Unable to load API keys. Please sign in and try again.</div>';}
 }
 async function submitDeveloperRequest(event){event.preventDefault();const button=document.querySelector('#developer-request-submit'),message=document.querySelector('#developer-request-message'),project_name=document.querySelector('#developer-project').value.trim(),website=document.querySelector('#developer-website').value.trim(),use_case=document.querySelector('#developer-use-case').value.trim();if(project_name.length<2||use_case.length<20){message.textContent='Enter a project name and describe your use case in at least 20 characters.';return;}button.disabled=true;message.textContent='Submitting request...';try{await callEndpoint('createDeveloperRequest',{project_name,website,use_case});document.querySelector('#developer-request-form').reset();message.textContent='Request submitted. Check its status below.';await loadDeveloperAccess();}catch(error){message.textContent=error.message||'Unable to submit request.';}finally{button.disabled=false;}}
 async function createDeveloperKey(){const button=document.querySelector('#create-developer-key'),name=document.querySelector('#developer-key-name').value.trim()||'My API key';button.disabled=true;try{const result=await callEndpoint('createDeveloperApiKey',{name}),output=document.querySelector('#developer-new-key');output.hidden=false;output.innerHTML='<strong>Copy this key now. It will only be shown once.</strong><code>'+escapeHTML(result.key)+'</code><button type="button" id="copy-developer-key">Copy API key</button>';document.querySelector('#copy-developer-key').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(result.key);document.querySelector('#copy-developer-key').textContent='Copied';}catch{document.querySelector('#copy-developer-key').textContent='Copy unavailable';}});document.querySelector('#developer-key-name').value='';await loadDeveloperAccess();}catch(error){alert(error.message||'Unable to generate API key.');}finally{button.disabled=false;}}
@@ -786,8 +782,8 @@ async function loadAdminAnalytics() {
 }
 async function loadAdminDashboard() {
   try {
-    const [rows, analytics, developerRequests] = await Promise.all([callEndpoint('getAdminWithdrawals'), callEndpoint('getAdminAnalytics'), callEndpoint('getAdminDeveloperRequests')]);
-    if (!Array.isArray(rows) || !analytics || typeof analytics !== 'object' || !Array.isArray(developerRequests)) throw new Error('Admin access unavailable');
+    const [rows, analytics] = await Promise.all([callEndpoint('getAdminWithdrawals'), callEndpoint('getAdminAnalytics')]);
+    if (!Array.isArray(rows) || !analytics || typeof analytics !== 'object') throw new Error('Admin access unavailable');
     document.querySelector('#admin-menu-link').hidden = false;
     document.querySelector('#announcement-admin').hidden = false;
     document.querySelector('#withdrawal-admin-panel').hidden = false;
@@ -796,8 +792,6 @@ async function loadAdminDashboard() {
     document.querySelector('#admin-pending-count').textContent = rows.filter(row => row.status === 'pending').length;
     document.querySelector('#admin-review-count').textContent = rows.length;
     renderAdminWithdrawals(rows);
-    document.querySelector('#admin-developer-requests').hidden = false;
-    renderAdminDeveloperRequests(developerRequests);
     const fields = { users: 'analytics-users', assigned_numbers: 'analytics-numbers', otp_events: 'analytics-otps', pending_withdrawals: 'analytics-pending', approved_withdrawals: 'analytics-approved', paid_withdrawals: 'analytics-paid', active_announcements: 'analytics-announcements' };
     Object.entries(fields).forEach(([key, id]) => { const node = document.getElementById(id); if (node) node.textContent = Number(analytics[key] || 0).toLocaleString(); });
     document.querySelector('#analytics-updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
@@ -806,7 +800,6 @@ async function loadAdminDashboard() {
     document.querySelector('#announcement-admin').hidden = true;
     document.querySelector('#withdrawal-admin-panel').hidden = true;
     document.querySelector('#admin-analytics-panel').hidden = true;
-    document.querySelector('#admin-developer-requests').hidden = true;
     document.querySelector('#admin-access-status').textContent = 'Admin access could not be verified.';
   }
 }
@@ -891,10 +884,8 @@ async function initializeDashboard(user = null) {
   document.querySelector('#refresh-admin-withdrawals').addEventListener('click', loadWithdrawals);
   document.querySelector('#refresh-announcements').addEventListener('click',loadAnnouncements);
   document.querySelector('#refresh-admin-analytics').addEventListener('click',loadAdminAnalytics);
-  document.querySelector('#developer-request-form').addEventListener('submit',submitDeveloperRequest);
   document.querySelectorAll('[data-copy-value]').forEach(button=>button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(button.dataset.copyValue);button.textContent='Copied';setTimeout(()=>button.textContent='Copy URL',1600);}catch{button.textContent='Select URL to copy';}}));
   document.querySelector('#create-developer-key').addEventListener('click',createDeveloperKey);
-  document.querySelector('#refresh-developer-requests').addEventListener('click',async()=>{try{renderAdminDeveloperRequests(await callEndpoint('getAdminDeveloperRequests'));}catch{document.querySelector('#admin-developer-request-list').textContent='Unable to load requests.';}});
   document.querySelector('#publish-announcement').addEventListener('click',publishAnnouncement);
   document.querySelector('#country-search').addEventListener('input',applyCountrySearch);
   document.querySelector('#radar-search').addEventListener('input',()=>{const q=document.querySelector('#radar-search').value.toLowerCase();document.querySelectorAll('#feed .radar-event').forEach(x=>x.hidden=!x.textContent.toLowerCase().includes(q));});

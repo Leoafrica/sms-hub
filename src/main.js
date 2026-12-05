@@ -320,13 +320,39 @@ async function loadFeed() {
   }
 }
 
-function initializeDashboard(user = null) {
+async function initializeDashboard(user = null) {
   document.querySelector('#refresh-wallet').addEventListener('click', loadWallet);
   document.querySelector('#refresh-ranges').addEventListener('click', loadRanges);
 
   if (user) {
     const status = document.querySelector('.status');
-    status.innerHTML = `<span></span><span class="account-email">${escapeHTML(user.email || 'Account')}</span><button id="web-signout" class="auth-signout-small">Sign out</button>`;
+    let fullName = user.user_metadata?.full_name || '';
+
+    try {
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('full_name, email')
+        .eq('id', user.id)
+        .maybeSingle();
+
+      fullName = profile?.full_name || fullName;
+    } catch {
+      // Use the name stored in the authenticated user if profile lookup is unavailable.
+    }
+
+    const displayName = fullName.trim() || 'Your profile';
+    const initial = escapeHTML(displayName.charAt(0).toUpperCase() || 'U');
+    status.innerHTML = `
+      <div class="profile-top">
+        <span class="profile-avatar">${initial}</span>
+        <span class="profile-top-details">
+          <strong>${escapeHTML(displayName)}</strong>
+          <small>${escapeHTML(user.email || '')}</small>
+        </span>
+      </div>
+      <button id="web-signout" class="auth-signout-small">Sign out</button>
+    `;
+
     document.querySelector('#web-signout').addEventListener('click', async () => {
       const { error } = await supabase.auth.signOut();
       if (error) alert('Unable to sign out. Please try again.');

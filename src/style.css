@@ -1417,3 +1417,47 @@ footer p{color:#8099bd}
   .stat-card strong{font-size:24px}
   .panel{padding:16px;border-radius:15px}
 }
+
+
+/* Sidebar navigation refinement and Settings screen */
+.menu-brand{display:flex;align-items:center;gap:12px;padding:8px 8px 19px;margin-bottom:14px;border-bottom:1px solid rgba(130,171,238,.18)}
+.menu-brand img{width:66px;height:66px;object-fit:contain;flex:0 0 66px;filter:drop-shadow(0 4px 12px rgba(0,94,255,.22))}
+.menu-brand>div{display:grid;gap:4px;min-width:0}
+.menu-brand strong{color:#f5f8ff;font-size:15px;letter-spacing:.3px}
+.menu-brand small{color:#9bb8e8;font-size:9px;white-space:nowrap}
+.side-menu .menu-heading{display:flex;align-items:center;justify-content:space-between;padding:0 8px 7px;color:#7fa5df}
+.side-menu .menu-heading>strong{font-size:9px;letter-spacing:1.5px}
+.side-menu .menu-heading button{border:0;background:transparent;color:#e8f1ff;font-size:25px}
+.side-menu .menu-heading-secondary{padding-top:7px}
+.side-menu .menu-link{min-height:47px;gap:13px;margin:3px 0;padding:11px 13px;border:1px solid transparent;color:#d8e5fa;font-size:13px;font-weight:650}
+.side-menu .menu-link:before{content:"";display:grid;place-items:center;width:25px;height:25px;flex:0 0 25px;border-radius:8px;background:rgba(127,171,244,.11);color:#c4dcff;font-size:16px;font-weight:800}
+.side-menu .menu-link[data-icon="home"]:before{content:"⌂"}
+.side-menu .menu-link[data-icon="user"]:before{content:"●"}
+.side-menu .menu-link[data-icon="code"]:before{content:"‹/›";font-size:12px}
+.side-menu .menu-link[data-icon="radar"]:before{content:"◉"}
+.side-menu .menu-link[data-icon="withdraw"]:before{content:"↗"}
+.side-menu .menu-link[data-icon="support"]:before{content:"◖"}
+.side-menu .menu-link[data-icon="settings"]:before{content:"⚙"}
+.side-menu .menu-link[data-icon="numbers"]:before{content:"▦"}
+.side-menu .menu-link[data-icon="ranking"]:before{content:"♛"}
+.side-menu .menu-link[data-icon="updates"]:before{content:"▤"}
+.side-menu .menu-link[data-icon="admin"]:before{content:"◆"}
+.side-menu .menu-link[data-icon="signout"]:before{content:"⇥"}
+.side-menu .menu-link.active{border-color:rgba(85,159,255,.42);background:linear-gradient(100deg,#0865f4,#0645b9);color:#fff;box-shadow:0 8px 20px rgba(0,79,218,.28)}
+.side-menu .menu-link.active:before{background:rgba(255,255,255,.18);color:#fff}
+.side-menu .menu-link.active:after{right:13px}
+.side-menu .menu-divider{height:1px;margin:12px 7px 8px;background:rgba(130,171,238,.16)}
+.side-menu .menu-signout{margin-top:12px;border-color:rgba(255,128,140,.12);background:rgba(201,61,76,.08);color:#ffc3c8}
+.settings-panel{max-width:850px}
+.settings-intro{margin:0 0 17px;color:#718096;font-size:13px;line-height:1.6}
+.settings-option{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:17px 0;border-top:1px solid #e7edf6}
+.settings-option>div{display:grid;gap:5px}
+.settings-option strong{color:#263852;font-size:13px}
+.settings-option small{color:#8492a5;font-size:11px}
+.settings-option button,.settings-option select{min-height:39px;padding:9px 13px;border:1px solid #d7e2f2;border-radius:9px;background:#f4f7fd;color:#2858a7;font-size:11px;font-weight:750}
+.dark-theme .settings-intro,.dark-theme .settings-option small{color:#a8b7cc}
+.dark-theme .settings-option{border-color:#30415a}
+.dark-theme .settings-option strong{color:#e4edf9}
+.dark-theme .settings-option button,.dark-theme .settings-option select{border-color:#35445a;background:#101a2a;color:#cfe0ff}
+@media(max-width:899px){.menu-brand{padding-top:4px}.side-menu .menu-heading{display:flex}}
+@media(max-width:420px){.settings-option{align-items:flex-start;flex-direction:column;gap:11px}.settings-option button,.settings-option select{width:100%}}

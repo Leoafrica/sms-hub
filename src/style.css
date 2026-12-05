@@ -1024,3 +1024,18 @@ body.web-auth-mode {
 .dark-theme .radar-highlight strong{color:#f0f5fb}
 .dark-theme .radar-highlight small{color:#a4b3c7}
 @media(max-width:380px){.radar-highlights{gap:7px}.radar-highlight{gap:7px;padding:10px 8px}.radar-highlight-icon{width:31px;height:31px;flex-basis:31px;font-size:15px}.radar-highlight small{font-size:6px}.radar-highlight strong{font-size:11px}.radar-event-number{font-size:11px}.radar-event-code{min-width:75px;padding:7px 8px}.radar-event-code strong{font-size:15px}}
+
+
+/* Radar top-three country and app rankings */
+.radar-highlights{align-items:stretch}
+.radar-highlight{display:grid;align-content:start;gap:10px;min-width:0}
+.radar-highlight-title{color:#8090a3;font-size:8px;font-weight:850;letter-spacing:.8px;line-height:1.3}
+.radar-ranking-list{display:grid;gap:9px;min-width:0}
+.radar-ranking-row{display:grid;grid-template-columns:17px 25px minmax(0,1fr) auto;align-items:center;gap:7px;min-width:0}
+.radar-ranking-rank{color:#8b9bad;font-size:10px;font-weight:850;text-align:center}
+.radar-ranking-symbol{display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:#eaf2fa;font-size:17px;overflow:hidden}
+.radar-ranking-symbol img{width:17px;height:17px;object-fit:contain}
+.radar-ranking-row strong{overflow:hidden;color:#1d3048;font-size:11px;font-weight:800;text-overflow:ellipsis;white-space:nowrap}
+.radar-ranking-row em{color:#23805b;font-size:9px;font-style:normal;font-weight:750;white-space:nowrap}
+.radar-ranking-empty{color:#8291a2;font-size:10px}
+@media(max-width:420px){.radar-highlights{grid-template-columns:1fr 1fr;gap:7px}.radar-highlight{padding:10px 8px;gap:9px}.radar-ranking-row{grid-template-columns:13px 21px minmax(0,1fr);gap:5px}.radar-ranking-symbol{width:21px;height:21px}.radar-ranking-row em{grid-column:3;font-size:8px;margin-top:-3px}}

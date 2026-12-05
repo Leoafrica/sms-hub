@@ -24,7 +24,7 @@ document.querySelector('#app').innerHTML = `
     <div class="topbar-actions"><div class="status"><span></span> System online</div><button id="menu-toggle" class="menu-toggle" aria-label="Open menu" aria-expanded="false"><i></i><i></i><i></i></button></div>
   </header>
 
-  <nav id="side-menu" class="side-menu" aria-hidden="true"><div class="menu-heading"><strong>MRLEO DIGITAL Menu</strong><button id="menu-close" aria-label="Close menu">×</button></div><button class="menu-link active" data-go="home">Main Menu</button><button class="menu-link" data-go="numbers">Get Number</button><button class="menu-link" data-go="radar">Radar Feed</button><button class="menu-link" data-go="top-users">Top Users</button><button class="menu-link" data-go="withdrawals">Withdrawals</button><button class="menu-link" data-go="announcements">Announcements</button><button class="menu-link" data-go="help">Help Centre</button><button class="menu-link" data-go="admin" id="admin-menu-link" hidden>Admin Panel</button><button class="menu-link" id="theme-toggle">Toggle dark mode</button><button class="menu-link menu-signout" id="menu-signout">Sign Out</button></nav><div id="menu-backdrop" class="menu-backdrop"></div>
+  <nav id="side-menu" class="side-menu" aria-hidden="true"><div class="menu-heading"><strong>MRLEO DIGITAL Menu</strong><button id="menu-close" aria-label="Close menu">×</button></div><button class="menu-link active" data-go="home">Main Menu</button><button class="menu-link" data-go="numbers">Get Number</button><button class="menu-link" data-go="radar">Radar Feed</button><button class="menu-link" data-go="top-users">Top Users</button><button class="menu-link" data-go="withdrawals">Withdrawals</button><button class="menu-link" data-go="announcements">Announcements<span id="announcement-dot" class="notification-dot" hidden aria-label="Unread announcements"></span></button><button class="menu-link" data-go="help">Help Centre</button><button class="menu-link" data-go="admin" id="admin-menu-link" hidden>Admin Panel</button><button class="menu-link" id="theme-toggle">Toggle dark mode</button><button class="menu-link menu-signout" id="menu-signout">Sign Out</button></nav><div id="menu-backdrop" class="menu-backdrop"></div>
   <main>
     <div class="screen active" id="screen-home" data-screen="home">
     <section class="welcome">
@@ -167,6 +167,8 @@ let selectedService = '';
 let rangesTimer;
 let feedTimer;
 let inboxTimer;
+let announcementTimer;
+let announcementUserKey = 'mrleo-announcements-guest';
 
 async function callEndpoint(name, input = {}) {
   if (!isTelegramWebApp) {
@@ -717,11 +719,29 @@ async function signOutUser() {
   if (error) alert('Unable to sign out. Please try again.');
   else window.location.reload();
 }
+function setAnnouncementDot(show) {
+ const dot = document.querySelector('#announcement-dot');
+ if (dot) dot.hidden = !show;
+}
+async function refreshAnnouncementDot() {
+ try {
+  const {data,error}=await supabase.from('announcements').select('created_at').eq('active',true).order('created_at',{ascending:false}).limit(1);
+  if(error)throw error;
+  const latest = data?.[0]?.created_at ? new Date(data[0].created_at).getTime() : 0;
+  const seen = Number(localStorage.getItem(announcementUserKey) || 0);
+  setAnnouncementDot(latest > seen);
+ } catch { /* Keep the current dot state if the connection is temporarily unavailable. */ }
+}
 async function loadAnnouncements() {
  const list=document.querySelector('#announcements-list'); if(!list)return;
- try { const {data,error}=await supabase.from('announcements').select('id,title,message,created_at').eq('active',true).order('created_at',{ascending:false}).limit(30); if(error)throw error;
- if(!data?.length){list.innerHTML='<div class="empty-state">No announcements yet.</div>';return;}
- list.innerHTML=data.map(x=>'<article class="announcement-card"><strong>'+escapeHTML(x.title)+'</strong><p>'+escapeHTML(x.message)+'</p><small>'+escapeHTML(new Date(x.created_at).toLocaleString())+'</small></article>').join('');
+ try {
+  const {data,error}=await supabase.from('announcements').select('id,title,message,created_at').eq('active',true).order('created_at',{ascending:false}).limit(30);
+  if(error)throw error;
+  if(!data?.length){list.innerHTML='<div class="empty-state">No announcements yet.</div>';setAnnouncementDot(false);return;}
+  list.innerHTML=data.map(x=>'<article class="announcement-card"><strong>'+escapeHTML(x.title)+'</strong><p>'+escapeHTML(x.message)+'</p><small>'+escapeHTML(new Date(x.created_at).toLocaleString())+'</small></article>').join('');
+  const latest = new Date(data[0].created_at).getTime();
+  if(Number.isFinite(latest)) localStorage.setItem(announcementUserKey,String(latest));
+  setAnnouncementDot(false);
  } catch {list.innerHTML='<div class="empty-state">Announcements temporarily unavailable.</div>';}
 }
 async function publishAnnouncement(){const title=document.querySelector('#announcement-title').value.trim(),message=document.querySelector('#announcement-message').value.trim(),status=document.querySelector('#announcement-status'),button=document.querySelector('#publish-announcement');if(title.length<3||message.length<3){status.textContent='Enter a title and message.';return;}button.disabled=true;status.textContent='Publishing...';const {error}=await supabase.from('announcements').insert({title,message});button.disabled=false;if(error){status.textContent='Could not publish. Try again.';return;}document.querySelector('#announcement-title').value='';document.querySelector('#announcement-message').value='';status.textContent='Published.';loadAnnouncements();}
@@ -773,6 +793,7 @@ async function initializeDashboard(user = null) {
   updateWithdrawalMethodFields();
 
   if (user) {
+    announcementUserKey = 'mrleo-announcements-seen-' + user.id;
     document.querySelector('#admin-menu-link').hidden = true;
     document.querySelector('#announcement-admin').hidden = true;
     const status = document.querySelector('.status');
@@ -821,6 +842,9 @@ async function initializeDashboard(user = null) {
       msg.textContent = error ? 'Unable to save country. Try again.' : 'Country saved.';
     });
     await loadAdminDashboard();
+    await refreshAnnouncementDot();
+    if (announcementTimer) clearInterval(announcementTimer);
+    announcementTimer = setInterval(refreshAnnouncementDot, 30000);
   }
 
   loadRanges();

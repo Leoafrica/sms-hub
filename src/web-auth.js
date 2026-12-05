@@ -21,7 +21,7 @@ function escapeHTML(value = '') {
   })[char]);
 }
 
-function renderAuth(mode = 'login') {
+function renderAuth(mode = 'login', onAuthenticated) {
   const signup = mode === 'signup';
   app.innerHTML = `
     <main class="auth-shell">
@@ -47,7 +47,7 @@ function renderAuth(mode = 'login') {
     </main>
   `;
 
-  document.querySelector('#auth-toggle').addEventListener('click', () => renderAuth(signup ? 'login' : 'signup'));
+  document.querySelector('#auth-toggle').addEventListener('click', () => renderAuth(signup ? 'login' : 'signup', onAuthenticated));
 
   document.querySelector('#auth-form').addEventListener('submit', async event => {
     event.preventDefault();
@@ -151,7 +151,7 @@ export async function startWebAuth({ onAuthenticated } = {}) {
     // The login form remains available if session lookup temporarily fails.
   }
 
-  renderAuth();
+  renderAuth('login', onAuthenticated);
   if (callbackError) {
     showMessage(decodeURIComponent(callbackError.replace(/\+/g, ' ')), 'error');
   }

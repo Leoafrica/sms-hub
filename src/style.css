@@ -1465,3 +1465,9 @@ footer p{color:#8099bd}
 
 /* Strict page isolation: inactive screens must never render. */
 [data-screen][hidden]{display:none!important}
+
+/* Final screen isolation: page-specific layouts must never reveal inactive screens. */
+main > .screen:not(.active) { display: none !important; }
+main > .screen.active:not(.developer-screen) { display: block !important; }
+main > .screen.active.developer-screen { display: grid !important; }
+main > .screen[hidden] { display: none !important; }

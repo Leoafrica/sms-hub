@@ -132,7 +132,7 @@ document.querySelector('#app').innerHTML = `
     <div class="screen" id="screen-announcements" data-screen="announcements"><section class="panel"><div class="section-heading"><div><p class="eyebrow">UPDATES</p><h2>Announcements</h2></div><button class="refresh" id="refresh-announcements">Refresh</button></div><div id="announcement-admin" hidden class="announcement-compose"><input id="announcement-title" maxlength="100" placeholder="Announcement title"><textarea id="announcement-message" maxlength="2000" rows="3" placeholder="Write an update for users"></textarea><button id="publish-announcement" class="primary-action">Publish announcement</button><small id="announcement-status"></small></div><div id="announcements-list" class="feed-list"><div class="loading">Loading announcements...</div></div></section></div>
     <div class="screen" id="screen-help" data-screen="help"><section class="panel"><div class="section-heading"><div><p class="eyebrow">SUPPORT</p><h2>Help Centre</h2></div></div><div class="help-list"><details><summary>How do I get a number?</summary><p>Open Get Number, choose an app, select a country and range, then tap Get number.</p></details><details><summary>Where can I see incoming SMS?</summary><p>After selecting a number, incoming messages appear in Your Inbox. Keep the page open while waiting.</p></details><details><summary>How do withdrawals work?</summary><p>Open Withdrawals. The minimum request is ₦5,000. Requests are reviewed manually; rejected requests are refunded.</p></details><details><summary>Why is an app unavailable?</summary><p>Availability depends on the live provider catalogue. Refresh the number list and check again later.</p></details><details><summary>How do I contact support?</summary><p>Use the official MRLEO DIGITAL support channel.</p></details></div></section></div>
     <div class="screen" id="screen-profile" data-screen="profile"><section class="panel"><div class="section-heading"><div><p class="eyebrow">ACCOUNT</p><h2>My Profile</h2></div></div><div id="profile-details" class="profile-details"></div></section></div>
-    <div class="screen" id="screen-admin" data-screen="admin"><section class="admin-hero"><span class="admin-kicker">MRLEO DIGITAL · CONTROL CENTER</span><h2>Admin Panel</h2><p id="admin-access-status">Checking secure admin access…</p><div class="admin-metrics"><article><small>PENDING WITHDRAWALS</small><strong id="admin-pending-count">—</strong></article><article><small>OPEN REVIEW QUEUE</small><strong id="admin-review-count">—</strong></article></div></section><section class="admin-actions"><button type="button" data-admin-go="withdrawals"><span>₦</span><strong>Withdrawal management</strong><small>Review, approve, reject and mark payments as paid.</small></button><button type="button" data-admin-go="announcements"><span>✦</span><strong>Announcements</strong><small>Publish updates that appear to all users.</small></button></section><section class="panel" id="withdrawal-admin-panel" hidden><div class="section-heading"><div><p class="eyebrow">ADMIN</p><h2>Withdrawal requests</h2></div><button class="refresh" id="refresh-admin-withdrawals">Refresh</button></div><div id="admin-withdrawal-list" class="withdrawal-list"></div></section></div>
+    <div class="screen" id="screen-admin" data-screen="admin"><section class="admin-hero"><span class="admin-kicker">MRLEO DIGITAL · CONTROL CENTER</span><h2>Admin Panel</h2><p id="admin-access-status">Checking secure admin access…</p><div class="admin-metrics"><article><small>PENDING WITHDRAWALS</small><strong id="admin-pending-count">—</strong></article><article><small>OPEN REVIEW QUEUE</small><strong id="admin-review-count">—</strong></article></div></section><section class="admin-actions"><button type="button" data-admin-go="withdrawals"><span>₦</span><strong>Withdrawal management</strong><small>Review, approve, reject and mark payments as paid.</small></button><button type="button" data-admin-go="announcements"><span>✦</span><strong>Announcements</strong><small>Publish updates that appear to all users.</small></button></section><section class="panel admin-analytics-panel" id="admin-analytics-panel" hidden><div class="section-heading"><div><p class="eyebrow">LIVE OVERVIEW</p><h2>Admin Analytics</h2></div><button class="refresh" id="refresh-admin-analytics" type="button">Refresh</button></div><div class="analytics-grid"><article><small>REGISTERED USERS</small><strong id="analytics-users">—</strong></article><article><small>NUMBERS ASSIGNED</small><strong id="analytics-numbers">—</strong></article><article><small>OTP REWARDS</small><strong id="analytics-otps">—</strong></article><article><small>PENDING WITHDRAWALS</small><strong id="analytics-pending">—</strong></article><article><small>APPROVED WITHDRAWALS</small><strong id="analytics-approved">—</strong></article><article><small>PAID WITHDRAWALS</small><strong id="analytics-paid">—</strong></article><article><small>ACTIVE ANNOUNCEMENTS</small><strong id="analytics-announcements">—</strong></article></div><small class="analytics-updated" id="analytics-updated">Analytics not loaded yet.</small></section><section class="panel" id="withdrawal-admin-panel" hidden><div class="section-heading"><div><p class="eyebrow">ADMIN</p><h2>Withdrawal requests</h2></div><button class="refresh" id="refresh-admin-withdrawals">Refresh</button></div><div id="admin-withdrawal-list" class="withdrawal-list"></div></section></div>
     <div class="screen" id="screen-withdrawals" data-screen="withdrawals">
       <section class="panel">
         <div class="section-heading"><div><p class="eyebrow">WALLET</p><h2>Request withdrawal</h2></div><button class="refresh" id="refresh-withdrawals">Refresh</button></div>
@@ -684,21 +684,38 @@ function showScreen(name) {
   if (name === 'admin') loadAdminDashboard();
   if (name === 'announcements') loadAnnouncements();
 }
+async function loadAdminAnalytics() {
+  const updated = document.querySelector('#analytics-updated');
+  try {
+    const data = await callEndpoint('getAdminAnalytics');
+    if (!data || typeof data !== 'object') throw new Error('Analytics unavailable');
+    const fields = { users: 'analytics-users', assigned_numbers: 'analytics-numbers', otp_events: 'analytics-otps', pending_withdrawals: 'analytics-pending', approved_withdrawals: 'analytics-approved', paid_withdrawals: 'analytics-paid', active_announcements: 'analytics-announcements' };
+    Object.entries(fields).forEach(([key, id]) => { const node = document.getElementById(id); if (node) node.textContent = Number(data[key] || 0).toLocaleString(); });
+    if (updated) updated.textContent = 'Updated ' + new Date().toLocaleTimeString();
+  } catch {
+    if (updated) updated.textContent = 'Analytics temporarily unavailable. Try refreshing.';
+  }
+}
 async function loadAdminDashboard() {
   try {
-    const rows = await callEndpoint('getAdminWithdrawals');
-    if (!Array.isArray(rows)) throw new Error('Admin access unavailable');
+    const [rows, analytics] = await Promise.all([callEndpoint('getAdminWithdrawals'), callEndpoint('getAdminAnalytics')]);
+    if (!Array.isArray(rows) || !analytics || typeof analytics !== 'object') throw new Error('Admin access unavailable');
     document.querySelector('#admin-menu-link').hidden = false;
     document.querySelector('#announcement-admin').hidden = false;
     document.querySelector('#withdrawal-admin-panel').hidden = false;
+    document.querySelector('#admin-analytics-panel').hidden = false;
     document.querySelector('#admin-access-status').textContent = 'Secure admin access verified';
     document.querySelector('#admin-pending-count').textContent = rows.filter(row => row.status === 'pending').length;
     document.querySelector('#admin-review-count').textContent = rows.length;
     renderAdminWithdrawals(rows);
+    const fields = { users: 'analytics-users', assigned_numbers: 'analytics-numbers', otp_events: 'analytics-otps', pending_withdrawals: 'analytics-pending', approved_withdrawals: 'analytics-approved', paid_withdrawals: 'analytics-paid', active_announcements: 'analytics-announcements' };
+    Object.entries(fields).forEach(([key, id]) => { const node = document.getElementById(id); if (node) node.textContent = Number(analytics[key] || 0).toLocaleString(); });
+    document.querySelector('#analytics-updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
   } catch {
     document.querySelector('#admin-menu-link').hidden = true;
     document.querySelector('#announcement-admin').hidden = true;
     document.querySelector('#withdrawal-admin-panel').hidden = true;
+    document.querySelector('#admin-analytics-panel').hidden = true;
     document.querySelector('#admin-access-status').textContent = 'Admin access could not be verified.';
   }
 }
@@ -782,6 +799,7 @@ async function initializeDashboard(user = null) {
   document.querySelector('#refresh-withdrawals').addEventListener('click', loadWithdrawals);
   document.querySelector('#refresh-admin-withdrawals').addEventListener('click', loadWithdrawals);
   document.querySelector('#refresh-announcements').addEventListener('click',loadAnnouncements);
+  document.querySelector('#refresh-admin-analytics').addEventListener('click',loadAdminAnalytics);
   document.querySelector('#publish-announcement').addEventListener('click',publishAnnouncement);
   document.querySelector('#country-search').addEventListener('input',applyCountrySearch);
   document.querySelector('#radar-search').addEventListener('input',()=>{const q=document.querySelector('#radar-search').value.toLowerCase();document.querySelectorAll('#feed .radar-event').forEach(x=>x.hidden=!x.textContent.toLowerCase().includes(q));});

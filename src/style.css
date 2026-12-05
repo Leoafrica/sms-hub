@@ -1160,3 +1160,7 @@ footer strong{letter-spacing:1px;color:#52647e}
 .dark-theme .admin-actions button small { color:#a8b5c9; }
 .dark-theme .admin-actions button > span { background:#263b60; color:#a9c6ff; }
 @media (max-width:420px) { .admin-hero { padding:20px; } .admin-actions { grid-template-columns:1fr; } .admin-actions button { min-height:112px; } }
+
+
+/* Respect the HTML hidden attribute for gated screens and admin controls. */
+[hidden] { display: none !important; }

@@ -72,6 +72,14 @@ document.querySelector('#app').innerHTML = `
       </div>
     </section>
 
+    <section class="panel order-tracker-panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">YOUR ACTIVITY</p><h2>Number Order Tracker</h2><small class="order-tracker-note">Every number stays active for up to 20 minutes.</small></div>
+        <button class="refresh" id="refresh-orders" type="button">Refresh</button>
+      </div>
+      <div id="number-orders" class="number-order-list"><div class="loading">Loading your orders...</div></div>
+    </section>
+
     <section class="panel inbox-panel">
       <div class="section-heading">
         <div>
@@ -238,6 +246,7 @@ let selectedService = '';
 let rangesTimer;
 let feedTimer;
 let inboxTimer;
+let ordersTimer;
 let announcementTimer;
 let announcementUserKey = 'mrleo-announcements-guest';
 
@@ -605,6 +614,7 @@ async function provisionNumber(range, button) {
 
     tg?.HapticFeedback?.notificationOccurred('success');
     await loadInbox();
+    await loadNumberOrders();
     clearInterval(inboxTimer);
     inboxTimer = setInterval(loadInbox, 4000);
   } catch (error) {
@@ -612,6 +622,43 @@ async function provisionNumber(range, button) {
   } finally {
     button.disabled = false;
     button.textContent = 'Get number';
+  }
+}
+
+function formatOrderCountdown(expiresAt) {
+  const remaining = Math.max(0, new Date(expiresAt).getTime() - Date.now());
+  const minutes = Math.floor(remaining / 60000);
+  const seconds = Math.floor((remaining % 60000) / 1000);
+  return minutes + ':' + String(seconds).padStart(2, '0');
+}
+
+function updateOrderCountdowns() {
+  document.querySelectorAll('[data-order-expiry]').forEach(node => {
+    const remaining = new Date(node.dataset.orderExpiry).getTime() - Date.now();
+    node.textContent = remaining > 0 ? formatOrderCountdown(node.dataset.orderExpiry) + ' remaining' : 'Checking final status…';
+  });
+}
+
+async function loadNumberOrders() {
+  const container = document.querySelector('#number-orders');
+  if (!container) return;
+  try {
+    const orders = await callEndpoint('getNumberOrders');
+    if (!Array.isArray(orders) || !orders.length) {
+      container.innerHTML = '<div class="empty-state">No number orders yet. Your purchased numbers will appear here.</div>';
+      return;
+    }
+    container.innerHTML = orders.map(order => {
+      const status = ['pending', 'success', 'failed'].includes(order.status) ? order.status : 'pending';
+      const label = status === 'success' ? 'Success' : status === 'failed' ? 'Failed' : 'Pending';
+      const details = status === 'pending'
+        ? '<small class="order-countdown" data-order-expiry="' + escapeHTML(order.expires_at) + '">' + escapeHTML(formatOrderCountdown(order.expires_at)) + ' remaining</small>'
+        : '<small>' + (status === 'success' ? 'SMS received successfully' : '20-minute validity period ended') + '</small>';
+      return '<article class="number-order-card"><div class="number-order-main"><div><strong>' + escapeHTML(order.number) + '</strong><small>' + escapeHTML(order.range || 'Number order') + ' · ' + escapeHTML(new Date(order.created_at).toLocaleString()) + '</small></div><span class="order-status order-status-' + status + '">' + label + '</span></div><div class="number-order-bottom">' + details + (status === 'pending' ? '<span class="order-expiry-label">Expires in</span>' : '') + '</div></article>';
+    }).join('');
+    updateOrderCountdowns();
+  } catch {
+    container.innerHTML = '<div class="empty-state">Order tracker temporarily unavailable. Please refresh.</div>';
   }
 }
 
@@ -750,7 +797,7 @@ function showScreen(name) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (name === 'radar') loadFeed();
   if (name === 'top-users') loadTopUsers();
-  if (name === 'numbers') loadRanges();
+  if (name === 'numbers') { loadRanges(); loadNumberOrders(); }
   if (name === 'withdrawals') loadWithdrawals();
   if (name === 'admin') loadAdminDashboard();
   if (name === 'announcements') loadAnnouncements();
@@ -879,6 +926,7 @@ async function initializeDashboard(user = null) {
   document.querySelector('#settings-account-link').addEventListener('click',()=>showScreen('profile'));
   document.querySelector('#refresh-wallet').addEventListener('click', loadWallet);
   document.querySelector('#refresh-ranges').addEventListener('click', loadRanges);
+  document.querySelector('#refresh-orders').addEventListener('click', loadNumberOrders);
   document.querySelector('#service-picker').addEventListener('click', event => {
     const favourite = event.target.closest('[data-favorite]');
     if (favourite) { const label=favourite.dataset.favorite,items=getFavouriteApps(),next=items.includes(label)?items.filter(x=>x!==label):[...items,label];localStorage.setItem('mrleo-favourite-apps',JSON.stringify(next));renderServicePicker();event.stopPropagation();return; }
@@ -962,6 +1010,10 @@ async function initializeDashboard(user = null) {
 
   rangesTimer = setInterval(loadRanges, 180000);
   feedTimer = setInterval(loadFeed, 7000);
+  loadNumberOrders();
+  if (ordersTimer) clearInterval(ordersTimer);
+  ordersTimer = setInterval(loadNumberOrders, 15000);
+  setInterval(updateOrderCountdowns, 1000);
 }
 
 if (isTelegramWebApp) {

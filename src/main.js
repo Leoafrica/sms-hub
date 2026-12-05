@@ -364,9 +364,9 @@ async function loadTopUsers() {
       container.innerHTML = '<div class="empty-state">No OTP rankings yet. Rankings will appear after users receive OTPs.</div>';
       return;
     }
-    container.innerHTML = users.map((item, index) => \`
-      <article class="feed-item rank-item"><div class="rank-left"><span class="rank-number">\${index + 1}</span><div><strong>\${escapeHTML(item.full_name || 'SMS Hub User')}</strong><small>Rank #\${index + 1}</small></div></div><strong class="feed-otp">\${Number(item.otp_count || 0).toLocaleString()} OTPs</strong></article>
-    \`).join('');
+    container.innerHTML = users.map((item, index) => `
+      <article class="feed-item rank-item"><div class="rank-left"><span class="rank-number">${index + 1}</span><div><strong>${escapeHTML(item.full_name || 'SMS Hub User')}</strong><small>Rank #${index + 1}</small></div></div><strong class="feed-otp">${Number(item.otp_count || 0).toLocaleString()} OTPs</strong></article>
+    `).join('');
   } catch {
     container.innerHTML = '<div class="empty-state">Rankings temporarily unavailable. Please try again.</div>';
   }

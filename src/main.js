@@ -270,7 +270,7 @@ function renderServicePicker() {
 // Country calling codes are used to identify the country from provider ranges
 // such as 261368XXX. The original range string is always kept for purchases.
 const countryDialCodes = {
-  '1':'US','7':'RU','20':'EG','27':'ZA','30':'GR','31':'NL','32':'BE','33':'FR','34':'ES','36':'HU','39':'IT',
+  '1939':'PR','1876':'JM','1869':'KN','1868':'TT','1849':'DO','1829':'DO','1809':'DO','1787':'PR','1784':'VC','1767':'DM','1758':'LC','1721':'SX','1684':'AS','1671':'GU','1670':'MP','1664':'MS','1649':'TC','1473':'GD','1441':'BM','1345':'KY','1340':'VI','1284':'VG','1268':'AG','1264':'AI','1246':'BB','1242':'BS',\n  '76':'KZ','77':'KZ','1':'US','7':'RU','20':'EG','27':'ZA','30':'GR','31':'NL','32':'BE','33':'FR','34':'ES','36':'HU','39':'IT',
   '40':'RO','41':'CH','43':'AT','44':'GB','45':'DK','46':'SE','47':'NO','48':'PL','49':'DE','51':'PE',
   '52':'MX','53':'CU','54':'AR','55':'BR','56':'CL','57':'CO','58':'VE','60':'MY','61':'AU','62':'ID',
   '63':'PH','64':'NZ','65':'SG','66':'TH','81':'JP','82':'KR','84':'VN','86':'CN','90':'TR','91':'IN',

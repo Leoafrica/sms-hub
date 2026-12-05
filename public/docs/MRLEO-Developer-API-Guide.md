@@ -7,7 +7,7 @@
 
 ## 1. Overview
 
-The MRLEO DIGITAL Developer API lets approved developers connect their applications to supported number ranges, number provisioning, SMS inbox checks and the public Radar activity feed.
+The MRLEO DIGITAL Developer API lets every signed-in user connect their applications to supported number ranges, number provisioning, SMS inbox checks and the public Radar activity feed.
 
 All API actions use one HTTPS endpoint. Send a **POST** request with a JSON body and authenticate with your private API key.
 
@@ -20,15 +20,14 @@ All API actions use one HTTPS endpoint. Send a **POST** request with a JSON body
 | `provisionNumber` | Request a number from a range and assign it to your developer account. |
 | `getInbox` | Check messages for a number assigned to your account. |
 
-## 2. Access requirements
+## 2. Get instant access
 
 1. Sign in to MRLEO DIGITAL.
 2. Open **Developer API**.
-3. Submit your project name, website (optional), and intended use case.
-4. Wait for the administrator to review your application.
-5. After approval, return to Developer API and generate an API key.
+3. Select **Generate API key** and give the key a name.
+4. Copy the key immediately; it is displayed only once.
 
-API keys are available only to approved developer accounts.
+No application or manual approval is required. Every signed-in user can generate and use an API key immediately.
 
 ## 3. Endpoint and authentication
 
@@ -120,7 +119,7 @@ Provider stock and availability can change. Your application should handle unsuc
 
 ## 7. API key management
 
-- Generate keys only after your developer access has been approved.
+- Any signed-in user can generate an API key immediately; no approval is required.
 - Use separate keys for development and production where practical.
 - A newly generated key is shown once. Copy it immediately and store it securely.
 - Revoke a key from the Developer API page if it is exposed or no longer needed.

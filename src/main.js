@@ -73,8 +73,15 @@ document.querySelector('#app').innerHTML = `
         </div>
         <button class="refresh" id="refresh-ranges">Refresh</button>
       </div>
-      <div id="ranges" class="range-list">
-        <div class="loading">Loading available numbers...</div>
+      <div id="service-picker" class="service-grid">
+        <div class="loading">Loading available apps...</div>
+      </div>
+      <div id="range-browser" hidden>
+        <button id="back-to-services" class="back-services">← All apps</button>
+        <div id="selected-service-title" class="selected-service-title"></div>
+        <div id="ranges" class="range-list">
+          <div class="loading">Loading available numbers...</div>
+        </div>
       </div>
     </section>
 
@@ -121,6 +128,8 @@ document.querySelector('#app').innerHTML = `
 const dashboardMarkup = document.querySelector('#app').innerHTML;
 
 let selectedNumber = '';
+let allRanges = [];
+let selectedService = '';
 let rangesTimer;
 let feedTimer;
 let inboxTimer;
@@ -203,33 +212,85 @@ async function loadWallet() {
   }
 }
 
-async function loadRanges() {
-  const container = document.querySelector('#ranges');
+function getServiceKey(item) {
+  return String(item.service || item.tag || item.app || item.service_name || item.name || 'Other').trim();
+}
 
+function getServiceLabel(key) {
+  const value = String(key || '').trim();
+  const aliases = { fb: 'Facebook', facebook: 'Facebook', wa: 'WhatsApp', whatsapp: 'WhatsApp', tt: 'TikTok', tiktok: 'TikTok', tg: 'Telegram', telegram: 'Telegram' };
+  return aliases[value.toLowerCase()] || value.replace(/[_-]+/g, ' ').replace(/\b\w/g, char => char.toUpperCase());
+}
+
+function getServiceIcon(label) {
+  const name = label.toLowerCase();
+  if (name.includes('facebook')) return 'f';
+  if (name.includes('whatsapp')) return '◉';
+  if (name.includes('tiktok')) return '♪';
+  if (name.includes('telegram')) return '➤';
+  return '▦';
+}
+
+function renderServicePicker() {
+  const picker = document.querySelector('#service-picker');
+  const services = [...new Set(allRanges.map(getServiceKey))];
+  if (!services.length) {
+    picker.innerHTML = '<div class="empty-state">No apps have available numbers right now.</div>';
+    return;
+  }
+  picker.innerHTML = services.map(key => {
+    const label = getServiceLabel(key);
+    const count = allRanges.filter(item => getServiceKey(item) === key).length;
+    return `
+      <button class="service-card" type="button" data-service="${escapeHTML(key)}">
+        <span class="service-icon">${escapeHTML(getServiceIcon(label))}</span>
+        <span class="service-card-copy"><strong>${escapeHTML(label)}</strong><small>${count} available range${count === 1 ? '' : 's'}</small></span>
+        <span class="service-arrow">›</span>
+      </button>
+    `;
+  }).join('');
+}
+
+function showServiceRanges(serviceKey) {
+  selectedService = serviceKey;
+  const label = getServiceLabel(serviceKey);
+  const matches = allRanges.filter(item => getServiceKey(item) === serviceKey);
+  document.querySelector('#service-picker').hidden = true;
+  document.querySelector('#range-browser').hidden = false;
+  document.querySelector('#selected-service-title').textContent = label + ' numbers';
+  const container = document.querySelector('#ranges');
+  if (!matches.length) {
+    container.innerHTML = '<div class="empty-state">No ranges are available for this app right now.</div>';
+    return;
+  }
+  container.innerHTML = matches.map(item => `
+    <article class="range-item">
+      <div class="range-info"><strong>${escapeHTML(item.range || item.country || label)}</strong><small>${Number(item.hits || 0)} uses</small></div>
+      <button class="select-number" data-range="${escapeHTML(item.range)}">Get number</button>
+    </article>
+  `).join('');
+  container.querySelectorAll('.select-number').forEach(button => {
+    button.addEventListener('click', () => provisionNumber(button.dataset.range, button));
+  });
+}
+
+function showAllServices() {
+  selectedService = '';
+  document.querySelector('#range-browser').hidden = true;
+  document.querySelector('#service-picker').hidden = false;
+}
+
+async function loadRanges() {
+  const picker = document.querySelector('#service-picker');
   try {
     const ranges = await callEndpoint('getRanges');
-    document.querySelector('#range-count').textContent = ranges.length;
-
-    if (!ranges.length) {
-      container.innerHTML = '<div class="empty-state">No available number ranges right now.</div>';
-      return;
-    }
-
-    container.innerHTML = ranges.map(item => `
-      <article class="range-item">
-        <div class="range-info">
-          <strong>${escapeHTML(item.tag || item.service || item.range)}</strong>
-          <small>${escapeHTML(item.range)} · ${Number(item.hits || 0)} uses</small>
-        </div>
-        <button class="select-number" data-range="${escapeHTML(item.range)}">Get number</button>
-      </article>
-    `).join('');
-
-    container.querySelectorAll('.select-number').forEach(button => {
-      button.addEventListener('click', () => provisionNumber(button.dataset.range, button));
-    });
+    allRanges = Array.isArray(ranges) ? ranges : [];
+    document.querySelector('#range-count').textContent = allRanges.length;
+    renderServicePicker();
+    if (selectedService && allRanges.some(item => getServiceKey(item) === selectedService)) showServiceRanges(selectedService);
+    else showAllServices();
   } catch (error) {
-    container.innerHTML = `<div class="error">${escapeHTML(error.message || 'Unable to load number ranges.')}</div>`;
+    picker.innerHTML = `<div class="error">${escapeHTML(error.message || 'Unable to load available apps.')}</div>`;
   }
 }
 
@@ -380,6 +441,11 @@ async function initializeDashboard(user = null) {
   document.querySelector('#menu-signout').addEventListener('click', signOutUser);
   document.querySelector('#refresh-wallet').addEventListener('click', loadWallet);
   document.querySelector('#refresh-ranges').addEventListener('click', loadRanges);
+  document.querySelector('#service-picker').addEventListener('click', event => {
+    const card = event.target.closest('[data-service]');
+    if (card) showServiceRanges(card.dataset.service);
+  });
+  document.querySelector('#back-to-services').addEventListener('click', showAllServices);
 
   if (user) {
     const status = document.querySelector('.status');

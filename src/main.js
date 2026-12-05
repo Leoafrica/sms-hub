@@ -21,10 +21,12 @@ document.querySelector('#app').innerHTML = `
         <small>Public SMS Gateway</small>
       </div>
     </div>
-    <div class="status"><span></span> System online</div>
+    <div class="topbar-actions"><div class="status"><span></span> System online</div><button id="menu-toggle" class="menu-toggle" aria-label="Open menu" aria-expanded="false"><i></i><i></i><i></i></button></div>
   </header>
 
+  <nav id="side-menu" class="side-menu" aria-hidden="true"><div class="menu-heading"><strong>SMS Hub Menu</strong><button id="menu-close" aria-label="Close menu">×</button></div><button class="menu-link active" data-go="home">Main Menu</button><button class="menu-link" data-go="numbers">Get Number</button><button class="menu-link" data-go="radar">Radar Feed</button><button class="menu-link" data-go="top-users">Top Users</button><button class="menu-link menu-signout" id="menu-signout">Sign Out</button></nav><div id="menu-backdrop" class="menu-backdrop"></div>
   <main>
+    <div class="screen active" id="screen-home" data-screen="home">
     <section class="welcome">
       <p class="eyebrow">WELCOME TO SMS HUB</p>
       <h1>Receive SMS.<br><span>Simply and securely.</span></h1>
@@ -61,6 +63,8 @@ document.querySelector('#app').innerHTML = `
       </div>
     </section>
 
+    </div>
+    <div class="screen" id="screen-numbers" data-screen="numbers">
     <section class="panel">
       <div class="section-heading">
         <div>
@@ -89,6 +93,8 @@ document.querySelector('#app').innerHTML = `
       </div>
     </section>
 
+    </div>
+    <div class="screen" id="screen-radar" data-screen="radar">
     <section class="panel">
       <div class="section-heading">
         <div>
@@ -102,6 +108,9 @@ document.querySelector('#app').innerHTML = `
       </div>
     </section>
 
+    </div>
+    <div class="screen" id="screen-top-users" data-screen="top-users"><section class="panel"><div class="section-heading"><div><p class="eyebrow">COMMUNITY</p><h2>Top Users</h2></div><span class="live-label">OTP RANKING</span></div><div id="top-users-list" class="feed-list"><div class="loading">Loading rankings...</div></div></section></div>
+    <div class="screen" id="screen-profile" data-screen="profile"><section class="panel"><div class="section-heading"><div><p class="eyebrow">ACCOUNT</p><h2>My Profile</h2></div></div><div id="profile-details" class="profile-details"></div></section></div>
     <footer>
       <strong>SMS Hub</strong>
       <p>Public SMS gateway · Use responsibly</p>
@@ -320,7 +329,55 @@ async function loadFeed() {
   }
 }
 
+
+function showScreen(name) {
+  document.querySelectorAll('[data-screen]').forEach(screen => screen.classList.toggle('active', screen.dataset.screen === name));
+  document.querySelectorAll('.menu-link[data-go]').forEach(link => link.classList.toggle('active', link.dataset.go === name));
+  closeMenu();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (name === 'radar') loadFeed();
+  if (name === 'top-users') loadTopUsers();
+  if (name === 'numbers') loadRanges();
+}
+function openMenu() {
+  document.querySelector('#side-menu').classList.add('open');
+  document.querySelector('#menu-backdrop').classList.add('show');
+  document.querySelector('#side-menu').setAttribute('aria-hidden', 'false');
+  document.querySelector('#menu-toggle').setAttribute('aria-expanded', 'true');
+}
+function closeMenu() {
+  document.querySelector('#side-menu').classList.remove('open');
+  document.querySelector('#menu-backdrop').classList.remove('show');
+  document.querySelector('#side-menu').setAttribute('aria-hidden', 'true');
+  document.querySelector('#menu-toggle').setAttribute('aria-expanded', 'false');
+}
+async function signOutUser() {
+  const { error } = await supabase.auth.signOut();
+  if (error) alert('Unable to sign out. Please try again.');
+  else window.location.reload();
+}
+async function loadTopUsers() {
+  const container = document.querySelector('#top-users-list');
+  try {
+    const users = await callEndpoint('getTopUsers');
+    if (!Array.isArray(users) || !users.length) {
+      container.innerHTML = '<div class="empty-state">No OTP rankings yet. Rankings will appear after users receive OTPs.</div>';
+      return;
+    }
+    container.innerHTML = users.map((item, index) => \`
+      <article class="feed-item rank-item"><div class="rank-left"><span class="rank-number">\${index + 1}</span><div><strong>\${escapeHTML(item.full_name || 'SMS Hub User')}</strong><small>Rank #\${index + 1}</small></div></div><strong class="feed-otp">\${Number(item.otp_count || 0).toLocaleString()} OTPs</strong></article>
+    \`).join('');
+  } catch {
+    container.innerHTML = '<div class="empty-state">Rankings temporarily unavailable. Please try again.</div>';
+  }
+}
+
 async function initializeDashboard(user = null) {
+  document.querySelector('#menu-toggle').addEventListener('click', openMenu);
+  document.querySelector('#menu-close').addEventListener('click', closeMenu);
+  document.querySelector('#menu-backdrop').addEventListener('click', closeMenu);
+  document.querySelectorAll('.menu-link[data-go]').forEach(link => link.addEventListener('click', () => showScreen(link.dataset.go)));
+  document.querySelector('#menu-signout').addEventListener('click', signOutUser);
   document.querySelector('#refresh-wallet').addEventListener('click', loadWallet);
   document.querySelector('#refresh-ranges').addEventListener('click', loadRanges);
 
@@ -343,21 +400,18 @@ async function initializeDashboard(user = null) {
     const displayName = fullName.trim() || 'Your profile';
     const initial = escapeHTML(displayName.charAt(0).toUpperCase() || 'U');
     status.innerHTML = `
-      <div class="profile-top">
+      <button id="profile-open" class="profile-open">
         <span class="profile-avatar">${initial}</span>
-        <span class="profile-top-details">
-          <strong>${escapeHTML(displayName)}</strong>
-          <small>${escapeHTML(user.email || '')}</small>
-        </span>
-      </div>
-      <button id="web-signout" class="auth-signout-small">Sign out</button>
+        <span class="profile-top-details"><strong>${escapeHTML(displayName)}</strong><small>${escapeHTML(user.email || '')}</small></span>
+      </button>
     `;
 
-    document.querySelector('#web-signout').addEventListener('click', async () => {
-      const { error } = await supabase.auth.signOut();
-      if (error) alert('Unable to sign out. Please try again.');
-      else window.location.reload();
-    });
+    document.querySelector('#profile-open').addEventListener('click', () => showScreen('profile'));
+    document.querySelector('#profile-details').innerHTML = `
+      <div class="profile-detail-row"><small>FULL NAME</small><strong>${escapeHTML(displayName)}</strong></div>
+      <div class="profile-detail-row"><small>EMAIL ADDRESS</small><strong>${escapeHTML(user.email || '')}</strong></div>
+      <div class="profile-detail-row"><small>ACCOUNT STATUS</small><strong>Verified account</strong></div>
+    `;
   }
 
   loadRanges();

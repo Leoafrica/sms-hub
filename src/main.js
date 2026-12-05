@@ -585,6 +585,7 @@ function showScreen(name) {
   if (name === 'radar') loadFeed();
   if (name === 'top-users') loadTopUsers();
   if (name === 'numbers') loadRanges();
+  if (name === 'withdrawals') loadWithdrawals();
 }
 function openMenu() {
   document.querySelector('#side-menu').classList.add('open');
@@ -641,15 +642,17 @@ async function initializeDashboard(user = null) {
   if (user) {
     const status = document.querySelector('.status');
     let fullName = user.user_metadata?.full_name || '';
+    let countryCode = '';
 
     try {
       const { data: profile } = await supabase
         .from('profiles')
-        .select('full_name, email')
+        .select('full_name, email, country_code')
         .eq('id', user.id)
         .maybeSingle();
 
       fullName = profile?.full_name || fullName;
+      countryCode = profile?.country_code || '';
     } catch {
       // Use the name stored in the authenticated user if profile lookup is unavailable.
     }
@@ -668,7 +671,16 @@ async function initializeDashboard(user = null) {
       <div class="profile-detail-row"><small>FULL NAME</small><strong>${escapeHTML(displayName)}</strong></div>
       <div class="profile-detail-row"><small>EMAIL ADDRESS</small><strong>${escapeHTML(user.email || '')}</strong></div>
       <div class="profile-detail-row"><small>ACCOUNT STATUS</small><strong>Verified account</strong></div>
+      <div class="profile-country"><label for="profile-country">Country (for withdrawal options)</label><select id="profile-country"><option value="">Select country</option><option value="NG" ${countryCode === 'NG' ? 'selected' : ''}>Nigeria</option><option value="US" ${countryCode === 'US' ? 'selected' : ''}>United States</option><option value="GB" ${countryCode === 'GB' ? 'selected' : ''}>United Kingdom</option><option value="GH" ${countryCode === 'GH' ? 'selected' : ''}>Ghana</option><option value="ZA" ${countryCode === 'ZA' ? 'selected' : ''}>South Africa</option><option value="OTHER" ${countryCode && !['NG','US','GB','GH','ZA'].includes(countryCode) ? 'selected' : ''}>Other</option></select><button id="save-country" class="primary-action" type="button">Save country</button><small id="country-save-message"></small></div>
     `;
+    document.querySelector('#save-country').addEventListener('click', async () => {
+      const selected = document.querySelector('#profile-country').value;
+      const msg = document.querySelector('#country-save-message');
+      if (!selected) { msg.textContent = 'Please select your country.'; return; }
+      const code = selected === 'OTHER' ? 'XX' : selected;
+      const { error } = await supabase.from('profiles').update({ country_code: code }).eq('id', user.id);
+      msg.textContent = error ? 'Unable to save country. Try again.' : 'Country saved.';
+    });
   }
 
   loadRanges();

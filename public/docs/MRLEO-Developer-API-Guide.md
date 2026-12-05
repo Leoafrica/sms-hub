@@ -1,0 +1,140 @@
+# MRLEO DIGITAL Developer API Guide
+**API version:** 1  
+**Platform:** MRLEO DIGITAL  
+**Endpoint:** `https://boroytbohktoelzsaefh.supabase.co/functions/v1/smshub-api`
+
+---
+
+## 1. Overview
+
+The MRLEO DIGITAL Developer API lets approved developers connect their applications to supported number ranges, number provisioning, SMS inbox checks and the public Radar activity feed.
+
+All API actions use one HTTPS endpoint. Send a **POST** request with a JSON body and authenticate with your private API key.
+
+### Available actions
+
+| Action | Purpose |
+|---|---|
+| `getRanges` | Retrieve the available country, app and number-range catalogue. |
+| `getFeed` | Retrieve public activity from the MRLEO SMS Radar feed. |
+| `provisionNumber` | Request a number from a range and assign it to your developer account. |
+| `getInbox` | Check messages for a number assigned to your account. |
+
+## 2. Access requirements
+
+1. Sign in to MRLEO DIGITAL.
+2. Open **Developer API**.
+3. Submit your project name, website (optional), and intended use case.
+4. Wait for the administrator to review your application.
+5. After approval, return to Developer API and generate an API key.
+
+API keys are available only to approved developer accounts.
+
+## 3. Endpoint and authentication
+
+**Base endpoint**
+
+```
+https://boroytbohktoelzsaefh.supabase.co/functions/v1/smshub-api
+```
+
+**Required headers**
+
+```
+Content-Type: application/json
+x-api-key: YOUR_MRLEO_API_KEY
+```
+
+Keep your key private. Make API calls from your own backend server. Never expose the key in browser JavaScript, public repositories, mobile app bundles, screenshots or client-side applications.
+
+## 4. First request: get available ranges
+
+Replace the placeholder with your own API key.
+
+```bash
+curl -X POST "https://boroytbohktoelzsaefh.supabase.co/functions/v1/smshub-api" \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: YOUR_MRLEO_API_KEY" \
+  -d '{"action":"getRanges"}'
+```
+
+## 5. API reference
+
+Every action is sent to the same endpoint using a JSON request body.
+
+### getRanges
+
+Returns the currently available number ranges from the provider catalogue.
+
+```json
+{
+  "action": "getRanges"
+}
+```
+
+### getFeed
+
+Returns public activity from the MRLEO SMS Radar feed.
+
+```json
+{
+  "action": "getFeed"
+}
+```
+
+### provisionNumber
+
+Requests a number from a range. The number is assigned to your developer account.
+
+```json
+{
+  "action": "provisionNumber",
+  "range": "RANGE_ID"
+}
+```
+
+Use the exact range identifier returned by `getRanges`.
+
+### getInbox
+
+Checks incoming messages for a number already assigned to your developer account. Requests for numbers not assigned to your account are rejected.
+
+```json
+{
+  "action": "getInbox",
+  "number": "+123456789"
+}
+```
+
+Use the exact number returned when it was provisioned.
+
+## 6. Recommended integration flow
+
+1. **Discover:** Call `getRanges` and display the available ranges in your application.
+2. **Select:** Let your user choose a range that is currently available.
+3. **Provision:** Call `provisionNumber` with the exact range identifier.
+4. **Store:** Save the assigned number in your own application.
+5. **Check messages:** Call `getInbox` with that assigned number.
+
+Provider stock and availability can change. Your application should handle unsuccessful requests gracefully and refresh the catalogue when appropriate.
+
+## 7. API key management
+
+- Generate keys only after your developer access has been approved.
+- Use separate keys for development and production where practical.
+- A newly generated key is shown once. Copy it immediately and store it securely.
+- Revoke a key from the Developer API page if it is exposed or no longer needed.
+- Any application using a revoked key will lose access through that key.
+
+Never send your API key to end users or include it in source control.
+
+## 8. Important notes
+
+- Number provisioning depends on live provider availability.
+- Only numbers assigned to your developer account can be checked with `getInbox`.
+- Use the latest catalogue returned by `getRanges`; availability may change.
+- The API catalogue and supported actions may be updated over time. Check the Developer API page in MRLEO DIGITAL for the latest instructions.
+
+---
+
+**MRLEO DIGITAL · Developer API Documentation · Version 1**

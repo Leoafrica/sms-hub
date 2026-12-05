@@ -129,15 +129,30 @@ function renderAuth(mode = 'login') {
 
 export async function startWebAuth({ onAuthenticated } = {}) {
   document.body.classList.add('web-auth-mode');
+
+  // Supabase returns confirmation errors in the URL fragment. Read them before
+  // the auth client processes and cleans up the callback URL.
+  const callbackParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  const callbackError = callbackParams.get('error_description') || callbackParams.get('error');
+  const callbackType = callbackParams.get('type');
+  const emailConfirmed = Boolean(
+    callbackParams.has('access_token') &&
+    (callbackType === 'signup' || callbackType === 'email')
+  );
+
   try {
     const { data, error } = await supabase.auth.getSession();
     if (error) throw error;
     if (data.session?.user) {
-      renderSignedIn(data.session.user, onAuthenticated);
+      onAuthenticated(data.session.user, { emailConfirmed });
       return;
     }
   } catch {
     // The login form remains available if session lookup temporarily fails.
   }
+
   renderAuth();
+  if (callbackError) {
+    showMessage(decodeURIComponent(callbackError.replace(/\+/g, ' ')), 'error');
+  }
 }

@@ -895,7 +895,6 @@ async function initializeDashboard(user = null) {
   document.querySelector('#country-search').addEventListener('input',applyCountrySearch);
   document.querySelector('#radar-search').addEventListener('input',()=>{const q=document.querySelector('#radar-search').value.toLowerCase();document.querySelectorAll('#feed .radar-event').forEach(x=>x.hidden=!x.textContent.toLowerCase().includes(q));});
   document.querySelector('#refresh-feed').addEventListener('click', loadFeed);
-  document.querySelector('#theme-toggle').addEventListener('click',toggleTheme);
   if(localStorage.getItem('mrleo-theme')==='dark'){document.body.classList.add('dark-theme');}
   document.querySelector('#withdrawal-form').addEventListener('submit', submitWithdrawal);
   document.querySelector('#withdrawal-method').addEventListener('change', updateWithdrawalMethodFields);

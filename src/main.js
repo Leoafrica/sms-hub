@@ -62,7 +62,10 @@ document.querySelector('#app').innerHTML = `
         <div class="loading">Loading wallet...</div>
       </div>
     </section>
-
+    <footer>
+      <strong>MRLEO DIGITAL</strong>
+      <p>Public SMS gateway · Use responsibly</p>
+    </footer>
     </div>
     <div class="screen" id="screen-numbers" data-screen="numbers">
     <section class="panel">
@@ -223,10 +226,6 @@ x-api-key: YOUR_MRLEO_API_KEY</code></pre>
       </section>
       <section class="panel"><div class="section-heading"><div><p class="eyebrow">ACTIVITY</p><h2>Withdrawal history</h2></div></div><div id="withdrawal-history" class="withdrawal-list"><div class="loading">Loading withdrawal history...</div></div></section>
     </div>
-    <footer>
-      <strong>MRLEO DIGITAL</strong>
-      <p>Public SMS gateway · Use responsibly</p>
-    </footer>
   </main>
 `;
 

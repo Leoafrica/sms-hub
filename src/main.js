@@ -137,6 +137,7 @@ document.querySelector('#app').innerHTML = `
           <h2>Build on<br><span>MRLEO DIGITAL.</span></h2>
           <p>Integrate number discovery, number provisioning and SMS inbox access into your own application with one secure API.</p>
           <div class="developer-pills"><span><b>01</b> REST-style API</span><span><b>02</b> JSON responses</span><span><b>03</b> Private API keys</span></div>
+          <a class="developer-download-guide" href="/docs/MRLEO-Developer-API-Guide.md" download="MRLEO-Developer-API-Guide.md"><span>↓</span> Download API documentation</a>
         </div>
         <div class="developer-terminal" aria-label="API request example">
           <div class="developer-terminal-top"><span></span><span></span><span></span><small>MRLEO · API</small></div>

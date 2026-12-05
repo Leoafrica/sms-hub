@@ -74,6 +74,8 @@ function renderAuth(mode = 'login') {
           renderSignedIn(data.user, onAuthenticated);
         } else {
           showMessage('Account created. Check your email and confirm your address before signing in.', 'success');
+          button.disabled = false;
+          button.textContent = 'Create account';
         }
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });

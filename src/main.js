@@ -103,18 +103,20 @@ document.querySelector('#app').innerHTML = `
 
     </div>
     <div class="screen" id="screen-radar" data-screen="radar">
-    <section class="panel">
-      <div class="section-heading">
+    <section class="panel radar-panel">
+      <div class="section-heading radar-heading">
         <div>
-          <p class="eyebrow">NETWORK ACTIVITY</p>
-          <h2>Global SMS feed</h2>
+          <p class="eyebrow">GLOBAL NETWORK</p>
+          <h2>Live SMS activity</h2>
+          <p class="radar-subtitle">Recent public SMS events across supported networks.</p>
         </div>
-        <span class="live-label">LIVE</span>
+        <div class="radar-actions"><span class="live-label"><i></i> LIVE</span><button class="refresh" id="refresh-feed" type="button">Refresh</button></div>
       </div>
-      <input id="radar-search" class="feature-search" type="search" placeholder="Filter by country or app...">
-      <div id="feed" class="feed-list">
-        <div class="loading">Loading live activity...</div>
+      <div class="radar-toolbar"><input id="radar-search" class="feature-search" type="search" placeholder="Search country, app or number..." aria-label="Search live feed"><span id="feed-updated" class="feed-updated">Connecting…</span></div>
+      <div id="feed" class="feed-list radar-feed">
+        <div class="loading">Connecting to live activity…</div>
       </div>
+      <p class="radar-footnote">Public activity only. Private inbox messages are not shown here.</p>
     </section>
 
     </div>
@@ -563,27 +565,54 @@ async function loadInbox() {
   }
 }
 
+function formatFeedTime(value) {
+  if (!value) return 'Time unavailable';
+  const date = typeof value === 'number' ? new Date(value < 1e12 ? value * 1000 : value) : new Date(value);
+  if (Number.isNaN(date.getTime())) return 'Time unavailable';
+  return date.toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
 async function loadFeed() {
   const container = document.querySelector('#feed');
+  const updated = document.querySelector('#feed-updated');
+  const refresh = document.querySelector('#refresh-feed');
+  if (!container) return;
+  if (refresh) { refresh.disabled = true; refresh.textContent = 'Updating…'; }
 
   try {
     const feed = await callEndpoint('getFeed');
     if (!Array.isArray(feed) || !feed.length) {
-      container.innerHTML = '<div class="empty-state">No public activity available.</div>';
+      container.innerHTML = '<div class="empty-state"><strong>No public activity yet</strong><p>New network events will appear here when available.</p></div>';
+      if (updated) updated.textContent = 'No recent events';
       return;
     }
 
-    container.innerHTML = feed.slice(0, 15).map(item => `
-      <article class="feed-item">
-        <div>
-          <strong>${escapeHTML(item.country || 'Unknown')}</strong>
-          <small>${escapeHTML(item.number || 'Hidden number')} · ${escapeHTML(item.service || 'SMS')}</small>
-        </div>
-        <strong class="feed-otp">${escapeHTML(item.otp || '—')}</strong>
-      </article>
-    `).join('');
+    container.innerHTML = feed.slice(0, 25).map((item, index) => {
+      const service = getServiceLabel(item.service || 'SMS');
+      const icon = getServiceIcon(service);
+      const country = getCountryFromRange({ country: item.country || '', range: item.number || '' });
+      const timestamp = item.created_at || item.createdAt || item.timestamp || item.time;
+      const number = item.number || 'Number hidden';
+      const otp = item.otp || '';
+      return `
+        <article class="radar-event">
+          <div class="radar-event-icon">${icon ? '<img src="' + escapeHTML(icon) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '<span>' + escapeHTML(service.charAt(0).toUpperCase()) + '</span>'}</div>
+          <div class="radar-event-main">
+            <div class="radar-event-title"><strong>${escapeHTML(service)}</strong><span class="radar-event-country">${country.flag} ${escapeHTML(country.name || item.country || 'Unknown country')}</span></div>
+            <div class="radar-event-number">${escapeHTML(number)}</div>
+            <div class="radar-event-time">${escapeHTML(formatFeedTime(timestamp))}</div>
+          </div>
+          <div class="radar-event-code"><small>OTP</small><strong>${escapeHTML(otp || '—')}</strong></div>
+        </article>
+      `;
+    }).join('');
+    if (updated) updated.textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const query = (document.querySelector('#radar-search')?.value || '').trim().toLowerCase();
+    document.querySelectorAll('#feed .radar-event').forEach(card => { card.hidden = !!query && !card.textContent.toLowerCase().includes(query); });
   } catch {
-    container.innerHTML = '<div class="empty-state">Live feed temporarily unavailable.</div>';
+    container.innerHTML = '<div class="empty-state"><strong>Live feed temporarily unavailable</strong><p>Please try refreshing in a moment.</p></div>';
+    if (updated) updated.textContent = 'Connection unavailable';
+  } finally {
+    if (refresh) { refresh.disabled = false; refresh.textContent = 'Refresh'; }
   }
 }
 
@@ -662,7 +691,8 @@ async function initializeDashboard(user = null) {
   document.querySelector('#refresh-announcements').addEventListener('click',loadAnnouncements);
   document.querySelector('#publish-announcement').addEventListener('click',publishAnnouncement);
   document.querySelector('#country-search').addEventListener('input',applyCountrySearch);
-  document.querySelector('#radar-search').addEventListener('input',()=>{const q=document.querySelector('#radar-search').value.toLowerCase();document.querySelectorAll('#feed .feed-item').forEach(x=>x.hidden=!x.textContent.toLowerCase().includes(q));});
+  document.querySelector('#radar-search').addEventListener('input',()=>{const q=document.querySelector('#radar-search').value.toLowerCase();document.querySelectorAll('#feed .radar-event').forEach(x=>x.hidden=!x.textContent.toLowerCase().includes(q));});
+  document.querySelector('#refresh-feed').addEventListener('click', loadFeed);
   document.querySelector('#theme-toggle').addEventListener('click',toggleTheme);
   if(localStorage.getItem('mrleo-theme')==='dark'){document.body.classList.add('dark-theme');document.querySelector('#theme-toggle').textContent='Switch to light mode';}
   document.querySelector('#withdrawal-form').addEventListener('submit', submitWithdrawal);

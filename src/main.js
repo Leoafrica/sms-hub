@@ -616,7 +616,7 @@ async function loadFeed() {
       const country = getCountryFromRange({ country: item.country || '', range: item.number || '' });
       const number = item.number || 'Number hidden';
       const otpRaw = String(item.otp || item.code || '');
-      const otp = otpRaw.match(/\\b\\d{4,8}\\b/)?.[0] || (/^\\d{4,8}$/.test(otpRaw.trim()) ? otpRaw.trim() : '');
+      const otp = otpRaw.match(/\b\d{4,8}\b/)?.[0] || (/^\d{4,8}$/.test(otpRaw.trim()) ? otpRaw.trim() : '');
       return `
         <article class="radar-event">
           <div class="radar-event-topline">

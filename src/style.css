@@ -794,11 +794,16 @@ body.web-auth-mode {
   height: 39px;
   flex: 0 0 39px;
   place-items: center;
+  overflow: hidden;
   border-radius: 12px;
-  background: #eaf0ff;
-  color: #2459d3;
-  font-size: 20px;
-  font-weight: 900;
+  background: #fff;
+  border: 1px solid #edf0f5;
+}
+.service-icon img {
+  display: block;
+  width: 25px;
+  height: 25px;
+  object-fit: contain;
 }
 .service-card-copy { display: grid; min-width: 0; gap: 5px; }
 .service-card-copy strong {

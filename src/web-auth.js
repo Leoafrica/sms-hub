@@ -80,7 +80,7 @@ function renderAuth(mode = 'login') {
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        renderSignedIn(data.user);
+        renderSignedIn(data.user, onAuthenticated);
       }
     } catch (error) {
       showMessage(error.message || 'Unable to complete your request. Please try again.', 'error');

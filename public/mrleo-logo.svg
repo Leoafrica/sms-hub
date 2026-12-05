@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#07152f"/><stop offset="1" stop-color="#020817"/></linearGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#65e5ff"/><stop offset=".48" stop-color="#087bff"/><stop offset="1" stop-color="#1237b8"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff2a1"/><stop offset=".45" stop-color="#ffc72c"/><stop offset="1" stop-color="#bd7200"/></linearGradient>
+ <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#9eb5d6"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<circle cx="256" cy="245" r="218" fill="none" stroke="url(#blue)" stroke-width="12" filter="url(#glow)"/>
+<path d="M125 170l35-63 63 46 33-94 35 94 63-46 34 63-48-16-84 33-84-33z" fill="url(#gold)" stroke="#ffdf69" stroke-width="7" stroke-linejoin="round"/>
+<path d="M145 168h222l-15 27H160z" fill="#d18b12"/>
+<path d="M113 324l90-135 59 80 58-80 81 135h-64l-36-61-39 57-40-57-42 61z" fill="url(#silver)" stroke="#e8f4ff" stroke-width="5" stroke-linejoin="round"/>
+<path d="M84 304c84 82 255 40 347-65" fill="none" stroke="url(#blue)" stroke-width="18" stroke-linecap="round" filter="url(#glow)"/>
+<path d="M103 377h306" stroke="#087bff" stroke-width="7" stroke-linecap="round"/>
+<text x="256" y="426" text-anchor="middle" font-family="Arial,sans-serif" font-size="48" font-weight="900" letter-spacing="2" fill="url(#silver)">MRLEO</text>
+<text x="256" y="472" text-anchor="middle" font-family="Arial,sans-serif" font-size="37" font-weight="900" letter-spacing="4" fill="#19baff">DIGITAL</text>
+</svg>

@@ -218,7 +218,7 @@ function getServiceKey(item) {
 
 function getServiceLabel(key) {
   const value = String(key || '').trim();
-  const normalized = value.toLowerCase().replace(/[\\s_-]+/g, '');
+  const normalized = value.toLowerCase().replace(/[\s_-]+/g, '');
   const aliases = {
     fb: 'Facebook', facebook: 'Facebook',
     wa: 'WhatsApp', whatsapp: 'WhatsApp',
@@ -227,7 +227,7 @@ function getServiceLabel(key) {
     wechat: 'WeChat', wx: 'WeChat',
     imo: 'imo'
   };
-  return aliases[normalized] || value.replace(/[_-]+/g, ' ').replace(/\\b\\w/g, char => char.toUpperCase());
+  return aliases[normalized] || value.replace(/[_-]+/g, ' ').replace(/\b\\w/g, char => char.toUpperCase());
 }
 
 function getServiceIcon(label) {

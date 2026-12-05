@@ -111,7 +111,6 @@ document.querySelector('#app').innerHTML = `
       <section class="panel radar-panel">
         <div class="radar-toolbar">
           <div><p class="eyebrow">ACTIVITY STREAM</p><h3>Latest messages</h3></div>
-          <button class="refresh radar-refresh" id="refresh-feed" type="button">↻ Refresh</button>
         </div>
         <label class="radar-search-wrap"><span>⌕</span><input id="radar-search" type="search" placeholder="Find an app, country or number…" aria-label="Search live feed"></label>
         <div id="feed" class="feed-list radar-feed">

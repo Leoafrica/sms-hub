@@ -224,11 +224,15 @@ function getServiceLabel(key) {
 
 function getServiceIcon(label) {
   const name = label.toLowerCase();
-  if (name.includes('facebook')) return 'f';
-  if (name.includes('whatsapp')) return '◉';
-  if (name.includes('tiktok')) return '♪';
-  if (name.includes('telegram')) return '➤';
-  return '▦';
+  const icons = {
+    facebook: 'https://cdn.simpleicons.org/facebook/0866FF',
+    whatsapp: 'https://cdn.simpleicons.org/whatsapp/25D366',
+    tiktok: 'https://cdn.simpleicons.org/tiktok/000000',
+    instagram: 'https://cdn.simpleicons.org/instagram/E4405F',
+    telegram: 'https://cdn.simpleicons.org/telegram/26A5E4'
+  };
+  const key = Object.keys(icons).find(app => name.includes(app));
+  return key ? icons[key] : '';
 }
 
 function renderServicePicker() {
@@ -243,7 +247,7 @@ function renderServicePicker() {
     const count = allRanges.filter(item => getServiceKey(item) === key).length;
     return `
       <button class="service-card" type="button" data-service="${escapeHTML(key)}">
-        <span class="service-icon">${escapeHTML(getServiceIcon(label))}</span>
+        <span class="service-icon">${getServiceIcon(label) ? `<img src="${getServiceIcon(label)}" alt="${escapeHTML(label)} logo" loading="lazy">` : escapeHTML(getServiceIcon(label) || '▦')}</span>
         <span class="service-card-copy"><strong>${escapeHTML(label)}</strong><small>${count} available range${count === 1 ? '' : 's'}</small></span>
         <span class="service-arrow">›</span>
       </button>

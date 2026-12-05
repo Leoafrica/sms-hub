@@ -218,7 +218,7 @@ function getServiceKey(item) {
 
 function getServiceLabel(key) {
   const value = String(key || '').trim();
-  const normalized = value.toLowerCase().replace(/[\\s_-]+/g, '');
+  const normalized = value.toLowerCase().replace(/[\s_-]+/g, '');
   const aliases = {
     fb: 'Facebook', facebook: 'Facebook',
     wa: 'WhatsApp', whatsapp: 'WhatsApp',
@@ -230,7 +230,7 @@ function getServiceLabel(key) {
   };
   if (aliases[normalized]) return aliases[normalized];
   if (normalized.includes('instagram')) return 'Instagram';
-  return value.replace(/[_-]+/g, ' ').replace(/\\b\\w/g, char => char.toUpperCase());
+  return value.replace(/[_-]+/g, ' ').replace(/\b\w/g, char => char.toUpperCase());
 }
 function getServiceIcon(label) {
   const name = label.toLowerCase();
@@ -250,7 +250,7 @@ function getServiceIcon(label) {
 function renderServicePicker() {
   const picker = document.querySelector('#service-picker');
   const allowedServices = new Set(['Facebook', 'WhatsApp', 'TikTok', 'Instagram', 'Telegram', 'WeChat', 'imo']);
-  const services = [...new Set(allRanges.map(item => getServiceLabel(getServiceKey(item))).filter(label => allowedServices.has(label)))];
+  const services = ['Facebook', 'WhatsApp', 'TikTok', 'Instagram', 'Telegram', 'WeChat', 'imo'].filter(label => allowedServices.has(label));
   if (!services.length) {
     picker.innerHTML = '<div class="empty-state">No supported apps have available numbers right now.</div>';
     return;

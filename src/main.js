@@ -1,5 +1,6 @@
 import './style.css';
 import { startWebAuth } from './web-auth.js';
+import { supabase } from './supabase.js';
 
 const tg = window.Telegram?.WebApp;
 
@@ -107,18 +108,31 @@ document.querySelector('#app').innerHTML = `
   </main>
 `;
 
+const dashboardMarkup = document.querySelector('#app').innerHTML;
+
 let selectedNumber = '';
 let rangesTimer;
 let feedTimer;
 let inboxTimer;
 
-function callEndpoint(name, input = {}) {
-  return new Promise((resolve, reject) => {
-    if (!tg?.Serverless?.call) {
-      reject(new Error('Open this app inside Telegram.'));
-      return;
+async function callEndpoint(name, input = {}) {
+  if (!tg?.Serverless?.call) {
+    const { data, error } = await supabase.functions.invoke('smshub-api', {
+      body: { action: name, ...input }
+    });
+    if (error) throw error;
+    if (name === 'getWalletHistory' && Array.isArray(data)) {
+      return data.map(item => ({
+        ...item,
+        createdAt: item.created_at
+          ? Math.floor(new Date(item.created_at).getTime() / 1000)
+          : null
+      }));
     }
+    return data;
+  }
 
+  return new Promise((resolve, reject) => {
     tg.Serverless.call(name, input, (error, result) => {
       if (error) reject(error);
       else resolve(result);
@@ -305,16 +319,35 @@ async function loadFeed() {
   }
 }
 
-document.querySelector('#refresh-wallet').addEventListener('click', loadWallet);
-document.querySelector('#refresh-ranges').addEventListener('click', loadRanges);
+function initializeDashboard(user = null) {
+  document.querySelector('#refresh-wallet').addEventListener('click', loadWallet);
+  document.querySelector('#refresh-ranges').addEventListener('click', loadRanges);
 
-if (tg?.Serverless?.call) {
+  if (user) {
+    const status = document.querySelector('.status');
+    status.innerHTML = `<span></span><span class="account-email">${escapeHTML(user.email || 'Account')}</span><button id="web-signout" class="auth-signout-small">Sign out</button>`;
+    document.querySelector('#web-signout').addEventListener('click', async () => {
+      const { error } = await supabase.auth.signOut();
+      if (error) alert('Unable to sign out. Please try again.');
+      else window.location.reload();
+    });
+  }
+
   loadRanges();
   loadFeed();
   loadWallet();
 
   rangesTimer = setInterval(loadRanges, 180000);
   feedTimer = setInterval(loadFeed, 7000);
+}
+
+if (tg?.Serverless?.call) {
+  initializeDashboard();
 } else {
-  startWebAuth();
+  startWebAuth({
+    onAuthenticated(user) {
+      document.querySelector('#app').innerHTML = dashboardMarkup;
+      initializeDashboard(user);
+    }
+  });
 }

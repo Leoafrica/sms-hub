@@ -218,8 +218,16 @@ function getServiceKey(item) {
 
 function getServiceLabel(key) {
   const value = String(key || '').trim();
-  const aliases = { fb: 'Facebook', facebook: 'Facebook', wa: 'WhatsApp', whatsapp: 'WhatsApp', tt: 'TikTok', tiktok: 'TikTok', tg: 'Telegram', telegram: 'Telegram' };
-  return aliases[value.toLowerCase()] || value.replace(/[_-]+/g, ' ').replace(/\b\w/g, char => char.toUpperCase());
+  const normalized = value.toLowerCase().replace(/[\\s_-]+/g, '');
+  const aliases = {
+    fb: 'Facebook', facebook: 'Facebook',
+    wa: 'WhatsApp', whatsapp: 'WhatsApp',
+    tt: 'TikTok', tiktok: 'TikTok',
+    tg: 'Telegram', telegram: 'Telegram',
+    wechat: 'WeChat', wx: 'WeChat',
+    imo: 'imo'
+  };
+  return aliases[normalized] || value.replace(/[_-]+/g, ' ').replace(/\\b\\w/g, char => char.toUpperCase());
 }
 
 function getServiceIcon(label) {
@@ -237,16 +245,16 @@ function getServiceIcon(label) {
 
 function renderServicePicker() {
   const picker = document.querySelector('#service-picker');
-  const services = [...new Set(allRanges.map(getServiceKey))];
+  const allowedServices = new Set(['Facebook', 'WhatsApp', 'TikTok', 'Instagram', 'Telegram', 'WeChat', 'imo']);
+  const services = [...new Set(allRanges.map(item => getServiceLabel(getServiceKey(item))).filter(label => allowedServices.has(label)))];
   if (!services.length) {
-    picker.innerHTML = '<div class="empty-state">No apps have available numbers right now.</div>';
+    picker.innerHTML = '<div class="empty-state">No supported apps have available numbers right now.</div>';
     return;
   }
-  picker.innerHTML = services.map(key => {
-    const label = getServiceLabel(key);
-    const count = allRanges.filter(item => getServiceKey(item) === key).length;
+  picker.innerHTML = services.map(label => {
+    const count = allRanges.filter(item => getServiceLabel(getServiceKey(item)) === label).length;
     return `
-      <button class="service-card" type="button" data-service="${escapeHTML(key)}">
+      <button class="service-card" type="button" data-service="${escapeHTML(label)}">
         <span class="service-icon">${getServiceIcon(label) ? `<img src="${getServiceIcon(label)}" alt="${escapeHTML(label)} logo" loading="lazy">` : escapeHTML(getServiceIcon(label) || '▦')}</span>
         <span class="service-card-copy"><strong>${escapeHTML(label)}</strong><small>${count} available range${count === 1 ? '' : 's'}</small></span>
         <span class="service-arrow">›</span>
@@ -258,7 +266,7 @@ function renderServicePicker() {
 function showServiceRanges(serviceKey) {
   selectedService = serviceKey;
   const label = getServiceLabel(serviceKey);
-  const matches = allRanges.filter(item => getServiceKey(item) === serviceKey);
+  const matches = allRanges.filter(item => getServiceLabel(getServiceKey(item)) === serviceKey);
   document.querySelector('#service-picker').hidden = true;
   document.querySelector('#range-browser').hidden = false;
   document.querySelector('#selected-service-title').textContent = label + ' numbers';
@@ -291,7 +299,7 @@ async function loadRanges() {
     allRanges = Array.isArray(ranges) ? ranges : [];
     document.querySelector('#range-count').textContent = allRanges.length;
     renderServicePicker();
-    if (selectedService && allRanges.some(item => getServiceKey(item) === selectedService)) showServiceRanges(selectedService);
+    if (selectedService && allRanges.some(item => getServiceLabel(getServiceKey(item)) === selectedService)) showServiceRanges(selectedService);
     else showAllServices();
   } catch (error) {
     picker.innerHTML = `<div class="error">${escapeHTML(error.message || 'Unable to load available apps.')}</div>`;

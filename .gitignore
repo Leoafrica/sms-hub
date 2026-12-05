@@ -1,0 +1,32 @@
+.tgcloud/
+node_modules/
+.env.local
+
+# Private credentials
+.env
+.env.*
+!.env.example
+.tgcloud/
+
+# Dependencies and generated files
+node_modules/
+dist/
+
+# ZENEX temporarily excluded until its key is secured
+tgcloud/lib/zenex.js
+
+# Backups
+*.backup
+*.before-*
+
+# Other Termux projects and private folders
+HBX-FB-TOOLS/
+Mrleootpbot/
+Old-clone/
+downloads/
+storage/
+.cache/
+.npm/
+.ssh/
+.termux/
+tgcloud_backup/

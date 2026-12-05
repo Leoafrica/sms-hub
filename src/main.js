@@ -31,6 +31,7 @@ document.querySelector('#app').innerHTML = `
       <p class="eyebrow">WELCOME TO MRLEO DIGITAL</p>
       <h1>Receive SMS.<br><span>Simply and securely.</span></h1>
       <p class="intro">Choose an available number and view incoming messages in one place.</p>
+      <button type="button" class="primary-action home-get-number" id="home-get-number">Get Number <span aria-hidden="true">→</span></button>
     </section>
 
     <section class="stats">
@@ -870,6 +871,7 @@ async function initializeDashboard(user = null) {
   document.querySelector('#menu-close').addEventListener('click', closeMenu);
   document.querySelector('#menu-backdrop').addEventListener('click', closeMenu);
   document.querySelectorAll('.menu-link[data-go]').forEach(link => link.addEventListener('click', () => showScreen(link.dataset.go)));
+  document.querySelector('#home-get-number').addEventListener('click', () => showScreen('numbers'));
   document.querySelectorAll('[data-admin-go]').forEach(button => button.addEventListener('click', () => showScreen(button.dataset.adminGo)));
   document.querySelector('#menu-signout').addEventListener('click', signOutUser);
   document.querySelector('#settings-theme-toggle').addEventListener('click',()=>{toggleTheme();syncSettingsScreen();});

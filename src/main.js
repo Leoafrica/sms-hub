@@ -3,6 +3,7 @@ import { startWebAuth } from './web-auth.js';
 import { supabase } from './supabase.js';
 
 const tg = window.Telegram?.WebApp;
+const isTelegramWebApp = Boolean(tg?.initData && tg?.Serverless?.call);
 
 if (tg) {
   tg.ready();
@@ -116,7 +117,7 @@ let feedTimer;
 let inboxTimer;
 
 async function callEndpoint(name, input = {}) {
-  if (!tg?.Serverless?.call) {
+  if (!isTelegramWebApp) {
     const { data, error } = await supabase.functions.invoke('smshub-api', {
       body: { action: name, ...input }
     });
@@ -341,7 +342,7 @@ function initializeDashboard(user = null) {
   feedTimer = setInterval(loadFeed, 7000);
 }
 
-if (tg?.Serverless?.call) {
+if (isTelegramWebApp) {
   initializeDashboard();
 } else {
   startWebAuth({

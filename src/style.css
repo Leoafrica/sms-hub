@@ -904,3 +904,44 @@ body.web-auth-mode {
 .feature-search,.announcement-compose input,.announcement-compose textarea,.profile-customize input{width:100%;min-height:44px;padding:11px 13px;margin:0 0 12px;border:1px solid #dfe6f0;border-radius:11px;background:#fbfcfe;color:#17243b;font:inherit;font-size:13px}.country-range-group[hidden]{display:none!important}.announcement-compose{display:grid;gap:7px;padding:14px;margin-bottom:16px;border:1px solid #e4eaf4;border-radius:13px;background:#f8faff}.announcement-compose textarea{resize:vertical}.announcement-card{padding:15px;border:1px solid #e8edf5;border-radius:13px;background:#fbfcfe}.announcement-card strong{font-size:14px}.announcement-card p{margin:8px 0;color:#65748b;font-size:13px;line-height:1.6;white-space:pre-wrap}.announcement-card small{color:#8b97a8;font-size:10px}.help-list{display:grid;gap:9px}.help-list details{padding:14px;border:1px solid #e8edf5;border-radius:12px;background:#fbfcfe}.help-list summary{font-size:13px;font-weight:750;color:#25354e;cursor:pointer}.help-list p{margin:10px 0 0;color:#718096;font-size:12px;line-height:1.65}.profile-customize{display:grid;gap:7px;margin-top:15px;padding-top:15px;border-top:1px solid #edf0f5}.profile-customize label{font-size:11px;font-weight:700;color:#34445e}.profile-customize small{font-size:11px;color:#16804a}.dark-theme,.dark-theme body{background:#101827;color:#e8eef8}.dark-theme .topbar,.dark-theme .panel,.dark-theme .stat-card,.dark-theme .side-menu,.dark-theme .country-range-group{background:#172235;border-color:#2a3950;color:#e8eef8}.dark-theme .brand strong,.dark-theme h2,.dark-theme .profile-top-details strong,.dark-theme .profile-detail-row strong,.dark-theme .country-range-heading strong,.dark-theme .help-list summary{color:#e8eef8}.dark-theme .menu-link{color:#e8eef8}.dark-theme .menu-link.active{background:#243b60;color:#a9c6ff}.dark-theme .range-item,.dark-theme .feed-item,.dark-theme .message-item,.dark-theme .wallet-transaction,.dark-theme .withdrawal-item,.dark-theme .profile-detail-row,.dark-theme .help-list details,.dark-theme .announcement-card{background:#1d2b40;border-color:#30415a;color:#e8eef8}.dark-theme .wallet-balance,.dark-theme .selected-number{background:#203453;border-color:#34517b}.dark-theme .feature-search,.dark-theme .announcement-compose input,.dark-theme .announcement-compose textarea,.dark-theme .profile-customize input,.dark-theme .withdrawal-form input,.dark-theme .withdrawal-form select{background:#101a2a;border-color:#35445a;color:#e8eef8}.dark-theme .announcement-compose{background:#1d2b40;border-color:#30415a}.dark-theme .help-list p,.dark-theme .announcement-card p{color:#b4c1d3}
 
 .favorite-toggle{margin-left:auto;order:3;border:0;background:transparent;color:#d69a12;font-size:22px;line-height:1;padding:4px}.service-card{position:relative}.profile-customize select{width:100%;min-height:44px;padding:10px 12px;border:1px solid #dfe6f0;border-radius:10px;background:#fff;color:#17243b;font:inherit;font-size:13px}.dark-theme .profile-customize select{background:#101a2a;border-color:#35445a;color:#e8eef8}
+
+
+/* Generated using AppDeploy UI skill */
+/* MRLEO DIGITAL — professional live radar */
+.radar-panel{overflow:hidden}
+.radar-heading{align-items:flex-start}
+.radar-subtitle{margin:7px 0 0;color:#7b879a;font-size:11px;line-height:1.5}
+.radar-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.radar-actions .refresh{margin-top:1px}
+.live-label{display:inline-flex;align-items:center;gap:6px}
+.live-label i{width:6px;height:6px;border-radius:50%;background:#19b879;box-shadow:0 0 0 3px rgba(25,184,121,.13);animation:radarPulse 1.8s infinite}
+.radar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.radar-toolbar .feature-search{margin:0;min-width:0;flex:1}
+.feed-updated{flex-shrink:0;color:#8793a5;font-size:10px;font-weight:650}
+.radar-feed{gap:9px}
+.radar-event{display:flex;align-items:center;gap:11px;min-width:0;padding:13px;border:1px solid #e8edf5;border-radius:14px;background:linear-gradient(110deg,#fff 0%,#fbfcff 100%);transition:border-color .18s ease,transform .18s ease}
+.radar-event:hover{border-color:#cbd9f3;transform:translateY(-1px)}
+.radar-event[hidden]{display:none!important}
+.radar-event-icon{display:grid;place-items:center;width:39px;height:39px;flex:0 0 39px;border:1px solid #edf0f5;border-radius:12px;background:#fff;color:#2459d3;font-size:14px;font-weight:800;overflow:hidden}
+.radar-event-icon img{width:23px;height:23px;object-fit:contain}
+.radar-event-main{min-width:0;flex:1}
+.radar-event-title{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.radar-event-title>strong{color:#24324a;font-size:12px}
+.radar-event-country{color:#68768b;font-size:10px}
+.radar-event-number{margin-top:5px;color:#526178;font-size:11px;font-weight:650;overflow-wrap:anywhere}
+.radar-event-time{margin-top:4px;color:#96a0af;font-size:9px}
+.radar-event-code{display:grid;justify-items:end;gap:4px;flex:0 0 auto;padding:8px 9px;border:1px solid #dcefe5;border-radius:10px;background:#f1faf5}
+.radar-event-code small{color:#5b8b70;font-size:8px;font-weight:800;letter-spacing:1px}
+.radar-event-code strong{color:#16804a;font-size:15px;letter-spacing:1.2px}
+.radar-footnote{margin:13px 2px 0;color:#98a2b1;font-size:9px;line-height:1.5}
+@keyframes radarPulse{0%,100%{box-shadow:0 0 0 3px rgba(25,184,121,.13)}50%{box-shadow:0 0 0 6px rgba(25,184,121,.04)}}
+#refresh-feed:disabled{opacity:.6;cursor:wait}
+.dark-theme .radar-event{background:linear-gradient(110deg,#1d2b40,#19263a);border-color:#30415a}
+.dark-theme .radar-event-title>strong{color:#e8eef8}
+.dark-theme .radar-event-number{color:#c4cfde}
+.dark-theme .radar-event-icon{background:#172235;border-color:#30415a}
+.dark-theme .radar-event-code{background:#173629;border-color:#285b43}
+.dark-theme .radar-event-code strong{color:#7be0a8}
+.dark-theme .radar-event-code small{color:#91c9a8}
+.dark-theme .radar-subtitle,.dark-theme .feed-updated{color:#9eacc0}
+@media(max-width:430px){.radar-actions{gap:6px}.radar-actions .refresh{padding:7px 9px}.radar-event{gap:9px;padding:10px}.radar-event-icon{width:34px;height:34px;flex-basis:34px}.radar-event-code{padding:7px}.radar-event-code strong{font-size:13px}.radar-toolbar{align-items:flex-start;flex-direction:column}.radar-toolbar .feature-search{width:100%}}

@@ -24,7 +24,7 @@ document.querySelector('#app').innerHTML = `
     <div class="topbar-actions"><div class="status"><span></span> System online</div><button id="menu-toggle" class="menu-toggle" aria-label="Open menu" aria-expanded="false"><i></i><i></i><i></i></button></div>
   </header>
 
-  <nav id="side-menu" class="side-menu" aria-hidden="true"><div class="menu-heading"><strong>MRLEO DIGITAL Menu</strong><button id="menu-close" aria-label="Close menu">×</button></div><button class="menu-link active" data-go="home">Main Menu</button><button class="menu-link" data-go="numbers">Get Number</button><button class="menu-link" data-go="radar">Radar Feed</button><button class="menu-link" data-go="top-users">Top Users</button><button class="menu-link" data-go="withdrawals">Withdrawals</button><button class="menu-link" data-go="announcements">Announcements</button><button class="menu-link" data-go="help">Help Centre</button><button class="menu-link" id="theme-toggle">Toggle dark mode</button><button class="menu-link menu-signout" id="menu-signout">Sign Out</button></nav><div id="menu-backdrop" class="menu-backdrop"></div>
+  <nav id="side-menu" class="side-menu" aria-hidden="true"><div class="menu-heading"><strong>MRLEO DIGITAL Menu</strong><button id="menu-close" aria-label="Close menu">×</button></div><button class="menu-link active" data-go="home">Main Menu</button><button class="menu-link" data-go="numbers">Get Number</button><button class="menu-link" data-go="radar">Radar Feed</button><button class="menu-link" data-go="top-users">Top Users</button><button class="menu-link" data-go="withdrawals">Withdrawals</button><button class="menu-link" data-go="announcements">Announcements</button><button class="menu-link" data-go="help">Help Centre</button><button class="menu-link" data-go="admin" id="admin-menu-link" hidden>Admin Panel</button><button class="menu-link" id="theme-toggle">Toggle dark mode</button><button class="menu-link menu-signout" id="menu-signout">Sign Out</button></nav><div id="menu-backdrop" class="menu-backdrop"></div>
   <main>
     <div class="screen active" id="screen-home" data-screen="home">
     <section class="welcome">
@@ -132,6 +132,7 @@ document.querySelector('#app').innerHTML = `
     <div class="screen" id="screen-announcements" data-screen="announcements"><section class="panel"><div class="section-heading"><div><p class="eyebrow">UPDATES</p><h2>Announcements</h2></div><button class="refresh" id="refresh-announcements">Refresh</button></div><div id="announcement-admin" hidden class="announcement-compose"><input id="announcement-title" maxlength="100" placeholder="Announcement title"><textarea id="announcement-message" maxlength="2000" rows="3" placeholder="Write an update for users"></textarea><button id="publish-announcement" class="primary-action">Publish announcement</button><small id="announcement-status"></small></div><div id="announcements-list" class="feed-list"><div class="loading">Loading announcements...</div></div></section></div>
     <div class="screen" id="screen-help" data-screen="help"><section class="panel"><div class="section-heading"><div><p class="eyebrow">SUPPORT</p><h2>Help Centre</h2></div></div><div class="help-list"><details><summary>How do I get a number?</summary><p>Open Get Number, choose an app, select a country and range, then tap Get number.</p></details><details><summary>Where can I see incoming SMS?</summary><p>After selecting a number, incoming messages appear in Your Inbox. Keep the page open while waiting.</p></details><details><summary>How do withdrawals work?</summary><p>Open Withdrawals. The minimum request is ₦5,000. Requests are reviewed manually; rejected requests are refunded.</p></details><details><summary>Why is an app unavailable?</summary><p>Availability depends on the live provider catalogue. Refresh the number list and check again later.</p></details><details><summary>How do I contact support?</summary><p>Use the official MRLEO DIGITAL support channel.</p></details></div></section></div>
     <div class="screen" id="screen-profile" data-screen="profile"><section class="panel"><div class="section-heading"><div><p class="eyebrow">ACCOUNT</p><h2>My Profile</h2></div></div><div id="profile-details" class="profile-details"></div></section></div>
+    <div class="screen" id="screen-admin" data-screen="admin"><section class="admin-hero"><span class="admin-kicker">MRLEO DIGITAL · CONTROL CENTER</span><h2>Admin Panel</h2><p id="admin-access-status">Checking secure admin access…</p><div class="admin-metrics"><article><small>PENDING WITHDRAWALS</small><strong id="admin-pending-count">—</strong></article><article><small>OPEN REVIEW QUEUE</small><strong id="admin-review-count">—</strong></article></div></section><section class="admin-actions"><button type="button" data-admin-go="withdrawals"><span>₦</span><strong>Withdrawal management</strong><small>Review, approve, reject and mark payments as paid.</small></button><button type="button" data-admin-go="announcements"><span>✦</span><strong>Announcements</strong><small>Publish updates that appear to all users.</small></button></section><section class="panel" id="withdrawal-admin-panel" hidden><div class="section-heading"><div><p class="eyebrow">ADMIN</p><h2>Withdrawal requests</h2></div><button class="refresh" id="refresh-admin-withdrawals">Refresh</button></div><div id="admin-withdrawal-list" class="withdrawal-list"></div></section></div>
     <div class="screen" id="screen-withdrawals" data-screen="withdrawals">
       <section class="panel">
         <div class="section-heading"><div><p class="eyebrow">WALLET</p><h2>Request withdrawal</h2></div><button class="refresh" id="refresh-withdrawals">Refresh</button></div>
@@ -150,7 +151,6 @@ document.querySelector('#app').innerHTML = `
         </form>
       </section>
       <section class="panel"><div class="section-heading"><div><p class="eyebrow">ACTIVITY</p><h2>Withdrawal history</h2></div></div><div id="withdrawal-history" class="withdrawal-list"><div class="loading">Loading withdrawal history...</div></div></section>
-      <section class="panel" id="withdrawal-admin-panel" hidden><div class="section-heading"><div><p class="eyebrow">ADMIN</p><h2>Withdrawal requests</h2></div><button class="refresh" id="refresh-admin-withdrawals">Refresh</button></div><div id="admin-withdrawal-list" class="withdrawal-list"></div></section>
     </div>
     <footer>
       <strong>MRLEO DIGITAL</strong>
@@ -679,7 +679,26 @@ function showScreen(name) {
   if (name === 'top-users') loadTopUsers();
   if (name === 'numbers') loadRanges();
   if (name === 'withdrawals') loadWithdrawals();
+  if (name === 'admin') loadAdminDashboard();
   if (name === 'announcements') loadAnnouncements();
+}
+async function loadAdminDashboard() {
+  try {
+    const rows = await callEndpoint('getAdminWithdrawals');
+    if (!Array.isArray(rows)) throw new Error('Admin access unavailable');
+    document.querySelector('#admin-menu-link').hidden = false;
+    document.querySelector('#announcement-admin').hidden = false;
+    document.querySelector('#withdrawal-admin-panel').hidden = false;
+    document.querySelector('#admin-access-status').textContent = 'Secure admin access verified';
+    document.querySelector('#admin-pending-count').textContent = rows.filter(row => row.status === 'pending').length;
+    document.querySelector('#admin-review-count').textContent = rows.length;
+    renderAdminWithdrawals(rows);
+  } catch {
+    document.querySelector('#admin-menu-link').hidden = true;
+    document.querySelector('#announcement-admin').hidden = true;
+    document.querySelector('#withdrawal-admin-panel').hidden = true;
+    document.querySelector('#admin-access-status').textContent = 'Admin access could not be verified.';
+  }
 }
 function openMenu() {
   document.querySelector('#side-menu').classList.add('open');
@@ -729,6 +748,7 @@ async function initializeDashboard(user = null) {
   document.querySelector('#menu-close').addEventListener('click', closeMenu);
   document.querySelector('#menu-backdrop').addEventListener('click', closeMenu);
   document.querySelectorAll('.menu-link[data-go]').forEach(link => link.addEventListener('click', () => showScreen(link.dataset.go)));
+  document.querySelectorAll('[data-admin-go]').forEach(button => button.addEventListener('click', () => showScreen(button.dataset.adminGo)));
   document.querySelector('#menu-signout').addEventListener('click', signOutUser);
   document.querySelector('#refresh-wallet').addEventListener('click', loadWallet);
   document.querySelector('#refresh-ranges').addEventListener('click', loadRanges);
@@ -753,8 +773,8 @@ async function initializeDashboard(user = null) {
   updateWithdrawalMethodFields();
 
   if (user) {
-    const isAdmin=(user.email||'').toLowerCase()==='desmondleosochima@gmail.com';
-    document.querySelector('#announcement-admin').hidden=!isAdmin;
+    document.querySelector('#admin-menu-link').hidden = true;
+    document.querySelector('#announcement-admin').hidden = true;
     const status = document.querySelector('.status');
     let fullName = user.user_metadata?.full_name || '';
     let countryCode = '';
@@ -800,6 +820,7 @@ async function initializeDashboard(user = null) {
       const { error } = await supabase.from('profiles').update({ country_code: code }).eq('id', user.id);
       msg.textContent = error ? 'Unable to save country. Try again.' : 'Country saved.';
     });
+    await loadAdminDashboard();
   }
 
   loadRanges();

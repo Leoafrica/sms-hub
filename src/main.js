@@ -17,18 +17,18 @@ document.querySelector('#app').innerHTML = `
     <div class="brand">
       <div class="brand-icon">S</div>
       <div>
-        <strong>SMS Hub</strong>
+        <strong>MRLEO DIGITAL</strong>
         <small>Public SMS Gateway</small>
       </div>
     </div>
     <div class="topbar-actions"><div class="status"><span></span> System online</div><button id="menu-toggle" class="menu-toggle" aria-label="Open menu" aria-expanded="false"><i></i><i></i><i></i></button></div>
   </header>
 
-  <nav id="side-menu" class="side-menu" aria-hidden="true"><div class="menu-heading"><strong>SMS Hub Menu</strong><button id="menu-close" aria-label="Close menu">×</button></div><button class="menu-link active" data-go="home">Main Menu</button><button class="menu-link" data-go="numbers">Get Number</button><button class="menu-link" data-go="radar">Radar Feed</button><button class="menu-link" data-go="top-users">Top Users</button><button class="menu-link menu-signout" id="menu-signout">Sign Out</button></nav><div id="menu-backdrop" class="menu-backdrop"></div>
+  <nav id="side-menu" class="side-menu" aria-hidden="true"><div class="menu-heading"><strong>MRLEO DIGITAL Menu</strong><button id="menu-close" aria-label="Close menu">×</button></div><button class="menu-link active" data-go="home">Main Menu</button><button class="menu-link" data-go="numbers">Get Number</button><button class="menu-link" data-go="radar">Radar Feed</button><button class="menu-link" data-go="top-users">Top Users</button><button class="menu-link menu-signout" id="menu-signout">Sign Out</button></nav><div id="menu-backdrop" class="menu-backdrop"></div>
   <main>
     <div class="screen active" id="screen-home" data-screen="home">
     <section class="welcome">
-      <p class="eyebrow">WELCOME TO SMS HUB</p>
+      <p class="eyebrow">WELCOME TO MRLEO DIGITAL</p>
       <h1>Receive SMS.<br><span>Simply and securely.</span></h1>
       <p class="intro">Choose an available number and view incoming messages in one place.</p>
     </section>
@@ -119,7 +119,7 @@ document.querySelector('#app').innerHTML = `
     <div class="screen" id="screen-top-users" data-screen="top-users"><section class="panel"><div class="section-heading"><div><p class="eyebrow">COMMUNITY</p><h2>Top Users</h2></div><span class="live-label">OTP RANKING</span></div><div id="top-users-list" class="feed-list"><div class="loading">Loading rankings...</div></div></section></div>
     <div class="screen" id="screen-profile" data-screen="profile"><section class="panel"><div class="section-heading"><div><p class="eyebrow">ACCOUNT</p><h2>My Profile</h2></div></div><div id="profile-details" class="profile-details"></div></section></div>
     <footer>
-      <strong>SMS Hub</strong>
+      <strong>MRLEO DIGITAL</strong>
       <p>Public SMS gateway · Use responsibly</p>
     </footer>
   </main>
@@ -442,7 +442,7 @@ async function loadTopUsers() {
       return;
     }
     container.innerHTML = users.map((item, index) => `
-      <article class="feed-item rank-item"><div class="rank-left"><span class="rank-number">${index + 1}</span><div><strong>${escapeHTML(item.full_name || 'SMS Hub User')}</strong><small>Rank #${index + 1}</small></div></div><strong class="feed-otp">${Number(item.otp_count || 0).toLocaleString()} OTPs</strong></article>
+      <article class="feed-item rank-item"><div class="rank-left"><span class="rank-number">${index + 1}</span><div><strong>${escapeHTML(item.full_name || 'MRLEO DIGITAL User')}</strong><small>Rank #${index + 1}</small></div></div><strong class="feed-otp">${Number(item.otp_count || 0).toLocaleString()} OTPs</strong></article>
     `).join('');
   } catch {
     container.innerHTML = '<div class="empty-state">Rankings temporarily unavailable. Please try again.</div>';

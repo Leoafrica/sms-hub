@@ -15,13 +15,6 @@ if (tg) {
 document.querySelector('#app').innerHTML = `
   <header class="topbar">
     <button id="menu-toggle" class="menu-toggle" aria-label="Open menu" aria-expanded="false"><i></i><i></i><i></i></button>
-    <div class="brand">
-      <div class="brand-icon">S</div>
-      <div>
-        <strong>MRLEO DIGITAL</strong>
-        <small>Public SMS Gateway</small>
-      </div>
-    </div>
     <div class="topbar-actions"><div class="status"><span></span> System online</div></div>
   </header>
 

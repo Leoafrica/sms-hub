@@ -230,3 +230,47 @@ footer p{font-size:10px}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Premium navigation refinement */
+.side-menu{
+  padding:22px 17px 28px;
+  border-right:1px solid #dce9e0;
+  background:linear-gradient(180deg,#ffffff 0%,#fbfdfb 100%);
+}
+.menu-brand{padding:5px 5px 20px;gap:13px}
+.menu-brand img{width:46px;height:46px;padding:5px;border:1px solid #e4eee7;background:#f4faf6;border-radius:15px}
+.menu-brand strong{font-size:13px;letter-spacing:.65px}
+.menu-brand small{font-size:10px;letter-spacing:.15px}
+.menu-heading{margin:20px 5px 8px;color:#819187;font-size:9px;letter-spacing:1.45px}
+.menu-link{
+  min-height:47px;margin:3px 0;padding:0 12px;gap:13px;
+  border:1px solid transparent;border-radius:13px;
+  color:#52675a;font-size:12px;font-weight:720;
+}
+.menu-link:before{
+  width:30px;height:30px;flex-basis:30px;border-radius:10px;
+  background:#f0f6f2;color:#557b63;font-size:15px;
+}
+.menu-link.active{
+  border-color:#d6ebde;
+  background:linear-gradient(100deg,#e9f6ed,#f2faf5);
+  color:#08633f;font-weight:850;
+  box-shadow:inset 3px 0 0 #0b8955;
+}
+.menu-link.active:before{background:#d8efe1;color:#08784d}
+.menu-link:hover{border-color:#e3eee6;background:#f6faf7}
+.menu-divider{margin:13px 5px}
+.menu-signout{margin-top:8px;border-color:#f5e6e3}
+.menu-signout:before{background:#fff0ee}
+.menu-backdrop{backdrop-filter:blur(2px)}
+.dark-theme .side-menu{background:linear-gradient(180deg,#14231a,#101d15);border-color:var(--ml-line)}
+.dark-theme .menu-brand img{background:#1b3023;border-color:var(--ml-line)}
+.dark-theme .menu-link.active{background:linear-gradient(100deg,#1d3d2c,#203629);border-color:#315640;color:#a7e5bf;box-shadow:inset 3px 0 0 #65c88d}
+.dark-theme .menu-link:hover{background:#1b3023;border-color:var(--ml-line)}
+.dark-theme .menu-signout{background:#2b201f;border-color:#49302d;color:#efb3ac}
+@media(max-width:700px){
+  .side-menu{width:min(88vw,350px);padding:20px 15px 30px}
+  .menu-link{min-height:48px}
+  .menu-heading{margin-top:18px}
+}

@@ -1220,16 +1220,18 @@ async function initializeDashboard(user = null) {
     const status = document.querySelector('.status');
     let fullName = user.user_metadata?.full_name || '';
     let countryCode = '';
+    let phoneNumber = user.user_metadata?.phone_number || '';
 
     try {
       const { data: profile } = await supabase
         .from('profiles')
-        .select('full_name, email, country_code')
+        .select('full_name, email, country_code, phone_number')
         .eq('id', user.id)
         .maybeSingle();
 
       fullName = profile?.full_name || fullName;
       countryCode = profile?.country_code || user.user_metadata?.country_code || '';
+      phoneNumber = profile?.phone_number || phoneNumber;
       if (!localStorage.getItem('mrleo-language')) {
         const countryLanguage = { BD: 'bn', ID: 'id', IN: 'hi', PK: 'ur' };
         const detectedLanguage = countryLanguage[countryCode];
@@ -1253,6 +1255,7 @@ async function initializeDashboard(user = null) {
       <div class="profile-detail-row"><small>FULL NAME</small><strong id="profile-name-display">${escapeHTML(displayName)}</strong></div>
       <div class="profile-customize"><label for="profile-name-edit">Change display name</label><input id="profile-name-edit" maxlength="80" minlength="2" value="${escapeHTML(displayName)}"><button id="save-profile-name" class="primary-action" type="button">Save profile</button><small id="profile-name-status"></small></div>
       <div class="profile-detail-row"><small>EMAIL ADDRESS</small><strong>${escapeHTML(user.email || '')}</strong></div>
+      <div class="profile-detail-row"><small>PHONE NUMBER</small><strong>${escapeHTML(phoneNumber || 'Not added')}</strong></div>
       <div class="profile-detail-row"><small>ACCOUNT STATUS</small><strong>Verified account</strong></div>
       <div class="profile-customize"><label for="profile-language">App language</label><select id="profile-language"><option value="en">English</option><option value="pidgin">Nigerian Pidgin</option><option value="bn">বাংলা (Bangla)</option><option value="id">Bahasa Indonesia</option><option value="hi">हिन्दी (Hindi)</option><option value="ur">اردو (Urdu)</option></select><small id="language-status">Language preference is saved on this device.</small></div>
       <div class="profile-country"><label for="profile-country">Country (for withdrawal options)</label><select id="profile-country"><option value="">Select country</option><option value="NG" ${countryCode === 'NG' ? 'selected' : ''}>Nigeria</option><option value="US" ${countryCode === 'US' ? 'selected' : ''}>United States</option><option value="GB" ${countryCode === 'GB' ? 'selected' : ''}>United Kingdom</option><option value="GH" ${countryCode === 'GH' ? 'selected' : ''}>Ghana</option><option value="ZA" ${countryCode === 'ZA' ? 'selected' : ''}>South Africa</option><option value="BD" ${countryCode === 'BD' ? 'selected' : ''}>Bangladesh</option><option value="ID" ${countryCode === 'ID' ? 'selected' : ''}>Indonesia</option><option value="IN" ${countryCode === 'IN' ? 'selected' : ''}>India</option><option value="PK" ${countryCode === 'PK' ? 'selected' : ''}>Pakistan</option><option value="OTHER" ${countryCode && !['NG','US','GB','GH','ZA'].includes(countryCode) ? 'selected' : ''}>Other</option></select><button id="save-country" class="primary-action" type="button">Save country</button><small id="country-save-message"></small></div>

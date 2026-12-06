@@ -164,3 +164,63 @@ footer strong { color: #53665b; letter-spacing: .5px; }
 
 /* Keep the home dashboard compact: remove the welcome banner. */
 .welcome { display: none !important; }
+
+/* Mobile-first layout hardening: keep every screen readable on narrow phones. */
+@media (max-width: 600px) {
+  html, body { width: 100%; overflow-x: clip; }
+  #app, main, .screen { min-width: 0; max-width: 100%; }
+  main { width: min(100% - 24px, 920px); padding-top: 14px; padding-bottom: 26px; }
+  .topbar { min-height: 58px; padding: 8px 12px; }
+  .side-menu { width: min(86vw, 320px); max-width: calc(100vw - 42px); }
+  .panel { min-width: 0; padding: 14px; border-radius: 14px; }
+  .section-heading { align-items: flex-start; flex-wrap: wrap; gap: 9px; }
+  .section-heading > div { min-width: 0; flex: 1 1 180px; }
+  .section-heading h2, h2, h3 { overflow-wrap: anywhere; }
+  .section-heading .refresh { flex: 0 0 auto; min-height: 38px; }
+  .home-command-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .home-wallet-card, .home-quick-card, .home-activity-card { min-width: 0; }
+  .home-wallet-card { padding: 17px; }
+  .home-wallet-card strong { font-size: clamp(25px, 7vw, 32px); overflow-wrap: anywhere; }
+  .home-quick-actions { grid-template-columns: minmax(0, 1fr); }
+  .home-owner-contact { padding: 14px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .stat-card { min-width: 0; padding: 12px; }
+  .stat-card strong { font-size: 22px; overflow-wrap: anywhere; }
+  .range-item, .feed-item, .wallet-transaction, .security-session, .security-event {
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 11px;
+  }
+  .range-info, .feed-item > div, .wallet-transaction > div,
+  .security-session > div, .security-event > div { min-width: 0; overflow-wrap: anywhere; }
+  .select-number { min-height: 40px; }
+  .selected-number strong { font-size: clamp(18px, 5.5vw, 23px); overflow-wrap: anywhere; }
+  .wallet-balance { padding: 15px; }
+  .wallet-balance strong { font-size: clamp(24px, 7vw, 30px); overflow-wrap: anywhere; }
+  .reward-history-toolbar, .developer-section-top, .developer-chart-title {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+  .developer-key-create { grid-template-columns: minmax(0, 1fr); }
+  .developer-key-create input, .developer-key-create button { width: 100%; min-width: 0; }
+  .developer-analytics-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .number-order-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .radar-filter-row { grid-template-columns: minmax(0, 1fr); }
+  .radar-search-wrap, .radar-search-wrap input { min-width: 0; width: 100%; }
+  .profile-info-grid { grid-template-columns: minmax(0, 1fr); }
+  input, select, textarea, button { max-width: 100%; }
+  input, select, textarea { min-width: 0; }
+  .primary-action, .auth-submit, .security-password-form button { min-height: 44px; }
+}
+@media (max-width: 380px) {
+  main { width: calc(100% - 20px); }
+  .panel { padding: 12px; }
+  .home-wallet-card, .home-quick-card, .home-activity-card { padding: 13px; }
+  .number-stat-card { padding: 11px; }
+  .number-stat-card span { font-size: 10px; }
+  .number-stat-card strong { font-size: 23px; }
+  .radar-highlights { gap: 6px; }
+}

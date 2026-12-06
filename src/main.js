@@ -187,7 +187,7 @@ document.querySelector('#app').innerHTML = `
           <button class="refresh" id="refresh-site-feed" type="button">Refresh</button>
         </div>
         <div class="site-feed-status"><span class="site-feed-live-dot"></span><span id="site-feed-updated">Connecting to MRLEO Feed…</span></div>
-        <label class="site-feed-search"><span>⌕</span><input id="site-feed-search" type="search" placeholder="Search service, country or activity…" aria-label="Search MRLEO Feed"></label>
+        <label class="site-feed-search"><span>⌕</span><input id="site-feed-search" type="search" placeholder="Search masked number or status…" aria-label="Search MRLEO Feed"></label>
         <div id="site-feed-list" class="site-feed-list"><div class="loading">Loading MRLEO Feed…</div></div>
         <p class="site-feed-privacy">Only masked numbers and activity status are shown. OTP codes and private SMS messages are never published here.</p>
       </section>
@@ -1210,41 +1210,25 @@ async function loadSiteFeed() {
   siteFeedLoading = true;
   if (refresh) { refresh.disabled = true; refresh.textContent = 'Updating…'; }
   try {
-    const [eventsResult, rangesResult] = await Promise.allSettled([
-      callEndpoint('getSiteFeed'),
-      callEndpoint('getRanges')
-    ]);
-    if (eventsResult.status !== 'fulfilled') throw eventsResult.reason;
-    const safeEvents = Array.isArray(eventsResult.value) ? eventsResult.value : [];
-    const safeRanges = rangesResult.status === 'fulfilled' && Array.isArray(rangesResult.value) ? rangesResult.value : [];
-    const rangeMap = new Map();
-    safeRanges.forEach(item => {
-      const key = String(item.range || item.range_id || item.id || '').trim();
-      if (key) rangeMap.set(key, item);
-    });
-    siteFeedRows = safeEvents.map(event => {
-      const range = String(event.range || '');
-      const meta = rangeMap.get(range) || { range };
-      const service = getServiceLabel(getServiceKey(meta));
-      const country = getCountryFromRange(meta);
-      return { ...event, service, country, countryName: country.name || 'Unknown country' };
-    });
+    const safeEvents = await callEndpoint('getSiteFeed');
+    const events = Array.isArray(safeEvents) ? safeEvents : [];
+    siteFeedRows = events.map(event => ({
+      ...event,
+      status: event.event_type === 'otp_received' ? 'OTP received' : 'Number assigned'
+    }));
     if (!siteFeedRows.length) {
-      list.innerHTML = '<div class="empty-state"><strong>Your MRLEO Feed is ready</strong><p>New number assignments and OTP-received events from this website will appear here.</p></div>';
+      list.innerHTML = '<div class="empty-state"><strong>Your MRLEO Feed is ready</strong><p>Masked numbers and activity status will appear here.</p></div>';
       if (updated) updated.textContent = 'Waiting for MRLEO activity';
       return;
     }
-    list.innerHTML = siteFeedRows.map(event => {
-      const isOtp = event.event_type === 'otp_received';
-      const title = isOtp ? 'OTP received' : 'Number assigned';
-      const icon = getServiceIcon(event.service);
-      const time = event.created_at ? new Date(event.created_at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
-      return '<article class="site-feed-event">' +
-        '<span class="site-feed-event-icon">' + (icon ? '<img src="' + escapeHTML(icon) + '" alt="" loading="lazy">' : escapeHTML(event.service.charAt(0).toUpperCase())) + '</span>' +
-        '<div class="site-feed-event-main"><div class="site-feed-event-title"><strong>' + escapeHTML(event.service) + '</strong><span class="site-feed-event-state ' + (isOtp ? 'is-otp' : 'is-assigned') + '">' + title + '</span></div>' +
-        '<div class="site-feed-event-meta"><span>' + event.country.flag + ' ' + escapeHTML(event.countryName) + '</span><span>' + escapeHTML(event.masked_number || 'Number hidden') + '</span></div>' +
-        '<small>' + escapeHTML(time) + '</small></div></article>';
-    }).join('');
+    list.innerHTML = siteFeedRows.map(event =>
+      '<article class="site-feed-event">' +
+        '<div class="site-feed-event-main">' +
+          '<strong class="site-feed-number">' + escapeHTML(event.masked_number || 'Number hidden') + '</strong>' +
+          '<span class="site-feed-event-state ' + (event.event_type === 'otp_received' ? 'is-otp' : 'is-assigned') + '">' + event.status + '</span>' +
+        '</div>' +
+      '</article>'
+    ).join('');
     if (updated) updated.textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     applySiteFeedSearch();
   } catch {

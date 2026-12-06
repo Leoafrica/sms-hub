@@ -1234,7 +1234,12 @@ async function initializeDashboard(user = null) {
         .maybeSingle();
 
       fullName = profile?.full_name || fullName;
-      countryCode = profile?.country_code || '';
+      countryCode = profile?.country_code || user.user_metadata?.country_code || '';
+      if (!localStorage.getItem('mrleo-language')) {
+        const countryLanguage = { BD: 'bn', ID: 'id', IN: 'hi', PK: 'ur' };
+        const detectedLanguage = countryLanguage[countryCode];
+        if (detectedLanguage) localStorage.setItem('mrleo-language', detectedLanguage);
+      }
     } catch {
       // Use the name stored in the authenticated user if profile lookup is unavailable.
     }
@@ -1255,7 +1260,7 @@ async function initializeDashboard(user = null) {
       <div class="profile-detail-row"><small>EMAIL ADDRESS</small><strong>${escapeHTML(user.email || '')}</strong></div>
       <div class="profile-detail-row"><small>ACCOUNT STATUS</small><strong>Verified account</strong></div>
       <div class="profile-customize"><label for="profile-language">App language</label><select id="profile-language"><option value="en">English</option><option value="pidgin">Nigerian Pidgin</option><option value="bn">বাংলা (Bangla)</option><option value="id">Bahasa Indonesia</option><option value="hi">हिन्दी (Hindi)</option><option value="ur">اردو (Urdu)</option></select><small id="language-status">Language preference is saved on this device.</small></div>
-      <div class="profile-country"><label for="profile-country">Country (for withdrawal options)</label><select id="profile-country"><option value="">Select country</option><option value="NG" ${countryCode === 'NG' ? 'selected' : ''}>Nigeria</option><option value="US" ${countryCode === 'US' ? 'selected' : ''}>United States</option><option value="GB" ${countryCode === 'GB' ? 'selected' : ''}>United Kingdom</option><option value="GH" ${countryCode === 'GH' ? 'selected' : ''}>Ghana</option><option value="ZA" ${countryCode === 'ZA' ? 'selected' : ''}>South Africa</option><option value="OTHER" ${countryCode && !['NG','US','GB','GH','ZA'].includes(countryCode) ? 'selected' : ''}>Other</option></select><button id="save-country" class="primary-action" type="button">Save country</button><small id="country-save-message"></small></div>
+      <div class="profile-country"><label for="profile-country">Country (for withdrawal options)</label><select id="profile-country"><option value="">Select country</option><option value="NG" ${countryCode === 'NG' ? 'selected' : ''}>Nigeria</option><option value="US" ${countryCode === 'US' ? 'selected' : ''}>United States</option><option value="GB" ${countryCode === 'GB' ? 'selected' : ''}>United Kingdom</option><option value="GH" ${countryCode === 'GH' ? 'selected' : ''}>Ghana</option><option value="ZA" ${countryCode === 'ZA' ? 'selected' : ''}>South Africa</option><option value="BD" ${countryCode === 'BD' ? 'selected' : ''}>Bangladesh</option><option value="ID" ${countryCode === 'ID' ? 'selected' : ''}>Indonesia</option><option value="IN" ${countryCode === 'IN' ? 'selected' : ''}>India</option><option value="PK" ${countryCode === 'PK' ? 'selected' : ''}>Pakistan</option><option value="OTHER" ${countryCode && !['NG','US','GB','GH','ZA'].includes(countryCode) ? 'selected' : ''}>Other</option></select><button id="save-country" class="primary-action" type="button">Save country</button><small id="country-save-message"></small></div>
     `;
     const languageSelect=document.querySelector('#profile-language');languageSelect.value=localStorage.getItem('mrleo-language')||'en';languageSelect.addEventListener('change',()=>{localStorage.setItem('mrleo-language',languageSelect.value);applyLanguage();});applyLanguage();
     document.querySelector('#save-profile-name').addEventListener('click',async()=>{const value=document.querySelector('#profile-name-edit').value.trim(),msg=document.querySelector('#profile-name-status');if(value.length<2){msg.textContent='Name must be at least 2 characters.';return;}const {error}=await supabase.from('profiles').update({full_name:value}).eq('id',user.id);if(error){msg.textContent='Unable to save name.';return;}document.querySelector('#profile-name-display').textContent=value;document.querySelector('.profile-top-details strong').textContent=value;document.querySelector('.profile-avatar').textContent=value.charAt(0).toUpperCase();msg.textContent='Profile updated.';});

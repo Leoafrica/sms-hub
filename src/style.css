@@ -1850,3 +1850,23 @@ main > .screen[hidden] { display: none !important; }
 .security-hero{border-color:#dce9e2;background:linear-gradient(135deg,#f7fcf9,#fff)}.security-status,.security-current,.security-other{display:inline-flex;padding:6px 9px;border-radius:20px;background:#e7f7ee;color:#187447;font-size:9px;font-weight:850;letter-spacing:.5px}.security-list{display:grid;gap:9px}.security-session,.security-event{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid #e7edf5;border-radius:12px;background:#fbfcfe}.security-session>div,.security-event>div{display:grid;gap:5px;min-width:0}.security-session strong,.security-event strong{font-size:12px;color:#24324a}.security-session small,.security-event small{font-size:10px;line-height:1.5;color:#8490a3;overflow-wrap:anywhere}.security-other{background:#edf3ff;color:#2459d3}.security-danger{margin-top:15px;min-height:42px;padding:0 14px;border:1px solid #f0caca;border-radius:10px;background:#fff4f4;color:#b8323b;font-size:12px;font-weight:800}.security-note{margin:10px 0 0;color:#8793a5;font-size:10px;line-height:1.6}.security-password-form{display:grid;gap:12px}.security-password-form label{display:grid;gap:7px;color:#34445e;font-size:11px;font-weight:750}.security-password-form input{width:100%;min-height:44px;padding:10px 12px;border:1px solid #dfe6f0;border-radius:10px;background:#fbfcfe;color:#17243b;font:inherit;font-size:13px;box-sizing:border-box}
 .dark-theme .developer-analytics-metrics article,.dark-theme .developer-analytics-chart-wrap,.dark-theme .developer-analytics-action,.dark-theme .security-session,.dark-theme .security-event{background:#1d2b40;border-color:#30415a}.dark-theme .developer-analytics-metrics strong,.dark-theme .security-session strong,.dark-theme .security-event strong{color:#e8eef8}.dark-theme .security-password-form input{background:#101a2a;border-color:#35445a;color:#e8eef8}.dark-theme .security-hero{background:linear-gradient(135deg,#172d27,#172235);border-color:#2d5846}
 @media(max-width:520px){.developer-analytics-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.developer-analytics-metrics strong{font-size:18px}.security-session{align-items:flex-start}.security-session small{max-width:230px}}
+
+
+/* Vertical leaderboards for live SMS Radar */
+.radar-highlight{display:block;min-width:0;padding:14px 12px 13px}
+.radar-highlight-title{display:block;margin-bottom:13px;color:#8090a3;font-size:8px;font-weight:900;letter-spacing:.85px}
+.radar-highlight .radar-ranking-list{display:block;width:100%}
+.radar-vbar-chart{display:flex;align-items:flex-end;justify-content:space-around;gap:8px;width:100%;min-height:190px;padding:2px 2px 0}
+.radar-vbar-column{display:flex;align-items:center;justify-content:flex-end;flex:1 1 0;min-width:0;max-width:100px;height:185px;flex-direction:column;gap:5px;text-align:center}
+.radar-vbar-count{min-height:13px;color:#34445e;font-size:9px;font-weight:850;font-variant-numeric:tabular-nums}
+.radar-vbar-track{display:flex;align-items:flex-end;justify-content:center;width:min(100%,38px);height:104px;overflow:hidden;border-radius:9px 9px 5px 5px;background:#edf2f8}
+.radar-vbar-fill{width:100%;min-height:7px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#65a6ff 0%,#2864d9 100%);box-shadow:0 3px 9px rgba(40,100,217,.18);transition:height .45s ease}
+.radar-vbar-app{background:linear-gradient(180deg,#49c7a0 0%,#168b72 100%);box-shadow:0 3px 9px rgba(22,139,114,.16)}
+.radar-vbar-rank{color:#8b9bad;font-size:8px;font-weight:850}
+.radar-vbar-symbol{display:grid;place-items:center;width:23px;height:23px;overflow:hidden;border-radius:7px;background:#eaf2fa;font-size:16px}
+.radar-vbar-symbol img{width:17px;height:17px;object-fit:contain}
+.radar-vbar-name{display:block;width:100%;overflow:hidden;color:#1d3048;font-size:9px;font-weight:800;text-overflow:ellipsis;white-space:nowrap}
+.dark-theme .radar-vbar-count,.dark-theme .radar-vbar-name{color:#edf3fb}
+.dark-theme .radar-vbar-track{background:#293a51}
+.dark-theme .radar-vbar-symbol{background:#263d57}
+@media(max-width:420px){.radar-highlights{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.radar-highlight{padding:11px 7px}.radar-vbar-chart{gap:4px;min-height:180px}.radar-vbar-column{height:176px;gap:4px}.radar-vbar-track{width:min(100%,31px);height:95px}.radar-vbar-count{font-size:8px}.radar-vbar-name{font-size:8px}.radar-vbar-symbol{width:20px;height:20px;font-size:14px}}

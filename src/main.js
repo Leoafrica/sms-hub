@@ -219,8 +219,7 @@ x-api-key: YOUR_MRLEO_API_KEY</code></pre>
       <div class="analytics-advanced-grid">
         <article><small>ACTIVE TELEGRAM USERS · 24H</small><strong id="analytics-active-users">—</strong></article>
         <article><small>NEW USERS TODAY</small><strong id="analytics-new-users">—</strong></article>
-        <article><small>WALLET CREDITS TODAY</small><strong id="analytics-credits-today">—</strong></article>
-        <article><small>WALLET DEBITS TODAY</small><strong id="analytics-debits-today">—</strong></article>
+        <article><small>OTP REWARDS EARNED TODAY</small><strong id="analytics-rewards-today">—</strong></article>
         <article><small>NUMBER ORDERS TODAY</small><strong id="analytics-orders-today">—</strong></article>
         <article><small>SUCCESSFUL ORDERS TODAY</small><strong id="analytics-orders-success">—</strong></article>
         <article><small>FAILED ORDERS TODAY</small><strong id="analytics-orders-failed">—</strong></article>
@@ -365,20 +364,36 @@ async function loadHomeDashboard() {
   const activityNode = document.querySelector('#home-recent-activity');
   if (!balanceNode || !activityNode) return;
   try {
-    const [wallet, history] = await Promise.all([
+    const [wallet, history, withdrawals] = await Promise.all([
       callEndpoint('getWallet'),
-      callEndpoint('getWalletHistory')
+      callEndpoint('getWalletHistory'),
+      callEndpoint('getWithdrawals')
     ]);
     balanceNode.textContent = formatNaira(wallet.balance);
-    if (!Array.isArray(history) || !history.length) {
-      activityNode.innerHTML = '<div class="empty-state">No recent wallet activity yet.</div>';
+    const rewardRows = Array.isArray(history) ? history.map(item => ({
+      kind: 'reward',
+      amount: Number(item.amount || 0),
+      label: item.reason || 'OTP reward',
+      created_at: item.created_at || (item.createdAt ? new Date(Number(item.createdAt) * 1000).toISOString() : null)
+    })) : [];
+    const withdrawalRows = Array.isArray(withdrawals) ? withdrawals.map(item => ({
+      kind: 'withdrawal',
+      amount: Number(item.amount || 0),
+      label: 'Withdrawal · ' + String(item.status || 'pending').replace(/_/g, ' '),
+      created_at: item.created_at
+    })) : [];
+    const recent = [...rewardRows, ...withdrawalRows]
+      .sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime())
+      .slice(0, 4);
+    if (!recent.length) {
+      activityNode.innerHTML = '<div class="empty-state">No OTP rewards or withdrawal activity yet.</div>';
       return;
     }
-    activityNode.innerHTML = history.slice(0, 4).map(item => {
-      const amount = Number(item.amount || 0);
-      const createdAt = item.createdAt || (item.created_at ? Math.floor(new Date(item.created_at).getTime() / 1000) : null);
-      const date = createdAt ? new Date(Number(createdAt) * 1000).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
-      return '<article class="home-activity-row"><span class="home-activity-symbol ' + (amount >= 0 ? 'credit' : 'debit') + '">' + (amount >= 0 ? '+' : '−') + '</span><div><strong>' + escapeHTML(item.reason || 'Wallet activity') + '</strong><small>' + escapeHTML(date) + '</small></div><b class="' + (amount >= 0 ? 'wallet-credit' : 'wallet-debit') + '">' + (amount >= 0 ? '+' : '−') + '₦' + Math.abs(amount).toLocaleString('en-NG') + '</b></article>';
+    activityNode.innerHTML = recent.map(item => {
+      const date = item.created_at ? new Date(item.created_at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+      const isReward = item.kind === 'reward';
+      const amountText = isReward ? '+₦' + item.amount.toLocaleString('en-NG') : '₦' + item.amount.toLocaleString('en-NG');
+      return '<article class="home-activity-row"><span class="home-activity-symbol ' + (isReward ? 'credit' : 'debit') + '">' + (isReward ? '✓' : '↗') + '</span><div><strong>' + escapeHTML(item.label) + '</strong><small>' + escapeHTML(date) + '</small></div><b class="' + (isReward ? 'wallet-credit' : 'wallet-debit') + '">' + amountText + '</b></article>';
     }).join('');
   } catch {
     balanceNode.textContent = 'Unavailable';
@@ -900,7 +915,7 @@ function renderAdminAnalytics(data) {
     approved_withdrawals: 'analytics-approved', paid_withdrawals: 'analytics-paid',
     active_announcements: 'analytics-announcements',
     active_telegram_users: 'analytics-active-users', new_users_today: 'analytics-new-users',
-    wallet_credits_today: 'analytics-credits-today', wallet_debits_today: 'analytics-debits-today',
+    otp_rewards_today: 'analytics-rewards-today',
     orders_today: 'analytics-orders-today', orders_success_today: 'analytics-orders-success',
     orders_failed_today: 'analytics-orders-failed', orders_pending_today: 'analytics-orders-pending'
   };
@@ -908,7 +923,7 @@ function renderAdminAnalytics(data) {
     const node = document.getElementById(id);
     if (!node) return;
     const value = Number(data[key] || 0);
-    node.textContent = key.startsWith('wallet_') ? formatNaira(value) : value.toLocaleString();
+    node.textContent = key === 'otp_rewards_today' ? formatNaira(value) : value.toLocaleString();
   });
   const ranges = document.querySelector('#analytics-range-performance');
   if (ranges) {

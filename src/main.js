@@ -25,7 +25,6 @@ document.querySelector('#app').innerHTML = `
       <p class="eyebrow">WELCOME TO MRLEO DIGITAL</p>
       <h1>Receive SMS.<br><span>Simply and securely.</span></h1>
       <p class="intro">Choose an available number and view incoming messages in one place.</p>
-      <button type="button" class="primary-action home-get-number" id="home-get-number">Get Number <span aria-hidden="true">→</span></button>
     </section>
 
     <section class="home-command-grid">
@@ -38,7 +37,6 @@ document.querySelector('#app').innerHTML = `
       <article class="home-quick-card">
         <p class="eyebrow">QUICK ACCESS</p>
         <div class="home-quick-actions">
-          <button type="button" id="home-open-numbers"><span>＋</span><strong>Get a number</strong><small>Browse available ranges</small></button>
           <button type="button" id="home-open-radar"><span>◉</span><strong>Live radar</strong><small>View public SMS activity</small></button>
         </div>
       </article>
@@ -1296,7 +1294,6 @@ async function initializeDashboard(user = null) {
   document.querySelector('#menu-close').addEventListener('click', closeMenu);
   document.querySelector('#menu-backdrop').addEventListener('click', closeMenu);
   document.querySelectorAll('.menu-link[data-go]').forEach(link => link.addEventListener('click', () => showScreen(link.dataset.go)));
-  document.querySelector('#home-get-number').addEventListener('click', () => showScreen('get-number'));
   document.querySelectorAll('[data-admin-go]').forEach(button => button.addEventListener('click', () => { if (button.dataset.adminGo === 'users') { document.querySelector('#admin-users-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); loadAdminUsers(); } else showScreen(button.dataset.adminGo); }));
   document.querySelector('#menu-signout').addEventListener('click', signOutUser);
   document.querySelector('#refresh-developer-analytics').addEventListener('click',loadDeveloperAnalytics);
@@ -1348,7 +1345,6 @@ async function initializeDashboard(user = null) {
   document.querySelector('#withdrawal-method').addEventListener('change', updateWithdrawalMethodFields);
   updateWithdrawalMethodFields();
   document.querySelector('#home-open-wallet').addEventListener('click', () => showScreen('withdrawals'));
-  document.querySelector('#home-open-numbers').addEventListener('click', () => showScreen('numbers'));
   document.querySelector('#home-open-radar').addEventListener('click', () => showScreen('radar'));
   document.querySelector('#home-view-activity').addEventListener('click', () => showScreen('withdrawals'));
   loadHomeDashboard();

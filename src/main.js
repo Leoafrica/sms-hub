@@ -1219,6 +1219,7 @@ async function initializeDashboard(user = null) {
     document.querySelector('#announcement-admin').hidden = true;
     const status = document.querySelector('.status');
     let fullName = user.user_metadata?.full_name || '';
+    let savedFullName = '';
     let countryCode = '';
     let phoneNumber = user.user_metadata?.phone_number || '';
     let username = '';
@@ -1230,7 +1231,8 @@ async function initializeDashboard(user = null) {
         .eq('id', user.id)
         .maybeSingle();
 
-      fullName = profile?.full_name || fullName;
+      savedFullName = profile?.full_name || '';
+      fullName = savedFullName || fullName;
       countryCode = profile?.country_code || user.user_metadata?.country_code || '';
       phoneNumber = profile?.phone_number || phoneNumber;
       username = profile?.username || username;
@@ -1276,14 +1278,14 @@ async function initializeDashboard(user = null) {
       <section class="profile-section profile-edit-section">
         <div class="profile-section-heading"><span class="profile-section-icon">✎</span><div><strong>Profile settings</strong><small>Manage your public profile and preferences</small></div></div>
         ${username ? '' : `<div class="profile-customize" id="username-claim-box"><label for="profile-username-claim">Claim your username</label><input id="profile-username-claim" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocapitalize="none" autocomplete="username" placeholder="e.g. mrleo123"><small>3–20 characters. Letters, numbers and underscores only. Once claimed, it cannot be changed.</small><button id="claim-profile-username" class="primary-action" type="button">Claim username</button><small id="username-claim-status"></small></div>`}
-        <div class="profile-customize"><label for="profile-name-edit">Display name</label><input id="profile-name-edit" maxlength="80" minlength="2" value="${escapeHTML(displayName)}"><button id="save-profile-name" class="primary-action" type="button">Save display name</button><small id="profile-name-status"></small></div>
+        ${savedFullName ? `<div class="profile-customize"><label>Display name</label><strong>${escapeHTML(savedFullName)}</strong><small>This display name is permanent and cannot be changed.</small></div>` : `<div class="profile-customize" id="profile-name-claim-box"><label for="profile-name-edit">Choose your display name</label><input id="profile-name-edit" maxlength="80" minlength="2" value="${escapeHTML(displayName === "Your profile" ? "" : displayName)}"><button id="save-profile-name" class="primary-action" type="button">Save display name</button><small id="profile-name-status">You can save your display name once. It cannot be edited later.</small></div>`}
         <div class="profile-customize"><label for="profile-language">App language</label><select id="profile-language"><option value="en">English</option><option value="pidgin">Nigerian Pidgin</option><option value="bn">বাংলা (Bangla)</option><option value="id">Bahasa Indonesia</option><option value="hi">हिन्दी (Hindi)</option><option value="ur">اردو (Urdu)</option></select><small id="language-status">Language preference is saved on this device.</small></div>
         <div class="profile-country"><label for="profile-country">Country</label><select id="profile-country"><option value="">Select country</option><option value="NG" ${countryCode === 'NG' ? 'selected' : ''}>Nigeria</option><option value="US" ${countryCode === 'US' ? 'selected' : ''}>United States</option><option value="GB" ${countryCode === 'GB' ? 'selected' : ''}>United Kingdom</option><option value="GH" ${countryCode === 'GH' ? 'selected' : ''}>Ghana</option><option value="ZA" ${countryCode === 'ZA' ? 'selected' : ''}>South Africa</option><option value="BD" ${countryCode === 'BD' ? 'selected' : ''}>Bangladesh</option><option value="ID" ${countryCode === 'ID' ? 'selected' : ''}>Indonesia</option><option value="IN" ${countryCode === 'IN' ? 'selected' : ''}>India</option><option value="PK" ${countryCode === 'PK' ? 'selected' : ''}>Pakistan</option><option value="OTHER" ${countryCode && !['NG','US','GB','GH','ZA'].includes(countryCode) ? 'selected' : ''}>Other</option></select><button id="save-country" class="primary-action" type="button">Save country</button><small id="country-save-message"></small></div>
       </section>
     `;
 
     const languageSelect=document.querySelector('#profile-language');languageSelect.value=localStorage.getItem('mrleo-language')||'en';languageSelect.addEventListener('change',()=>{localStorage.setItem('mrleo-language',languageSelect.value);applyLanguage();});applyLanguage();
-    document.querySelector('#save-profile-name').addEventListener('click',async()=>{const value=document.querySelector('#profile-name-edit').value.trim(),msg=document.querySelector('#profile-name-status');if(value.length<2){msg.textContent='Name must be at least 2 characters.';return;}const {error}=await supabase.from('profiles').update({full_name:value}).eq('id',user.id);if(error){msg.textContent='Unable to save name.';return;}document.querySelector('#profile-name-display').textContent=value;document.querySelector('.profile-top-details strong').textContent=value;document.querySelector('.profile-avatar').textContent=value.charAt(0).toUpperCase();msg.textContent='Profile updated.';});
+    if (!savedFullName) { document.querySelector('#save-profile-name').addEventListener('click',async()=>{const input=document.querySelector('#profile-name-edit'),button=document.querySelector('#save-profile-name'),msg=document.querySelector('#profile-name-status'),value=input.value.trim();if(value.length<2){msg.textContent='Name must be at least 2 characters.';return;}button.disabled=true;button.textContent='Saving...';const {data,error}=await supabase.from('profiles').update({full_name:value}).eq('id',user.id).is('full_name',null).select('full_name').maybeSingle();if(error||!data?.full_name){msg.textContent=error?.code==='23514'?'Display name is already permanent.':'Unable to save name. Refresh your profile and try again.';button.disabled=false;button.textContent='Save display name';return;}savedFullName=data.full_name;document.querySelector('#profile-name-display').textContent=savedFullName;document.querySelector('.profile-top-details strong').textContent=savedFullName;document.querySelector('.profile-avatar').textContent=savedFullName.charAt(0).toUpperCase();document.querySelector('#profile-name-claim-box').outerHTML='<div class="profile-customize"><label>Display name</label><strong>'+escapeHTML(savedFullName)+'</strong><small>This display name is permanent and cannot be changed.</small></div>';});}
     if (!username) {
       document.querySelector('#claim-profile-username').addEventListener('click', async () => {
         const input = document.querySelector('#profile-username-claim');

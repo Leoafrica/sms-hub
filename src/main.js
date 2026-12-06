@@ -227,7 +227,7 @@ x-api-key: YOUR_MRLEO_API_KEY</code></pre>
         <article><small>PENDING ORDERS TODAY</small><strong id="analytics-orders-pending">—</strong></article>
       </div>
       <div class="analytics-range-panel"><div><p class="eyebrow">SERVICE PERFORMANCE</p><h3>Most requested number ranges</h3></div><div id="analytics-range-performance" class="analytics-range-list"><div class="loading">Loading performance…</div></div></div>
-      <small class="analytics-updated" id="analytics-updated">Analytics not loaded yet.</small></section><section class="panel" id="withdrawal-admin-panel" hidden><div class="section-heading"><div><p class="eyebrow">ADMIN</p><h2>Withdrawal requests</h2></div><button class="refresh" id="refresh-admin-withdrawals">Refresh</button></div><div id="admin-withdrawal-list" class="withdrawal-list"></div></section></div>
+      <small class="analytics-updated" id="analytics-updated">Analytics not loaded yet.</small><small class="analytics-note">Wallet credits and debits show recorded wallet movements, not gross sales revenue. Order outcomes are estimated from OTP rewards and the 20-minute order expiry.</small></section><section class="panel" id="withdrawal-admin-panel" hidden><div class="section-heading"><div><p class="eyebrow">ADMIN</p><h2>Withdrawal requests</h2></div><button class="refresh" id="refresh-admin-withdrawals">Refresh</button></div><div id="admin-withdrawal-list" class="withdrawal-list"></div></section></div>
     <div class="screen" id="screen-withdrawals" data-screen="withdrawals" hidden>
     <section class="panel wallet-panel">
       <div class="section-heading">
@@ -376,7 +376,8 @@ async function loadHomeDashboard() {
     }
     activityNode.innerHTML = history.slice(0, 4).map(item => {
       const amount = Number(item.amount || 0);
-      const date = item.createdAt ? new Date(Number(item.createdAt) * 1000).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+      const createdAt = item.createdAt || (item.created_at ? Math.floor(new Date(item.created_at).getTime() / 1000) : null);
+      const date = createdAt ? new Date(Number(createdAt) * 1000).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
       return '<article class="home-activity-row"><span class="home-activity-symbol ' + (amount >= 0 ? 'credit' : 'debit') + '">' + (amount >= 0 ? '+' : '−') + '</span><div><strong>' + escapeHTML(item.reason || 'Wallet activity') + '</strong><small>' + escapeHTML(date) + '</small></div><b class="' + (amount >= 0 ? 'wallet-credit' : 'wallet-debit') + '">' + (amount >= 0 ? '+' : '−') + '₦' + Math.abs(amount).toLocaleString('en-NG') + '</b></article>';
     }).join('');
   } catch {

@@ -83,7 +83,7 @@ Returns public activity from the MRLEO SMS Radar feed.
 
 ### provisionNumber
 
-Requests a number from a range. The number is assigned to your developer account.
+Requests a number from a range. The number is assigned to your developer account. API provisioning does not deduct from the user's MRLEO wallet.
 
 ```json
 {

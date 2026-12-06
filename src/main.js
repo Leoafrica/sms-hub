@@ -1221,7 +1221,7 @@ async function initializeDashboard(user = null) {
     let fullName = user.user_metadata?.full_name || '';
     let countryCode = '';
     let phoneNumber = user.user_metadata?.phone_number || '';
-    let username = user.user_metadata?.username || '';
+    let username = '';
 
     try {
       const { data: profile } = await supabase

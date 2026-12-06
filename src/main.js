@@ -1028,6 +1028,14 @@ async function initializeDashboard(user = null) {
     if (announcementTimer) clearInterval(announcementTimer);
     announcementTimer = setInterval(refreshAnnouncementDot, 30000);
   } else if (isTelegramWebApp) {
+    try {
+      const { error } = await supabase.functions.invoke('smshub-api', {
+        body: { action: 'registerTelegramUser', init_data: tg.initData }
+      });
+      if (error) console.warn('Telegram registration could not be completed.');
+    } catch {
+      console.warn('Telegram registration could not be completed.');
+    }
     const telegramUser = tg?.initDataUnsafe?.user || {};
     const fullName = [telegramUser.first_name, telegramUser.last_name].filter(Boolean).join(' ').trim() || 'Telegram user';
     const username = telegramUser.username ? '@' + telegramUser.username : 'Not provided';

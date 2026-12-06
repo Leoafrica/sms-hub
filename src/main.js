@@ -877,6 +877,89 @@ async function loadFeed() {
 }
 
 
+let notificationTimer;
+let adminSearchTimer;
+let notificationLoading = false;
+
+async function loadNotifications() {
+  if (notificationLoading) return;
+  notificationLoading = true;
+  const list = document.querySelector('#notifications-list');
+  try {
+    const rows = await callEndpoint('getNotifications');
+    const items = Array.isArray(rows) ? rows : [];
+    const unread = items.filter(item => !item.read_at).length;
+    const dot = document.querySelector('#notification-dot');
+    if (dot) dot.hidden = unread === 0;
+    if (list) list.innerHTML = items.length ? items.map(item =>
+      '<article class="notification-card ' + (item.read_at ? 'is-read' : 'is-unread') + '"><div class="notification-card-top"><strong>' + escapeHTML(item.title || 'Notification') + '</strong><span>' + (item.read_at ? 'READ' : 'NEW') + '</span></div><p>' + escapeHTML(item.message || '') + '</p><small>' + escapeHTML(new Date(item.created_at).toLocaleString()) + '</small></article>'
+    ).join('') : '<div class="empty-state">You have no notifications yet.</div>';
+  } catch {
+    if (list) list.innerHTML = '<div class="empty-state">Notifications are temporarily unavailable. Please refresh.</div>';
+  } finally {
+    notificationLoading = false;
+  }
+}
+async function markAllNotificationsRead() {
+  const button = document.querySelector('#mark-notifications-read');
+  if (button) button.disabled = true;
+  try {
+    await callEndpoint('markNotificationsRead');
+    await loadNotifications();
+  } catch {
+    const list = document.querySelector('#notifications-list');
+    if (list) list.insertAdjacentHTML('afterbegin', '<p class="form-message error-text">Could not update notifications. Try again.</p>');
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+async function loadAdminUsers() {
+  const list = document.querySelector('#admin-users-list');
+  if (!list) return;
+  try {
+    const query = document.querySelector('#admin-user-search')?.value.trim() || '';
+    const users = await callEndpoint('getAdminUsers', { query });
+    if (!Array.isArray(users) || !users.length) {
+      list.innerHTML = '<div class="empty-state">No matching accounts found.</div>';
+      return;
+    }
+    list.innerHTML = users.map(item =>
+      '<button type="button" class="admin-user-row" data-admin-user-id="' + escapeHTML(item.id) + '"><span class="admin-user-avatar">' + escapeHTML((item.full_name || item.email || 'U').charAt(0).toUpperCase()) + '</span><span><strong>' + escapeHTML(item.full_name || 'MRLEO DIGITAL User') + '</strong><small>' + escapeHTML(item.email || 'No email') + '</small></span><i>›</i></button>'
+    ).join('');
+    list.querySelectorAll('[data-admin-user-id]').forEach(button => button.addEventListener('click', () => loadAdminUserDetails(button.dataset.adminUserId)));
+  } catch {
+    list.innerHTML = '<div class="empty-state">User directory temporarily unavailable.</div>';
+  }
+}
+async function loadAdminUserDetails(userId) {
+  const panel = document.querySelector('#admin-user-details');
+  if (!panel) return;
+  panel.hidden = false;
+  panel.innerHTML = '<div class="loading">Loading account activity…</div>';
+  try {
+    const data = await callEndpoint('getAdminUserDetails', { user_id: userId });
+    const profile = data.profile || {};
+    const transactions = data.transactions || [];
+    const numbers = data.assigned_numbers || [];
+    const withdrawals = data.withdrawals || [];
+    panel.innerHTML = '<div class="admin-user-detail-heading"><div><p class="eyebrow">ACCOUNT OVERVIEW</p><h3>' + escapeHTML(profile.full_name || 'MRLEO DIGITAL User') + '</h3><small>' + escapeHTML(profile.email || '') + '</small></div><button type="button" id="close-admin-user-details">Close</button></div><div class="admin-user-stats"><article><small>WALLET BALANCE</small><strong>' + formatNaira(data.balance) + '</strong></article><article><small>OTP REWARDS</small><strong>' + Number(data.otp_count || 0).toLocaleString() + '</strong></article><article><small>NUMBERS ASSIGNED</small><strong>' + numbers.length.toLocaleString() + '</strong></article></div><h4>Recent wallet activity</h4>' + (transactions.length ? transactions.map(row => '<div class="admin-user-line"><span>' + escapeHTML(row.reason || 'Wallet activity') + '<small>' + escapeHTML(row.number || new Date(row.created_at).toLocaleString()) + '</small></span><strong>' + (Number(row.amount) >= 0 ? '+' : '−') + formatNaira(Math.abs(Number(row.amount))) + '</strong></div>').join('') : '<p class="empty-state">No wallet activity.</p>') + '<h4>Assigned numbers</h4>' + (numbers.length ? numbers.map(row => '<div class="admin-user-line"><span>' + escapeHTML(row.number) + '<small>' + escapeHTML(row.range || '') + '</small></span><small>' + escapeHTML(new Date(row.created_at).toLocaleString()) + '</small></div>').join('') : '<p class="empty-state">No assigned numbers.</p>') + '<h4>Withdrawal history</h4>' + (withdrawals.length ? withdrawals.map(row => '<div class="admin-user-line"><span>' + escapeHTML(formatNaira(row.amount)) + '<small>' + escapeHTML(new Date(row.created_at).toLocaleString()) + '</small></span><b class="withdrawal-status status-' + escapeHTML(row.status) + '">' + escapeHTML(row.status.toUpperCase()) + '</b></div>').join('') : '<p class="empty-state">No withdrawals.</p>');
+    document.querySelector('#close-admin-user-details')?.addEventListener('click', () => { panel.hidden = true; panel.innerHTML = ''; });
+  } catch {
+    panel.innerHTML = '<div class="empty-state">Unable to load this account. Please try again.</div>';
+  }
+}
+function applyRadarFilters() {
+  const query = (document.querySelector('#radar-search')?.value || '').trim().toLowerCase();
+  const service = (document.querySelector('#radar-service-filter')?.value || '').toLowerCase();
+  const country = (document.querySelector('#radar-country-filter')?.value || '').toLowerCase();
+  document.querySelectorAll('#feed .radar-event').forEach(card => {
+    const matchesText = !query || card.textContent.toLowerCase().includes(query);
+    const matchesService = !service || card.dataset.service === service;
+    const matchesCountry = !country || card.dataset.country === country;
+    card.hidden = !(matchesText && matchesService && matchesCountry);
+  });
+}
+
 function showScreen(name) {
   document.querySelectorAll('[data-screen]').forEach(screen => { const isActive = screen.dataset.screen === name; screen.hidden = !isActive; screen.style.display = isActive ? 'block' : 'none'; screen.classList.toggle('active', isActive); });
   document.querySelectorAll('.menu-link[data-go]').forEach(link => link.classList.toggle('active', link.dataset.go === name));

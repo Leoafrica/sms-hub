@@ -1021,6 +1021,26 @@ async function initializeDashboard(user = null) {
     await refreshAnnouncementDot();
     if (announcementTimer) clearInterval(announcementTimer);
     announcementTimer = setInterval(refreshAnnouncementDot, 30000);
+  } else if (isTelegramWebApp) {
+    const telegramUser = tg?.initDataUnsafe?.user || {};
+    const fullName = [telegramUser.first_name, telegramUser.last_name].filter(Boolean).join(' ').trim() || 'Telegram user';
+    const username = telegramUser.username ? '@' + telegramUser.username : 'Not provided';
+    const telegramId = telegramUser.id ? String(telegramUser.id) : 'Unavailable';
+    const details = document.querySelector('#profile-details');
+    if (details) {
+      details.innerHTML = `
+        <div class="profile-detail-row"><small>FULL NAME</small><strong>${escapeHTML(fullName)}</strong></div>
+        <div class="profile-detail-row"><small>TELEGRAM USERNAME</small><strong>${escapeHTML(username)}</strong></div>
+        <div class="profile-detail-row"><small>TELEGRAM ID</small><strong>${escapeHTML(telegramId)}</strong></div>
+        <div class="profile-detail-row"><small>ACCOUNT TYPE</small><strong>Telegram Mini App</strong></div>
+        <div class="profile-detail-row"><small>ACCOUNT STATUS</small><strong>Connected through Telegram</strong></div>
+        <p class="settings-intro">Your identity details are supplied securely by Telegram.</p>
+      `;
+    }
+    const status = document.querySelector('.status');
+    if (status) {
+      status.innerHTML = `<span></span> Connected as ${escapeHTML(fullName)}`;
+    }
   }
 
   // Load data only when its screen is opened, instead of hitting every service at startup.

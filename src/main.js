@@ -279,6 +279,9 @@ let ordersTimer;
 let announcementTimer;
 let announcementUserKey = 'mrleo-announcements-guest';
 let lastInboxSignature = null;
+let inboxLoading = false;
+let feedLoading = false;
+let ordersLoading = false;
 
 async function callEndpoint(name, input = {}) {
   if (!isTelegramWebApp) {
@@ -719,7 +722,8 @@ function updateOrderCountdowns() {
 
 async function loadNumberOrders() {
   const container = document.querySelector('#number-orders');
-  if (!container) return;
+  if (!container || ordersLoading) return;
+  ordersLoading = true;
   try {
     const orders = await callEndpoint('getNumberOrders');
     if (!Array.isArray(orders) || !orders.length) {
@@ -737,12 +741,14 @@ async function loadNumberOrders() {
     updateOrderCountdowns();
   } catch {
     container.innerHTML = '<div class="empty-state">Order tracker temporarily unavailable. Please refresh.</div>';
+  } finally {
+    ordersLoading = false;
   }
 }
 
 async function loadInbox() {
-  if (!selectedNumber) return;
-
+  if (!selectedNumber || inboxLoading) return;
+  inboxLoading = true;
   try {
     const messages = await callEndpoint('getInbox', { number: selectedNumber });
     const signature = JSON.stringify(messages.map(message => [message.id || '', message.otp || '', message.created_at || '']));
@@ -752,26 +758,24 @@ async function loadInbox() {
     }
     const container = document.querySelector('#messages');
     if (!container) return;
-
     document.querySelector('#message-count').textContent = messages.length;
-
     if (!messages.length) {
       container.innerHTML = '<div class="empty-state">No messages received yet. Keep this page open.</div>';
       return;
     }
-
     container.innerHTML = messages.map(message => `
       <article class="message-item">
-        <div class="message-top">
-          <strong>${escapeHTML(message.country || 'Unknown country')}</strong>
-          <small>${escapeHTML(message.created_at || '')}</small>
-        </div>
+        <div class="message-top"><strong>${escapeHTML(message.country || 'Unknown country')}</strong><small>${escapeHTML(message.created_at || '')}</small></div>
         <div class="otp">${escapeHTML(message.otp || '')}</div>
         <small>${escapeHTML(message.operator || '')}</small>
-      </article>
-    `).join('');
+      </article>`).join('');
   } catch {
-    // A temporary inbox error should not interrupt the app.
+    const container = document.querySelector('#messages');
+    if (container && !container.querySelector('.message-item')) {
+      container.insertAdjacentHTML('beforeend', '<small class="inbox-soft-error">Connection interrupted. Retrying automatically…</small>');
+    }
+  } finally {
+    inboxLoading = false;
   }
 }
 
@@ -785,9 +789,9 @@ async function loadFeed() {
   const container = document.querySelector('#feed');
   const updated = document.querySelector('#feed-updated');
   const refresh = document.querySelector('#refresh-feed');
-  if (!container) return;
+  if (!container || feedLoading) return;
+  feedLoading = true;
   if (refresh) { refresh.disabled = true; refresh.textContent = 'Updating…'; }
-
   try {
     const feed = await callEndpoint('getFeed');
     if (!Array.isArray(feed) || !feed.length) {
@@ -795,21 +799,35 @@ async function loadFeed() {
       if (updated) updated.textContent = 'No recent events';
       return;
     }
-
     const countryCounts = new Map();
     const appCounts = new Map();
+    const services = new Set();
+    const countries = new Set();
     feed.forEach(item => {
       const serviceName = getServiceLabel(item.service || 'SMS');
-      const icon = getServiceIcon(serviceName);
       const countryInfo = getCountryFromRange({ country: item.country || '', range: item.number || '' });
       const countryName = countryInfo.name || item.country || 'Unknown country';
+      services.add(serviceName);
+      countries.add(countryName);
       const countryEntry = countryCounts.get(countryName) || { count: 0, flag: countryInfo.flag || '🌍' };
       countryEntry.count += 1;
       countryCounts.set(countryName, countryEntry);
-      const appEntry = appCounts.get(serviceName) || { count: 0, icon };
+      const appEntry = appCounts.get(serviceName) || { count: 0, icon: getServiceIcon(serviceName) };
       appEntry.count += 1;
       appCounts.set(serviceName, appEntry);
     });
+    const serviceSelect = document.querySelector('#radar-service-filter');
+    const countrySelect = document.querySelector('#radar-country-filter');
+    if (serviceSelect) {
+      const selected = serviceSelect.value;
+      serviceSelect.innerHTML = '<option value="">All apps</option>' + [...services].sort().map(name => '<option value="' + escapeHTML(name.toLowerCase()) + '">' + escapeHTML(name) + '</option>').join('');
+      if ([...services].some(name => name.toLowerCase() === selected)) serviceSelect.value = selected;
+    }
+    if (countrySelect) {
+      const selected = countrySelect.value;
+      countrySelect.innerHTML = '<option value="">All countries</option>' + [...countries].sort().map(name => '<option value="' + escapeHTML(name.toLowerCase()) + '">' + escapeHTML(name) + '</option>').join('');
+      if ([...countries].some(name => name.toLowerCase() === selected)) countrySelect.value = selected;
+    }
     const topCountries = [...countryCounts.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 3);
     const topApps = [...appCounts.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 3);
     const countryList = document.querySelector('#radar-top-countries');
@@ -820,11 +838,11 @@ async function loadFeed() {
     if (appList) appList.innerHTML = topApps.map(([name, data], index) =>
       '<div class="radar-ranking-row"><span class="radar-ranking-rank">' + (index + 1) + '</span><span class="radar-ranking-symbol">' + (data.icon ? '<img src="' + escapeHTML(data.icon) + '" alt="" loading="lazy">' : escapeHTML(name.charAt(0).toUpperCase())) + '</span><strong>' + escapeHTML(name) + '</strong><em>' + data.count + ' codes</em></div>'
     ).join('');
-
-    container.innerHTML = feed.slice(0, 25).map(item => {
+    container.innerHTML = feed.slice(0, 50).map(item => {
       const service = getServiceLabel(item.service || 'SMS');
       const icon = getServiceIcon(service);
       const country = getCountryFromRange({ country: item.country || '', range: item.number || '' });
+      const countryName = country.name || item.country || 'Unknown country';
       const number = item.number || 'Number hidden';
       const otpFields = [item.otp, item.code, item.otp_code, item.otpCode, item.verification_code, item.verificationCode, item.pin];
       const cleanOtp = value => {
@@ -832,10 +850,7 @@ async function loadFeed() {
         return digits.length >= 4 && digits.length <= 8 ? digits : '';
       };
       let otp = '';
-      for (const value of otpFields) {
-        otp = cleanOtp(value);
-        if (otp) break;
-      }
+      for (const value of otpFields) { otp = cleanOtp(value); if (otp) break; }
       const messageText = [item.message, item.sms, item.body, item.text, item.content].filter(Boolean).join(' ');
       if (!otp) {
         const labelled = messageText.match(/(?:whatsapp\s+)?(?:otp|verification|security|login)\s*(?:code|pin)?\s*(?:is|:|-)?\s*([0-9][0-9\s-]{2,10}[0-9])/i);
@@ -845,117 +860,22 @@ async function loadFeed() {
         const separated = messageText.match(/(?:^|\D)(\d{3}[ -]?\d{3})(?:\D|$)/);
         if (separated) otp = cleanOtp(separated[1]);
       }
-      return `
-        <article class="radar-event">
-          <div class="radar-event-topline">
-            <div class="radar-event-app">
-              <span class="radar-event-icon">${icon ? '<img src="' + escapeHTML(icon) + '" alt="" loading="lazy">' : '<b>' + escapeHTML(service.charAt(0).toUpperCase()) + '</b>'}</span>
-              <span><strong>${escapeHTML(service)}</strong></span>
-            </div>
-          </div>
-          <div class="radar-event-bottom">
-            <div class="radar-event-destination"><span class="radar-event-country">${country.flag} ${escapeHTML(country.name || item.country || 'Unknown country')}</span><strong class="radar-event-number">${escapeHTML(number)}</strong></div>
-            <div class="radar-event-code"><small>OTP CODE</small><strong>${escapeHTML(otp || '—')}</strong></div>
-          </div>
-        </article>
-      `;
+      return `<article class="radar-event" data-service="${escapeHTML(service.toLowerCase())}" data-country="${escapeHTML(countryName.toLowerCase())}">
+        <div class="radar-event-topline"><div class="radar-event-app"><span class="radar-event-icon">${icon ? '<img src="' + escapeHTML(icon) + '" alt="" loading="lazy">' : '<b>' + escapeHTML(service.charAt(0).toUpperCase()) + '</b>'}</span><span><strong>${escapeHTML(service)}</strong></span></div></div>
+        <div class="radar-event-bottom"><div class="radar-event-destination"><span class="radar-event-country">${country.flag} ${escapeHTML(countryName)}</span><strong class="radar-event-number">${escapeHTML(number)}</strong></div><div class="radar-event-code"><small>OTP CODE</small><strong>${escapeHTML(otp || '—')}</strong></div></div>
+      </article>`;
     }).join('');
     if (updated) updated.textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    const query = (document.querySelector('#radar-search')?.value || '').trim().toLowerCase();
-    document.querySelectorAll('#feed .radar-event').forEach(card => { card.hidden = !!query && !card.textContent.toLowerCase().includes(query); });
+    applyRadarFilters();
   } catch {
     container.innerHTML = '<div class="empty-state"><strong>Live feed temporarily unavailable</strong><p>Please try refreshing in a moment.</p></div>';
     if (updated) updated.textContent = 'Connection unavailable';
   } finally {
+    feedLoading = false;
     if (refresh) { refresh.disabled = false; refresh.textContent = 'Refresh'; }
   }
 }
 
-
-let notificationTimer;
-let adminSearchTimer;
-let notificationLoading = false;
-
-async function loadNotifications() {
-  if (notificationLoading) return;
-  notificationLoading = true;
-  const list = document.querySelector('#notifications-list');
-  try {
-    const rows = await callEndpoint('getNotifications');
-    const items = Array.isArray(rows) ? rows : [];
-    const unread = items.filter(item => !item.read_at).length;
-    const dot = document.querySelector('#notification-dot');
-    if (dot) dot.hidden = unread === 0;
-    if (list) {
-      list.innerHTML = items.length ? items.map(item =>
-        '<article class="notification-card ' + (item.read_at ? 'is-read' : 'is-unread') + '"><div class="notification-card-top"><strong>' + escapeHTML(item.title || 'Notification') + '</strong><span>' + (item.read_at ? 'READ' : 'NEW') + '</span></div><p>' + escapeHTML(item.message || '') + '</p><small>' + escapeHTML(new Date(item.created_at).toLocaleString()) + '</small></article>'
-      ).join('') : '<div class="empty-state">You have no notifications yet.</div>';
-    }
-  } catch {
-    if (list) list.innerHTML = '<div class="empty-state">Notifications are temporarily unavailable. Please refresh.</div>';
-  } finally {
-    notificationLoading = false;
-  }
-}
-async function markAllNotificationsRead() {
-  const button = document.querySelector('#mark-notifications-read');
-  if (button) button.disabled = true;
-  try {
-    await callEndpoint('markNotificationsRead');
-    await loadNotifications();
-  } catch {
-    const list = document.querySelector('#notifications-list');
-    if (list) list.insertAdjacentHTML('afterbegin', '<p class="form-message error-text">Could not update notifications. Try again.</p>');
-  } finally {
-    if (button) button.disabled = false;
-  }
-}
-async function loadAdminUsers() {
-  const list = document.querySelector('#admin-users-list');
-  if (!list) return;
-  try {
-    const query = document.querySelector('#admin-user-search')?.value.trim() || '';
-    const users = await callEndpoint('getAdminUsers', { query });
-    if (!Array.isArray(users) || !users.length) {
-      list.innerHTML = '<div class="empty-state">No matching accounts found.</div>';
-      return;
-    }
-    list.innerHTML = users.map(item =>
-      '<button type="button" class="admin-user-row" data-admin-user-id="' + escapeHTML(item.id) + '"><span class="admin-user-avatar">' + escapeHTML((item.full_name || item.email || 'U').charAt(0).toUpperCase()) + '</span><span><strong>' + escapeHTML(item.full_name || 'MRLEO DIGITAL User') + '</strong><small>' + escapeHTML(item.email || 'No email') + '</small></span><i>›</i></button>'
-    ).join('');
-    list.querySelectorAll('[data-admin-user-id]').forEach(button => button.addEventListener('click', () => loadAdminUserDetails(button.dataset.adminUserId)));
-  } catch {
-    list.innerHTML = '<div class="empty-state">User directory temporarily unavailable.</div>';
-  }
-}
-async function loadAdminUserDetails(userId) {
-  const panel = document.querySelector('#admin-user-details');
-  if (!panel) return;
-  panel.hidden = false;
-  panel.innerHTML = '<div class="loading">Loading account activity…</div>';
-  try {
-    const data = await callEndpoint('getAdminUserDetails', { user_id: userId });
-    const profile = data.profile || {};
-    const transactions = data.transactions || [];
-    const numbers = data.assigned_numbers || [];
-    const withdrawals = data.withdrawals || [];
-    panel.innerHTML = '<div class="admin-user-detail-heading"><div><p class="eyebrow">ACCOUNT OVERVIEW</p><h3>' + escapeHTML(profile.full_name || 'MRLEO DIGITAL User') + '</h3><small>' + escapeHTML(profile.email || '') + '</small></div><button type="button" id="close-admin-user-details">Close</button></div><div class="admin-user-stats"><article><small>WALLET BALANCE</small><strong>' + formatNaira(data.balance) + '</strong></article><article><small>OTP REWARDS</small><strong>' + Number(data.otp_count || 0).toLocaleString() + '</strong></article><article><small>NUMBERS ASSIGNED</small><strong>' + numbers.length.toLocaleString() + '</strong></article></div><h4>Recent wallet activity</h4>' + (transactions.length ? transactions.map(row => '<div class="admin-user-line"><span>' + escapeHTML(row.reason || 'Wallet activity') + '<small>' + escapeHTML(row.number || new Date(row.created_at).toLocaleString()) + '</small></span><strong>' + (Number(row.amount) >= 0 ? '+' : '−') + formatNaira(Math.abs(Number(row.amount))) + '</strong></div>').join('') : '<p class="empty-state">No wallet activity.</p>') + '<h4>Assigned numbers</h4>' + (numbers.length ? numbers.map(row => '<div class="admin-user-line"><span>' + escapeHTML(row.number) + '<small>' + escapeHTML(row.range || '') + '</small></span><small>' + escapeHTML(new Date(row.created_at).toLocaleString()) + '</small></div>').join('') : '<p class="empty-state">No assigned numbers.</p>') + '<h4>Withdrawal history</h4>' + (withdrawals.length ? withdrawals.map(row => '<div class="admin-user-line"><span>' + escapeHTML(formatNaira(row.amount)) + '<small>' + escapeHTML(new Date(row.created_at).toLocaleString()) + '</small></span><b class="withdrawal-status status-' + escapeHTML(row.status) + '">' + escapeHTML(row.status.toUpperCase()) + '</b></div>').join('') : '<p class="empty-state">No withdrawals.</p>');
-    document.querySelector('#close-admin-user-details')?.addEventListener('click', () => { panel.hidden = true; panel.innerHTML = ''; });
-  } catch {
-    panel.innerHTML = '<div class="empty-state">Unable to load this account. Please try again.</div>';
-  }
-}
-function applyRadarFilters() {
-  const query = (document.querySelector('#radar-search')?.value || '').trim().toLowerCase();
-  const service = (document.querySelector('#radar-service-filter')?.value || '').toLowerCase();
-  const country = (document.querySelector('#radar-country-filter')?.value || '').toLowerCase();
-  document.querySelectorAll('#feed .radar-event').forEach(card => {
-    const matchesText = !query || card.textContent.toLowerCase().includes(query);
-    const matchesService = !service || card.dataset.service === service;
-    const matchesCountry = !country || card.dataset.country === country;
-    card.hidden = !(matchesText && matchesService && matchesCountry);
-  });
-}
 
 function showScreen(name) {
   document.querySelectorAll('[data-screen]').forEach(screen => { const isActive = screen.dataset.screen === name; screen.hidden = !isActive; screen.style.display = isActive ? 'block' : 'none'; screen.classList.toggle('active', isActive); });

@@ -894,29 +894,56 @@ async function loadNumberOrders() {
   }
 }
 
+function getSmsBody(message = {}) {
+  const fields = ['sms', 'message', 'text', 'body', 'content', 'sms_text', 'message_text', 'full_message'];
+  for (const field of fields) {
+    const value = message[field];
+    if (typeof value === 'string' && value.trim()) return value.trim();
+  }
+  return '';
+}
+
+function getSmsOtp(message = {}) {
+  const fields = ['otp', 'code', 'verification_code', 'sms_code', 'pin', 'passcode'];
+  for (const field of fields) {
+    const value = message[field];
+    if (value !== undefined && value !== null && String(value).trim()) return String(value).trim();
+  }
+  const body = getSmsBody(message);
+  const match = body.match(/(?:^|\\D)(\\d{4,8})(?:\\D|$)/);
+  return match ? match[1] : '';
+}
+
 async function loadInbox() {
   if (!selectedNumber || inboxLoading) return;
   inboxLoading = true;
   try {
     const messages = await callEndpoint('getInbox', { number: selectedNumber });
-    const signature = JSON.stringify(messages.map(message => [message.id || '', message.otp || '', message.created_at || '']));
+    const safeMessages = Array.isArray(messages) ? messages : Array.isArray(messages?.data) ? messages.data : Array.isArray(messages?.messages) ? messages.messages : [];
+    const signature = JSON.stringify(safeMessages.map(message => [message.id || message.message_id || '', getSmsOtp(message), getSmsBody(message), message.created_at || message.timestamp || message.date || '']));
     if (signature !== lastInboxSignature) {
       lastInboxSignature = signature;
       await loadWallet();
     }
     const container = document.querySelector('#messages');
     if (!container) return;
-    document.querySelector('#message-count').textContent = messages.length;
-    if (!messages.length) {
+    document.querySelector('#message-count').textContent = safeMessages.length;
+    if (!safeMessages.length) {
       container.innerHTML = '<div class="empty-state">No messages received yet. Keep this page open.</div>';
       return;
     }
-    container.innerHTML = messages.map(message => `
+    container.innerHTML = safeMessages.map(message => {
+      const otp = getSmsOtp(message);
+      const body = getSmsBody(message);
+      const receivedAt = message.created_at || message.timestamp || message.date || '';
+      return `
       <article class="message-item">
-        <div class="message-top"><strong>${escapeHTML(message.country || 'Unknown country')}</strong><small>${escapeHTML(message.created_at || '')}</small></div>
-        <div class="otp">${escapeHTML(message.otp || '')}</div>
+        <div class="message-top"><strong>${escapeHTML(message.country || 'Unknown country')}</strong><small>${escapeHTML(formatFeedTime(receivedAt))}</small></div>
+        ${otp ? `<div class="otp">${escapeHTML(otp)}</div>` : ''}
+        ${body ? `<p class="sms-message-body">${escapeHTML(body)}</p>` : `<p class="sms-message-body">SMS received, but the provider did not include the message text.</p>`}
         <small>${escapeHTML(message.operator || '')}</small>
-      </article>`).join('');
+      </article>`;
+    }).join('');
   } catch {
     const container = document.querySelector('#messages');
     if (container && !container.querySelector('.message-item')) {

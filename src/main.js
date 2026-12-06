@@ -114,6 +114,14 @@ document.querySelector('#app').innerHTML = `
         </div>
       </section>
     </div>
+    <div class="screen" id="screen-country" data-screen="country" hidden>
+      <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">COUNTRY DIRECTORY</p><h2>Available Countries</h2><small>Every country with at least one live number range.</small></div><button class="refresh" id="refresh-countries" type="button">Refresh</button></div>
+        <input id="available-country-search" class="feature-search" type="search" placeholder="Search available countries..." aria-label="Search available countries">
+        <div id="country-directory-list" class="country-directory-list"><div class="loading">Loading available countries...</div></div>
+        <div id="country-range-results" hidden><button id="back-to-countries" class="back-services" type="button">← All countries</button><div id="country-range-title" class="selected-service-title"></div><div id="country-range-list" class="range-list"></div></div>
+      </section>
+    </div>
     <div class="screen" id="screen-get-number" data-screen="get-number" hidden>
       <section class="number-order-stats" aria-label="Number order statistics">
         <article class="number-stat-card number-stat-total"><span>Total Number</span><strong id="number-stat-total">0</strong></article>
@@ -656,6 +664,66 @@ function getProviderRangeLabel(item) {
   return label ? String(label).trim() : '';
 }
 
+function renderCountryDirectory() {
+  const container = document.querySelector('#country-directory-list');
+  if (!container) return;
+  const groups = new Map();
+  allRanges.forEach(item => {
+    const country = getCountryFromRange(item);
+    const key = country.code || country.name;
+    if (!groups.has(key)) groups.set(key, { country, ranges: [], services: new Set() });
+    const group = groups.get(key);
+    group.ranges.push(item);
+    group.services.add(getServiceLabel(getServiceKey(item)));
+  });
+  const countries = [...groups.values()].sort((a,b) => a.country.name.localeCompare(b.country.name));
+  if (!countries.length) {
+    container.innerHTML = '<div class="empty-state">No countries are currently available.</div>';
+    return;
+  }
+  container.innerHTML = countries.map(group => `
+    <button type="button" class="country-directory-card" data-country-key="${escapeHTML(group.country.code || group.country.name)}">
+      <span class="country-directory-flag">${group.country.flag}</span>
+      <span class="country-directory-copy"><strong>${escapeHTML(group.country.name)}</strong><small>${group.services.size} app${group.services.size === 1 ? '' : 's'} available</small></span>
+      <span class="country-directory-count">${group.ranges.length} range${group.ranges.length === 1 ? '' : 's'}</span><span class="country-directory-arrow">›</span>
+    </button>`).join('');
+  applyAvailableCountrySearch();
+}
+function applyAvailableCountrySearch() {
+  const query = (document.querySelector('#available-country-search')?.value || '').trim().toLowerCase();
+  document.querySelectorAll('.country-directory-card').forEach(card => { card.hidden = !!query && !card.textContent.toLowerCase().includes(query); });
+}
+function showCountryRanges(countryKey) {
+  const groups = new Map();
+  allRanges.forEach(item => {
+    const country = getCountryFromRange(item);
+    if ((country.code || country.name) !== countryKey) return;
+    const service = getServiceLabel(getServiceKey(item));
+    if (!groups.has(service)) groups.set(service, []);
+    groups.get(service).push(item);
+  });
+  const country = allRanges.map(getCountryFromRange).find(item => (item.code || item.name) === countryKey);
+  document.querySelector('#country-directory-list').hidden = true;
+  document.querySelector('#available-country-search').hidden = true;
+  document.querySelector('#country-range-results').hidden = false;
+  document.querySelector('#country-range-title').textContent = (country?.flag || '🌐') + ' ' + (country?.name || countryKey) + ' — Available ranges';
+  const container = document.querySelector('#country-range-list');
+  container.innerHTML = [...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([service,items]) => `
+    <section class="country-range-group"><div class="country-range-heading"><strong>${escapeHTML(service)}</strong><small>${items.length} range${items.length === 1 ? '' : 's'}</small></div>
+    ${items.map(item => `<article class="range-item"><div class="range-info"><strong>${escapeHTML(item.range || '')}</strong>${getProviderRangeLabel(item) ? `<small class="provider-range-label">${escapeHTML(getProviderRangeLabel(item))}</small>` : ''}<small>${Number(item.hits || 0)} uses</small></div><button class="select-number copy-range" data-range="${escapeHTML(item.range || '')}">Copy range</button></article>`).join('')}</section>`).join('') || '<div class="empty-state">No ranges are available for this country.</div>';
+  container.querySelectorAll('.select-number').forEach(button => button.addEventListener('click', async () => {
+    const input = document.querySelector('#get-number-range');
+    if (input) input.value = button.dataset.range;
+    try { await navigator.clipboard.writeText(button.dataset.range); button.textContent = 'Copied'; }
+    catch { button.textContent = 'Range selected'; }
+  }));
+}
+function backToCountryDirectory() {
+  document.querySelector('#country-directory-list').hidden = false;
+  document.querySelector('#available-country-search').hidden = false;
+  document.querySelector('#country-range-results').hidden = true;
+}
+
 function showServiceRanges(serviceKey) {
   selectedService = serviceKey;
   const label = getServiceLabel(serviceKey);
@@ -722,6 +790,7 @@ async function loadRanges() {
     allRanges = Array.isArray(ranges) ? ranges : [];
     document.querySelector('#range-count').textContent = allRanges.length;
     renderServicePicker();
+    renderCountryDirectory();
     if (selectedService && allRanges.some(item => getServiceLabel(getServiceKey(item)) === selectedService)) showServiceRanges(selectedService);
     else showAllServices();
   } catch (error) {
@@ -1084,7 +1153,6 @@ function applyRadarFilters() {
 
 function showScreen(name) {
   const requestedScreen = name;
-  if (name === 'country') name = 'numbers';
   localStorage.setItem('mrleo-last-screen', name);
   document.querySelectorAll('[data-screen]').forEach(screen => { const isActive = screen.dataset.screen === name; screen.hidden = !isActive; screen.style.display = isActive ? 'block' : 'none'; screen.classList.toggle('active', isActive); });
   document.querySelectorAll('.menu-link[data-go]').forEach(link => link.classList.toggle('active', link.dataset.go === name));
@@ -1103,9 +1171,10 @@ function showScreen(name) {
   }
   if (name === 'top-users') loadTopUsers();
   if (name === 'notifications') loadNotifications();
-  if (name === 'numbers') {
+  if (name === 'numbers' || name === 'country') {
     loadRanges();
     rangesTimer = setInterval(() => { if (!document.hidden) loadRanges(); }, 300000);
+    if (name === 'country') backToCountryDirectory();
   }
   if (name === 'get-number') {
     loadNumberOrders();

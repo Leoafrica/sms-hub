@@ -1,4 +1,5 @@
 import { supabase } from './supabase.js';
+import './auth-google.css';
 
 const app = document.querySelector('#app');
 
@@ -30,6 +31,8 @@ function renderAuth(mode = 'login', onAuthenticated) {
         <p class="eyebrow">WELCOME TO SMS HUB</p>
         <h1>${signup ? 'Create your account.' : 'Welcome back.'}</h1>
         <p class="auth-subtitle">${signup ? 'Create an account to access SMS Hub on the web.' : 'Sign in to continue to SMS Hub.'}</p>
+        <button id="auth-google" class="auth-google-button" type="button"><span class="auth-google-mark" aria-hidden="true">G</span><span>Continue with Google</span></button>
+        <div class="auth-divider"><span>OR CONTINUE WITH EMAIL</span></div>
         <form id="auth-form" class="auth-form">
           ${signup ? '<label>Full name<input name="fullName" type="text" minlength="2" maxlength="80" autocomplete="name" placeholder="Your full name" required></label>\n          <label>Username<input name="username" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocapitalize="none" autocomplete="username" placeholder="e.g. mrleo123" required></label>\n          <small class="auth-hint">3–20 characters. Use letters, numbers or underscores. Usernames are unique.</small>\n          <label>Country<select name="countryCode" required><option value="">Select your country</option><option value="NG">Nigeria</option><option value="BD">Bangladesh</option><option value="ID">Indonesia</option><option value="IN">India</option><option value="PK">Pakistan</option><option value="GH">Ghana</option><option value="ZA">South Africa</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="OTHER">Other</option></select></label>\\n          <label>Phone number<input name="phoneNumber" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="+234 800 000 0000" required></label>' : ''}
           <label>Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
@@ -48,6 +51,25 @@ function renderAuth(mode = 'login', onAuthenticated) {
   `;
 
   document.querySelector('#auth-toggle').addEventListener('click', () => renderAuth(signup ? 'login' : 'signup', onAuthenticated));
+
+  document.querySelector('#auth-google').addEventListener('click', async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    button.classList.add('is-loading');
+    button.querySelector('span:last-child').textContent = 'Connecting to Google...';
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin }
+      });
+      if (error) throw error;
+    } catch (error) {
+      showMessage(error.message || 'Google sign-in is temporarily unavailable. Please try again.', 'error');
+      button.disabled = false;
+      button.classList.remove('is-loading');
+      button.querySelector('span:last-child').textContent = 'Continue with Google';
+    }
+  });
 
   document.querySelector('#auth-form').addEventListener('submit', async event => {
     event.preventDefault();

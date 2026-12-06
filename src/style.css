@@ -1552,3 +1552,62 @@ main > .screen[hidden] { display: none !important; }
 @media(max-width:1050px){.home-command-grid{grid-template-columns:1fr 1fr}.home-activity-card{grid-column:1/-1}.analytics-advanced-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.home-command-grid{grid-template-columns:1fr}.home-activity-card{grid-column:auto}.home-quick-actions button{min-height:105px}.analytics-advanced-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:390px){.analytics-advanced-grid article{padding:11px}.analytics-advanced-grid strong{font-size:18px}.home-wallet-card,.home-quick-card,.home-activity-card{padding:15px}}
+
+
+/* MRLEO DIGITAL — activity, notifications and account tools */
+.reward-history-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:17px 0 12px}
+.reward-history-toolbar>div{display:grid;gap:4px;min-width:0}
+.reward-history-toolbar>div>small{color:#8793a5;font-size:10px}
+.reward-history-toolbar select,.radar-filter-row select{min-height:39px;max-width:100%;padding:0 10px;border:1px solid #dfe6f0;border-radius:10px;background:#fff;color:#34445e;font:inherit;font-size:11px}
+.withdrawal-progress{display:flex;align-items:center;gap:7px;margin:5px 0 8px}
+.withdrawal-progress .progress-step{padding:5px 8px;border-radius:20px;background:#f0f3f7;color:#8793a5;font-size:9px;font-weight:800;white-space:nowrap}
+.withdrawal-progress .progress-step.done{background:#e6f5ec;color:#187446}
+.withdrawal-progress .progress-step.rejected{background:#ffebeb;color:#b52d36}
+.withdrawal-progress>i{height:2px;min-width:10px;flex:1;background:#e4e9f0}
+.withdrawal-progress>i.done{background:#35a875}
+.withdrawal-progress.is-rejected>i{background:#e8b4b4}
+.notification-list{display:grid;gap:10px}
+.notification-card{padding:14px;border:1px solid #e5ebf3;border-radius:13px;background:#fff}
+.notification-card.is-unread{border-left:3px solid #1769e0;background:#f8faff}
+.notification-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.notification-card-top strong{color:#25354e;font-size:13px}
+.notification-card-top span{color:#1769e0;font-size:8px;font-weight:900;letter-spacing:.8px}
+.notification-card p{margin:8px 0;color:#65748b;font-size:12px;line-height:1.6}
+.notification-card small{color:#96a0af;font-size:10px}
+.admin-users-list{display:grid;gap:7px}
+.admin-user-row{display:flex;align-items:center;gap:11px;width:100%;padding:11px;border:1px solid #e7edf5;border-radius:12px;background:#fff;color:#25354e;text-align:left}
+.admin-user-avatar{display:grid;place-items:center;width:35px;height:35px;flex:0 0 35px;border-radius:50%;background:#edf3ff;color:#2459d3;font-size:13px;font-weight:850}
+.admin-user-row>span:nth-child(2){display:grid;gap:4px;min-width:0;flex:1}
+.admin-user-row strong{overflow:hidden;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.admin-user-row small{overflow:hidden;color:#8793a5;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.admin-user-row>i{color:#9aa7b8;font-size:22px;font-style:normal}
+.admin-user-details{margin-top:15px;padding:14px;border:1px solid #dfe7f2;border-radius:14px;background:#f8faff}
+.admin-user-detail-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:13px}
+.admin-user-detail-heading h3{margin:4px 0;color:#25354e;font-size:16px}
+.admin-user-detail-heading small{color:#8793a5;font-size:10px;overflow-wrap:anywhere}
+.admin-user-detail-heading button{border:1px solid #dce4ef;border-radius:8px;padding:7px 10px;background:#fff;color:#53647c;font-size:10px;font-weight:750}
+.admin-user-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 18px}
+.admin-user-stats article{display:grid;gap:6px;min-width:0;padding:10px;border:1px solid #e6edf6;border-radius:10px;background:#fff}
+.admin-user-stats small{color:#8793a5;font-size:8px;font-weight:850;letter-spacing:.5px}
+.admin-user-stats strong{color:#25354e;font-size:13px;overflow-wrap:anywhere}
+.admin-user-details h4{margin:16px 0 8px;color:#34445e;font-size:12px}
+.admin-user-line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #e8edf4;font-size:11px}
+.admin-user-line>span{display:grid;gap:3px;min-width:0}
+.admin-user-line small{color:#8793a5;font-size:9px;overflow-wrap:anywhere}
+.admin-user-line>strong{font-size:11px;white-space:nowrap}
+.radar-filter-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:-3px 0 13px}
+.radar-filter-row select{width:100%;min-width:0}
+.inbox-soft-error{display:block;margin-top:8px;color:#9a6900;font-size:10px}
+@media(max-width:420px){.reward-history-toolbar{align-items:flex-start;flex-direction:column}.reward-history-toolbar select{width:100%}.admin-user-stats{grid-template-columns:1fr 1fr}.admin-user-stats article:last-child{grid-column:1/-1}.withdrawal-progress{gap:4px}.withdrawal-progress .progress-step{padding:5px 6px;font-size:8px}}
+.dark-theme .reward-history-toolbar select,.dark-theme .radar-filter-row select{background:#101a2a;border-color:#35445a;color:#e8eef8}
+.dark-theme .notification-card,.dark-theme .admin-user-row{background:#1d2b40;border-color:#30415a;color:#e8eef8}
+.dark-theme .notification-card.is-unread{background:#203453;border-left-color:#7ba8ff}
+.dark-theme .notification-card-top strong,.dark-theme .admin-user-detail-heading h3,.dark-theme .admin-user-stats strong,.dark-theme .admin-user-details h4{color:#e8eef8}
+.dark-theme .notification-card p{color:#b4c1d3}
+.dark-theme .admin-user-avatar{background:#263c60;color:#a9c6ff}
+.dark-theme .admin-user-details{background:#172235;border-color:#30415a}
+.dark-theme .admin-user-detail-heading button,.dark-theme .admin-user-stats article{background:#1d2b40;border-color:#30415a;color:#e8eef8}
+.dark-theme .admin-user-line{border-color:#30415a;color:#e8eef8}
+.dark-theme .withdrawal-progress .progress-step{background:#28364a;color:#9eacc0}
+.dark-theme .withdrawal-progress .progress-step.done{background:#173629;color:#7be0a8}
+.dark-theme .withdrawal-progress .progress-step.rejected{background:#49272b;color:#ff9fa5}

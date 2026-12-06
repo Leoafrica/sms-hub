@@ -1210,12 +1210,13 @@ async function loadSiteFeed() {
   siteFeedLoading = true;
   if (refresh) { refresh.disabled = true; refresh.textContent = 'Updating…'; }
   try {
-    const [events, ranges] = await Promise.all([
+    const [eventsResult, rangesResult] = await Promise.allSettled([
       callEndpoint('getSiteFeed'),
       callEndpoint('getRanges')
     ]);
-    const safeEvents = Array.isArray(events) ? events : [];
-    const safeRanges = Array.isArray(ranges) ? ranges : [];
+    if (eventsResult.status !== 'fulfilled') throw eventsResult.reason;
+    const safeEvents = Array.isArray(eventsResult.value) ? eventsResult.value : [];
+    const safeRanges = rangesResult.status === 'fulfilled' && Array.isArray(rangesResult.value) ? rangesResult.value : [];
     const rangeMap = new Map();
     safeRanges.forEach(item => {
       const key = String(item.range || item.range_id || item.id || '').trim();

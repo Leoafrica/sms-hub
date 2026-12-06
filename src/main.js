@@ -359,42 +359,52 @@ async function loadHomeDashboard() {
   const balanceNode = document.querySelector('#home-wallet-balance');
   const activityNode = document.querySelector('#home-recent-activity');
   if (!balanceNode || !activityNode) return;
-  try {
-    const [wallet, history, withdrawals] = await Promise.all([
-      callEndpoint('getWallet'),
-      callEndpoint('getWalletHistory'),
-      callEndpoint('getWithdrawals')
-    ]);
-    balanceNode.textContent = formatNaira(wallet.balance);
-    const rewardRows = Array.isArray(history) ? history.map(item => ({
-      kind: 'reward',
-      amount: Number(item.amount || 0),
-      label: item.reason || 'OTP reward',
-      created_at: item.created_at || (item.createdAt ? new Date(Number(item.createdAt) * 1000).toISOString() : null)
-    })) : [];
-    const withdrawalRows = Array.isArray(withdrawals) ? withdrawals.map(item => ({
-      kind: 'withdrawal',
-      amount: Number(item.amount || 0),
-      label: 'Withdrawal · ' + String(item.status || 'pending').replace(/_/g, ' '),
-      created_at: item.created_at
-    })) : [];
-    const recent = [...rewardRows, ...withdrawalRows]
-      .sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime())
-      .slice(0, 4);
-    if (!recent.length) {
-      activityNode.innerHTML = '<div class="empty-state">No OTP rewards or withdrawal activity yet.</div>';
-      return;
-    }
-    activityNode.innerHTML = recent.map(item => {
-      const date = item.created_at ? new Date(item.created_at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
-      const isReward = item.kind === 'reward';
-      const amountText = isReward ? '+₦' + item.amount.toLocaleString('en-NG') : '₦' + item.amount.toLocaleString('en-NG');
-      return '<article class="home-activity-row"><span class="home-activity-symbol ' + (isReward ? 'credit' : 'debit') + '">' + (isReward ? '✓' : '↗') + '</span><div><strong>' + escapeHTML(item.label) + '</strong><small>' + escapeHTML(date) + '</small></div><b class="' + (isReward ? 'wallet-credit' : 'wallet-debit') + '">' + amountText + '</b></article>';
-    }).join('');
-  } catch {
+
+  // Keep the balance independent from activity feeds. A history or withdrawal
+  // request failing must not make a successfully loaded wallet look unavailable.
+  const [walletResult, historyResult, withdrawalsResult] = await Promise.allSettled([
+    callEndpoint('getWallet'),
+    callEndpoint('getWalletHistory'),
+    callEndpoint('getWithdrawals')
+  ]);
+
+  if (walletResult.status === 'fulfilled' && walletResult.value && walletResult.value.balance !== undefined) {
+    balanceNode.textContent = formatNaira(walletResult.value.balance);
+  } else {
     balanceNode.textContent = 'Unavailable';
-    activityNode.innerHTML = '<div class="empty-state">Account activity is temporarily unavailable.</div>';
   }
+
+  const history = historyResult.status === 'fulfilled' && Array.isArray(historyResult.value)
+    ? historyResult.value : [];
+  const withdrawals = withdrawalsResult.status === 'fulfilled' && Array.isArray(withdrawalsResult.value)
+    ? withdrawalsResult.value : [];
+
+  const rewardRows = history.map(item => ({
+    kind: 'reward',
+    amount: Number(item.amount || 0),
+    label: item.reason || 'OTP reward',
+    created_at: item.created_at || (item.createdAt ? new Date(Number(item.createdAt) * 1000).toISOString() : null)
+  }));
+  const withdrawalRows = withdrawals.map(item => ({
+    kind: 'withdrawal',
+    amount: Number(item.amount || 0),
+    label: 'Withdrawal · ' + String(item.status || 'pending').replace(/_/g, ' '),
+    created_at: item.created_at
+  }));
+  const recent = [...rewardRows, ...withdrawalRows]
+    .sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime())
+    .slice(0, 4);
+
+  if (!recent.length) {
+    activityNode.innerHTML = '<div class="empty-state">No OTP rewards or withdrawal activity yet.</div>';
+    return;
+  }
+  activityNode.innerHTML = recent.map(item => {
+    const date = item.created_at ? new Date(item.created_at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+    const isReward = item.kind === 'reward';
+    const amountText = isReward ? '+₦' + item.amount.toLocaleString('en-NG') : '₦' + item.amount.toLocaleString('en-NG');
+    return '<article class="home-activity-row"><span class="home-activity-symbol ' + (isReward ? 'credit' : 'debit') + '">' + (isReward ? '✓' : '↗') + '</span><div><strong>' + escapeHTML(item.label) + '</strong><small>' + escapeHTML(date) + '</small></div><b class="' + (isReward ? 'wallet-credit' : 'wallet-debit') + '">' + amountText + '</b></article>';
+  }).join('');
 }
 
 function formatNaira(value) { return '₦' + Number(value || 0).toLocaleString('en-NG'); }

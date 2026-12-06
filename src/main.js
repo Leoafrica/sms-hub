@@ -622,6 +622,14 @@ function getCountryFromRange(item) {
   return { code: '', name: 'Other countries', flag: '🌐' };
 }
 
+function getProviderRangeLabel(item) {
+  const candidates = [item.label, item.range_name, item.rangeName, item.product_name, item.productName, item.product, item.title, item.description, item.type];
+  const range = String(item.range || '').trim().toLowerCase();
+  const service = String(getServiceKey(item) || '').trim().toLowerCase();
+  const label = candidates.find(value => { const text = String(value || '').trim(); return text && text.toLowerCase() !== range && text.toLowerCase() !== service; });
+  return label ? String(label).trim() : '';
+}
+
 function showServiceRanges(serviceKey) {
   selectedService = serviceKey;
   const label = getServiceLabel(serviceKey);
@@ -654,7 +662,7 @@ function showServiceRanges(serviceKey) {
         </div>
         ${group.ranges.map(item => `
           <article class="range-item">
-            <div class="range-info"><strong>${escapeHTML(item.range || '')}</strong><small>${Number(item.hits || 0)} uses</small></div>
+            <div class="range-info"><strong>${escapeHTML(item.range || '')}</strong>${getProviderRangeLabel(item) ? `<small class="provider-range-label">${escapeHTML(getProviderRangeLabel(item))}</small>` : ''}<small>${Number(item.hits || 0)} uses</small></div>
             <button class="select-number copy-range" data-range="${escapeHTML(item.range || '')}">Copy range</button>
           </article>
         `).join('')}

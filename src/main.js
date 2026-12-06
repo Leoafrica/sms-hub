@@ -65,6 +65,12 @@ document.querySelector('#app').innerHTML = `
     </footer>
     </div>
     <div class="screen" id="screen-numbers" data-screen="numbers" hidden>
+    <section class="number-order-stats" aria-label="Number order statistics">
+      <article class="number-stat-card number-stat-total"><span>Total Number</span><strong id="number-stat-total">0</strong></article>
+      <article class="number-stat-card number-stat-success"><span>Success</span><strong id="number-stat-success">0</strong></article>
+      <article class="number-stat-card number-stat-failed"><span>Failed</span><strong id="number-stat-failed">0</strong></article>
+      <article class="number-stat-card number-stat-pending"><span>Pending</span><strong id="number-stat-pending">0</strong></article>
+    </section>
     <section class="panel">
       <div class="section-heading">
         <div>
@@ -741,11 +747,25 @@ async function loadNumberOrders() {
   ordersLoading = true;
   try {
     const orders = await callEndpoint('getNumberOrders');
-    if (!Array.isArray(orders) || !orders.length) {
+    const safeOrders = Array.isArray(orders) ? orders : [];
+    const counts = safeOrders.reduce((result, order) => {
+      const status = ['pending', 'success', 'failed'].includes(order.status) ? order.status : 'pending';
+      result[status] += 1;
+      return result;
+    }, { pending: 0, success: 0, failed: 0 });
+    const totalNode = document.querySelector('#number-stat-total');
+    const successNode = document.querySelector('#number-stat-success');
+    const failedNode = document.querySelector('#number-stat-failed');
+    const pendingNode = document.querySelector('#number-stat-pending');
+    if (totalNode) totalNode.textContent = safeOrders.length;
+    if (successNode) successNode.textContent = counts.success;
+    if (failedNode) failedNode.textContent = counts.failed;
+    if (pendingNode) pendingNode.textContent = counts.pending;
+    if (!safeOrders.length) {
       container.innerHTML = '<div class="empty-state">No number orders yet. Your purchased numbers will appear here.</div>';
       return;
     }
-    container.innerHTML = orders.map(order => {
+    container.innerHTML = safeOrders.map(order => {
       const status = ['pending', 'success', 'failed'].includes(order.status) ? order.status : 'pending';
       const label = status === 'success' ? 'Success' : status === 'failed' ? 'Failed' : 'Pending';
       const details = status === 'pending'

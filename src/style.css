@@ -1780,3 +1780,49 @@ main > .screen[hidden] { display: none !important; }
   .topbar-actions .profile-top-details small{font-size:9px}
   .topbar-actions .profile-avatar{width:34px;height:34px;flex:0 0 34px}
 }
+
+
+/* My Profile — professional account dashboard */
+#screen-profile>.panel{padding:clamp(16px,3vw,26px);border:1px solid #e4ebf5;border-radius:20px;background:#fff;box-shadow:0 10px 30px rgba(25,55,95,.045)}
+#screen-profile .section-heading{margin-bottom:18px}
+#screen-profile .section-heading h2{font-size:23px;letter-spacing:-.55px;color:#172b49}
+.profile-details{display:grid;gap:16px}
+.profile-identity-card{position:relative;display:flex;align-items:center;gap:15px;min-width:0;padding:21px;border:1px solid #dce7f5;border-radius:17px;background:linear-gradient(115deg,#f8fbff,#edf4ff);overflow:hidden}
+.profile-identity-card:after{content:"";position:absolute;width:170px;height:170px;right:-60px;top:-95px;border:1px solid rgba(48,111,202,.13);border-radius:50%;box-shadow:0 0 0 18px rgba(48,111,202,.035),0 0 0 38px rgba(48,111,202,.025)}
+.profile-identity-avatar{display:grid;place-items:center;width:62px;height:62px;flex:0 0 62px;border:3px solid #fff;border-radius:19px;background:linear-gradient(145deg,#246bd0,#17458f);color:#fff;font-size:25px;font-weight:850;box-shadow:0 5px 15px rgba(35,91,170,.2)}
+.profile-identity-copy{display:grid;gap:5px;min-width:0;flex:1}
+.profile-member-label{display:flex;align-items:center;gap:6px;color:#68809f;font-size:8px;font-weight:900;letter-spacing:1.1px}
+.profile-member-label i{width:6px;height:6px;border-radius:50%;background:#22ad72}
+.profile-identity-copy h3{margin:0;color:#1b3152;font-size:19px;letter-spacing:-.4px;overflow-wrap:anywhere}
+.profile-identity-copy p{margin:0;color:#6680a2;font-size:11px;font-weight:650}
+.profile-account-badge{position:relative;z-index:1;align-self:flex-start;padding:6px 9px;border:1px solid #ccebdc;border-radius:20px;background:#effaf4;color:#16804d;font-size:8px;font-weight:900;letter-spacing:.6px}
+.profile-section{padding:17px;border:1px solid #e7edf5;border-radius:16px;background:#fff}
+.profile-section-heading{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.profile-section-icon{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:#edf4ff;color:#2867bd;font-size:16px;font-weight:800}
+.profile-section-heading>div{display:grid;gap:3px}
+.profile-section-heading strong{color:#253a59;font-size:13px}
+.profile-section-heading small{color:#8796aa;font-size:10px}
+.profile-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.profile-info-grid .profile-detail-row{min-width:0;gap:7px;padding:13px;border:1px solid #e9eef5;border-radius:11px;background:#f9fbfe}
+.profile-info-grid .profile-detail-row small{font-size:8px;letter-spacing:.85px}
+.profile-info-grid .profile-detail-row strong{font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.profile-info-grid .profile-detail-row>small:last-child:not(:first-child){color:#8a99ad;font-size:9px;font-weight:500;letter-spacing:0}
+.profile-verified-dot{display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:50%;background:#20ad70;vertical-align:1px}
+.profile-edit-section{display:grid;gap:0}
+.profile-edit-section .profile-section-heading{margin-bottom:0}
+.profile-edit-section .profile-customize,.profile-edit-section .profile-country{margin-top:15px;padding-top:15px;border-top:1px solid #edf1f6}
+.profile-edit-section .profile-customize label,.profile-edit-section .profile-country label{color:#344966;font-size:11px;font-weight:800}
+.profile-edit-section .profile-customize input,.profile-edit-section .profile-customize select,.profile-edit-section .profile-country select{min-height:46px;margin:0;padding:0 13px;border:1px solid #dce5f0;border-radius:11px;background:#fbfcfe;color:#243954;font:inherit;font-size:13px;box-sizing:border-box}
+.profile-edit-section .profile-customize small,.profile-edit-section .profile-country small{color:#8494a9;font-size:10px;line-height:1.5}
+.profile-edit-section .primary-action{justify-self:start;min-width:145px;min-height:42px;border-radius:10px;background:#246bd0;font-size:11px}
+.dark-theme #screen-profile>.panel,.dark-theme .profile-section{background:#172235;border-color:#30415a}
+.dark-theme #screen-profile .section-heading h2,.dark-theme .profile-section-heading strong,.dark-theme .profile-edit-section .profile-customize label,.dark-theme .profile-edit-section .profile-country label{color:#e8eef8}
+.dark-theme .profile-identity-card{border-color:#304b70;background:linear-gradient(115deg,#1d304c,#1a2940)}
+.dark-theme .profile-identity-copy h3{color:#edf4ff}
+.dark-theme .profile-identity-copy p,.dark-theme .profile-member-label{color:#a9bdd8}
+.dark-theme .profile-info-grid .profile-detail-row{border-color:#30415a;background:#1d2b40}
+.dark-theme .profile-info-grid .profile-detail-row strong{color:#e8eef8}
+.dark-theme .profile-section-heading small,.dark-theme .profile-edit-section .profile-customize small,.dark-theme .profile-edit-section .profile-country small{color:#a8b7cc}
+.dark-theme .profile-edit-section .profile-customize input,.dark-theme .profile-edit-section .profile-customize select,.dark-theme .profile-edit-section .profile-country select{border-color:#35445a;background:#101a2a;color:#e8eef8}
+.dark-theme .profile-edit-section .profile-customize,.dark-theme .profile-edit-section .profile-country{border-color:#30415a}
+@media(max-width:520px){.profile-identity-card{gap:11px;padding:16px}.profile-identity-avatar{width:52px;height:52px;flex-basis:52px;border-radius:16px;font-size:21px}.profile-identity-copy h3{font-size:16px}.profile-account-badge{padding:5px 7px;font-size:7px}.profile-section{padding:13px}.profile-info-grid{grid-template-columns:1fr}.profile-edit-section .primary-action{width:100%}}

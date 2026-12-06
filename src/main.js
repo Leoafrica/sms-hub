@@ -319,6 +319,7 @@ x-api-key: YOUR_MRLEO_API_KEY</code></pre>
 const dashboardMarkup = document.querySelector('#app').innerHTML;
 
 let selectedNumber = '';
+let lastAutoCopiedOtp = '';
 let allRanges = [];
 let selectedService = '';
 let rangesTimer;
@@ -805,6 +806,10 @@ async function provisionNumber(range, button) {
   try {
     const result = await callEndpoint('provisionNumber', { range });
     selectedNumber = result.full_number || result.number || '';
+    lastAutoCopiedOtp = '';
+    if (selectedNumber) {
+      try { await navigator.clipboard.writeText(selectedNumber); } catch { /* Clipboard may require a fresh user gesture in this browser. */ }
+    }
 
     document.querySelector('#inbox').innerHTML = `
       <div class="selected-number">
@@ -931,6 +936,20 @@ async function loadInbox() {
     if (!safeMessages.length) {
       container.innerHTML = '<div class="empty-state">No messages received yet. Keep this page open.</div>';
       return;
+    }
+    const messageWithOtp = safeMessages.find(message => getSmsOtp(message));
+    if (messageWithOtp) {
+      const otp = getSmsOtp(messageWithOtp);
+      const copyKey = selectedNumber + ':' + otp;
+      if (otp && copyKey !== lastAutoCopiedOtp) {
+        lastAutoCopiedOtp = copyKey;
+        try {
+          await navigator.clipboard.writeText(otp);
+          tg?.HapticFeedback?.notificationOccurred('success');
+        } catch {
+          // Keep displaying the OTP even if automatic clipboard access is blocked.
+        }
+      }
     }
     container.innerHTML = safeMessages.map(message => {
       const otp = getSmsOtp(message);

@@ -1106,15 +1106,26 @@ async function refreshAnnouncementDot() {
 async function loadAnnouncements() {
  const list=document.querySelector('#announcements-list'); if(!list)return;
  try {
-  const {data,error}=await supabase.from('announcements').select('id,title,message,created_at').eq('active',true).order('created_at',{ascending:false}).limit(30);
-  if(error)throw error;
+  let data;
+  if (isTelegramWebApp) {
+   const { data: rows, error } = await supabase.functions.invoke('smshub-api', {
+    body: { action: 'getTelegramAnnouncements', init_data: tg.initData }
+   });
+   if (error) throw error;
+   data = rows;
+  } else {
+   const result = await supabase.from('announcements').select('id,title,message,created_at').eq('active',true).order('created_at',{ascending:false}).limit(30);
+   if (result.error) throw result.error;
+   data = result.data;
+  }
   if(!data?.length){list.innerHTML='<div class="empty-state">No announcements yet.</div>';setAnnouncementDot(false);return;}
   list.innerHTML=data.map(x=>'<article class="announcement-card"><strong>'+escapeHTML(x.title)+'</strong><p>'+escapeHTML(x.message)+'</p><small>'+escapeHTML(new Date(x.created_at).toLocaleString())+'</small></article>').join('');
   const latest = new Date(data[0].created_at).getTime();
-  if(Number.isFinite(latest)) localStorage.setItem(announcementUserKey,String(latest));
+  if(Number.isFinite(latest)) localStorage.setItem(announcementUserKey || ('mrleo-announcements-telegram-' + String(tg?.initDataUnsafe?.user?.id || 'user')),String(latest));
   setAnnouncementDot(false);
- } catch {list.innerHTML='<div class="empty-state">Announcements temporarily unavailable.</div>';}
+ } catch {list.innerHTML='<div class="empty-state">Announcements temporarily unavailable. Reopen the Mini App and try again.</div>';}
 }
+
 async function publishAnnouncement(){const title=document.querySelector('#announcement-title').value.trim(),message=document.querySelector('#announcement-message').value.trim(),status=document.querySelector('#announcement-status'),button=document.querySelector('#publish-announcement');if(title.length<3||message.length<3){status.textContent='Enter a title and message.';return;}button.disabled=true;status.textContent='Publishing and notifying users...';try{const result=await callEndpoint('publishAnnouncement',{title,message});document.querySelector('#announcement-title').value='';document.querySelector('#announcement-message').value='';status.textContent='Published. In-app notifications sent to '+Number(result?.notified||0).toLocaleString()+' users.';await loadAnnouncements();await loadNotifications();}catch(error){status.textContent=error.message||'Could not publish. Try again.';}finally{button.disabled=false;}}
 function applyLanguage(){const pidgin=localStorage.getItem('mrleo-language')==='pidgin';const intro=document.querySelector('.welcome .intro');if(intro)intro.textContent=pidgin?'Choose number wey dey available and check messages for one place.':'Choose an available number and view incoming messages in one place.';const settingsLanguage=document.querySelector('#settings-language');if(settingsLanguage)settingsLanguage.value=pidgin?'pidgin':'en';}
 function syncSettingsScreen(){const dark=document.body.classList.contains('dark-theme'),button=document.querySelector('#settings-theme-toggle'),language=document.querySelector('#settings-language');if(button)button.textContent=dark?'Switch to light mode':'Switch to dark mode';if(language)language.value=localStorage.getItem('mrleo-language')||'en';}

@@ -97,7 +97,6 @@ document.querySelector('#app').innerHTML = `
       <section class="panel get-number-entry-panel">
         <div class="section-heading"><div><p class="eyebrow">NUMBER ASSIGNMENT</p><h2>Get Number</h2><small>Paste the exact range ID copied from Available Numbers.</small></div></div>
         <input id="get-number-range" class="feature-search" type="text" placeholder="Paste available number range here" autocomplete="off">
-        <button id="open-available-numbers" class="secondary-action" type="button">Browse Available Numbers</button>
         <button id="assign-number" class="primary-action" type="button">Get assigned number →</button>
         <small id="get-number-status" aria-live="polite"></small>
       </section>
@@ -1298,7 +1297,6 @@ async function initializeDashboard(user = null) {
   document.querySelector('#menu-backdrop').addEventListener('click', closeMenu);
   document.querySelectorAll('.menu-link[data-go]').forEach(link => link.addEventListener('click', () => showScreen(link.dataset.go)));
   document.querySelector('#home-get-number').addEventListener('click', () => showScreen('get-number'));
-  document.querySelector('#open-available-numbers').addEventListener('click', () => showScreen('numbers'));
   document.querySelectorAll('[data-admin-go]').forEach(button => button.addEventListener('click', () => { if (button.dataset.adminGo === 'users') { document.querySelector('#admin-users-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); loadAdminUsers(); } else showScreen(button.dataset.adminGo); }));
   document.querySelector('#menu-signout').addEventListener('click', signOutUser);
   document.querySelector('#refresh-developer-analytics').addEventListener('click',loadDeveloperAnalytics);

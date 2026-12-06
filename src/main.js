@@ -1221,17 +1221,19 @@ async function initializeDashboard(user = null) {
     let fullName = user.user_metadata?.full_name || '';
     let countryCode = '';
     let phoneNumber = user.user_metadata?.phone_number || '';
+    let username = user.user_metadata?.username || '';
 
     try {
       const { data: profile } = await supabase
         .from('profiles')
-        .select('full_name, email, country_code, phone_number')
+        .select('full_name, email, country_code, phone_number, username')
         .eq('id', user.id)
         .maybeSingle();
 
       fullName = profile?.full_name || fullName;
       countryCode = profile?.country_code || user.user_metadata?.country_code || '';
       phoneNumber = profile?.phone_number || phoneNumber;
+      username = profile?.username || username;
       if (!localStorage.getItem('mrleo-language')) {
         const countryLanguage = { BD: 'bn', ID: 'id', IN: 'hi', PK: 'ur' };
         const detectedLanguage = countryLanguage[countryCode];
@@ -1253,6 +1255,7 @@ async function initializeDashboard(user = null) {
     document.querySelector('#profile-open').addEventListener('click', () => showScreen('profile'));
     document.querySelector('#profile-details').innerHTML = `
       <div class="profile-detail-row"><small>FULL NAME</small><strong id="profile-name-display">${escapeHTML(displayName)}</strong></div>
+      <div class="profile-detail-row"><small>USERNAME</small><strong>${escapeHTML(username ? `@${username}` : 'Not set')}</strong></div>
       <div class="profile-customize"><label for="profile-name-edit">Change display name</label><input id="profile-name-edit" maxlength="80" minlength="2" value="${escapeHTML(displayName)}"><button id="save-profile-name" class="primary-action" type="button">Save profile</button><small id="profile-name-status"></small></div>
       <div class="profile-detail-row"><small>EMAIL ADDRESS</small><strong>${escapeHTML(user.email || '')}</strong></div>
       <div class="profile-detail-row"><small>PHONE NUMBER</small><strong>${escapeHTML(phoneNumber || 'Not added')}</strong></div>

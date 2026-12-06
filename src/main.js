@@ -18,7 +18,7 @@ document.querySelector('#app').innerHTML = `
     <div class="topbar-actions"><div class="status"><span></span> System online</div></div>
   </header>
 
-  <nav id="side-menu" class="side-menu" aria-hidden="true"><div class="menu-brand"><img src="/mrleo-logo.svg" alt="MRLEO DIGITAL"><div><strong>MRLEO DIGITAL</strong><small>Connect · Access · Grow</small></div></div><div class="menu-heading"><strong>MAIN MENU</strong><button id="menu-close" aria-label="Close menu">×</button></div><button class="menu-link" data-go="numbers" data-icon="numbers">Get Number</button><button class="menu-link active" data-go="home" data-icon="home">Home</button><button class="menu-link" data-go="profile" data-icon="user">My Account</button><button class="menu-link" data-go="developer-api" data-icon="code">Developer API</button><button class="menu-link" data-go="radar" data-icon="radar">Live radar</button><button class="menu-link" data-go="withdrawals" data-icon="withdraw">Withdraw</button><button class="menu-link" data-go="notifications" data-icon="bell">Notifications<span id="notification-dot" class="notification-dot" hidden aria-label="Unread notifications"></span></button><a class="menu-link" href="https://t.me/LEOOTPNUMBER" target="_blank" rel="noopener noreferrer" data-icon="support">Support</a><button class="menu-link" data-go="settings" data-icon="settings">Settings</button><button class="menu-link" data-go="security" data-icon="shield">Security Centre</button><div class="menu-divider"></div><div class="menu-heading menu-heading-secondary"><strong>MORE</strong></div><button class="menu-link" data-go="top-users" data-icon="ranking">Top Users</button><button class="menu-link" data-go="announcements" data-icon="updates">Announcements<span id="announcement-dot" class="notification-dot" hidden aria-label="Unread announcements"></span></button><button class="menu-link" data-go="admin" data-icon="admin" id="admin-menu-link" hidden>Admin Panel</button><button class="menu-link menu-signout" id="menu-signout" data-icon="signout">Sign Out</button></nav><div id="menu-backdrop" class="menu-backdrop"></div>
+  <nav id="side-menu" class="side-menu" aria-hidden="true"><div class="menu-brand"><img src="/mrleo-logo.svg" alt="MRLEO DIGITAL"><div><strong>MRLEO DIGITAL</strong><small>Connect · Access · Grow</small></div></div><div class="menu-heading"><strong>MAIN MENU</strong><button id="menu-close" aria-label="Close menu">×</button></div><button class="menu-link active" data-go="home" data-icon="home">Home</button><button class="menu-link" data-go="numbers" data-icon="numbers">Available Numbers</button><button class="menu-link" data-go="country" data-icon="country">Country</button><button class="menu-link" data-go="get-number" data-icon="numbers">Get Number</button><button class="menu-link" data-go="profile" data-icon="user">My Account</button><button class="menu-link" data-go="developer-api" data-icon="code">Developer API</button><button class="menu-link" data-go="radar" data-icon="radar">Live radar</button><button class="menu-link" data-go="withdrawals" data-icon="withdraw">Withdraw</button><button class="menu-link" data-go="notifications" data-icon="bell">Notifications<span id="notification-dot" class="notification-dot" hidden aria-label="Unread notifications"></span></button><a class="menu-link" href="https://t.me/LEOOTPNUMBER" target="_blank" rel="noopener noreferrer" data-icon="support">Support</a><button class="menu-link" data-go="settings" data-icon="settings">Settings</button><button class="menu-link" data-go="security" data-icon="shield">Security Centre</button><div class="menu-divider"></div><div class="menu-heading menu-heading-secondary"><strong>MORE</strong></div><button class="menu-link" data-go="top-users" data-icon="ranking">Top Users</button><button class="menu-link" data-go="announcements" data-icon="updates">Announcements<span id="announcement-dot" class="notification-dot" hidden aria-label="Unread announcements"></span></button><button class="menu-link" data-go="admin" data-icon="admin" id="admin-menu-link" hidden>Admin Panel</button><button class="menu-link menu-signout" id="menu-signout" data-icon="signout">Sign Out</button></nav><div id="menu-backdrop" class="menu-backdrop"></div>
   <main>
     <div class="screen active" id="screen-home" data-screen="home">
     <section class="welcome">
@@ -70,6 +70,12 @@ document.querySelector('#app').innerHTML = `
       <article class="number-stat-card number-stat-success"><span>Success</span><strong id="number-stat-success">0</strong></article>
       <article class="number-stat-card number-stat-failed"><span>Failed</span><strong id="number-stat-failed">0</strong></article>
       <article class="number-stat-card number-stat-pending"><span>Pending</span><strong id="number-stat-pending">0</strong></article>
+    </section>
+    <section class="panel get-number-entry-panel">
+      <div class="section-heading"><div><p class="eyebrow">NUMBER ASSIGNMENT</p><h2>Get Number</h2><small>Paste the range you copied from Available Numbers.</small></div></div>
+      <input id="get-number-range" class="feature-search" type="text" placeholder="Paste copied number range here" autocomplete="off">
+      <button id="assign-number" class="primary-action" type="button">Get assigned number →</button>
+      <small id="get-number-status" aria-live="polite"></small>
     </section>
     <section class="panel">
       <div class="section-heading">
@@ -649,14 +655,18 @@ function showServiceRanges(serviceKey) {
         ${group.ranges.map(item => `
           <article class="range-item">
             <div class="range-info"><strong>${escapeHTML(item.range || '')}</strong><small>${Number(item.hits || 0)} uses</small></div>
-            <button class="select-number" data-range="${escapeHTML(item.range || '')}">Get number</button>
+            <button class="select-number copy-range" data-range="${escapeHTML(item.range || '')}">Copy range</button>
           </article>
         `).join('')}
       </section>
     `).join('');
 
   container.querySelectorAll('.select-number').forEach(button => {
-    button.addEventListener('click', () => provisionNumber(button.dataset.range, button));
+    button.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(button.dataset.range); button.textContent = 'Copied';
+        const input = document.querySelector('#get-number-range'); if (input) input.value = button.dataset.range;
+      } catch { const input = document.querySelector('#get-number-range'); if (input) { input.value = button.dataset.range; input.focus(); } button.textContent = 'Range selected'; }
+    });
   });
   applyCountrySearch();
 }
@@ -1039,6 +1049,8 @@ function applyRadarFilters() {
 }
 
 function showScreen(name) {
+  const requestedScreen = name;
+  if (name === 'country' || name === 'get-number') name = 'numbers';
   localStorage.setItem('mrleo-last-screen', name);
   document.querySelectorAll('[data-screen]').forEach(screen => { const isActive = screen.dataset.screen === name; screen.hidden = !isActive; screen.style.display = isActive ? 'block' : 'none'; screen.classList.toggle('active', isActive); });
   document.querySelectorAll('.menu-link[data-go]').forEach(link => link.classList.toggle('active', link.dataset.go === name));
@@ -1277,7 +1289,7 @@ async function initializeDashboard(user = null) {
   document.querySelector('#menu-close').addEventListener('click', closeMenu);
   document.querySelector('#menu-backdrop').addEventListener('click', closeMenu);
   document.querySelectorAll('.menu-link[data-go]').forEach(link => link.addEventListener('click', () => showScreen(link.dataset.go)));
-  document.querySelector('#home-get-number').addEventListener('click', () => showScreen('numbers'));
+  document.querySelector('#home-get-number').addEventListener('click', () => showScreen('get-number'));
   document.querySelectorAll('[data-admin-go]').forEach(button => button.addEventListener('click', () => { if (button.dataset.adminGo === 'users') { document.querySelector('#admin-users-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); loadAdminUsers(); } else showScreen(button.dataset.adminGo); }));
   document.querySelector('#menu-signout').addEventListener('click', signOutUser);
   document.querySelector('#refresh-developer-analytics').addEventListener('click',loadDeveloperAnalytics);
@@ -1290,6 +1302,17 @@ async function initializeDashboard(user = null) {
   document.querySelector('#refresh-wallet').addEventListener('click', loadWallet);
   document.querySelector('#refresh-ranges').addEventListener('click', loadRanges);
   document.querySelector('#refresh-orders').addEventListener('click', loadNumberOrders);
+  document.querySelector('#assign-number').addEventListener('click', async () => {
+    const input = document.querySelector('#get-number-range');
+    const status = document.querySelector('#get-number-status');
+    const range = input.value.trim();
+    if (!range) { status.textContent = 'Paste or copy an available range first.'; input.focus(); return; }
+    const button = document.querySelector('#assign-number');
+    button.disabled = true; button.textContent = 'Assigning number...'; status.textContent = '';
+    try { await provisionNumber(range, button); status.textContent = 'Number request processed. Check your inbox and order tracker.'; }
+    catch (error) { status.textContent = error.message || 'Unable to assign this number.'; }
+    finally { button.disabled = false; button.textContent = 'Get assigned number →'; }
+  });
   document.querySelector('#service-picker').addEventListener('click', event => {
     const favourite = event.target.closest('[data-favorite]');
     if (favourite) { const label=favourite.dataset.favorite,items=getFavouriteApps(),next=items.includes(label)?items.filter(x=>x!==label):[...items,label];localStorage.setItem('mrleo-favourite-apps',JSON.stringify(next));renderServicePicker();event.stopPropagation();return; }

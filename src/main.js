@@ -913,7 +913,13 @@ async function loadNumberOrders() {
   }
 }
 
-function getSmsBody(message = {}) {
+function maskInboxNumber(value = '') {
+  const digits = String(value).replace(/\D/g, '');
+  if (digits.length <= 10) return digits.length > 7 ? digits.slice(0, 4) + 'XXX' + digits.slice(-3) : 'XXX';
+  return digits.slice(0, 7) + 'XXX' + digits.slice(-3);
+}
+
+function getSmsBody(message = {})
   const fields = ['sms', 'message', 'text', 'body', 'content', 'sms_text', 'message_text', 'full_message'];
   for (const field of fields) {
     const value = message[field];
@@ -929,7 +935,7 @@ function getSmsOtp(message = {}) {
     if (value !== undefined && value !== null && String(value).trim()) return String(value).trim();
   }
   const body = getSmsBody(message);
-  const match = body.match(/(?:^|\\D)(\\d{4,8})(?:\\D|$)/);
+  const match = body.match(/(?:^|\D)(\d{4,8})(?:\D|$)/);
   return match ? match[1] : '';
 }
 
@@ -971,7 +977,7 @@ async function loadInbox() {
       const receivedAt = message.created_at || message.timestamp || message.date || '';
       return `
       <article class="message-item">
-        <div class="message-top"><strong>${escapeHTML(message.country || 'Unknown country')}</strong><small>${escapeHTML(formatFeedTime(receivedAt))}</small></div>
+        <div class="message-top"><strong>${escapeHTML(maskInboxNumber(message.number || message.phone || selectedNumber))}</strong><small>${escapeHTML(formatFeedTime(receivedAt))}</small></div>
         ${otp ? `<div class="otp">${escapeHTML(otp)}</div>` : ''}
         ${body ? `<p class="sms-message-body">${escapeHTML(body)}</p>` : `<p class="sms-message-body">SMS received, but the provider did not include the message text.</p>`}
         <small>${escapeHTML(message.operator || '')}</small>

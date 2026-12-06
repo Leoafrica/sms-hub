@@ -1611,3 +1611,94 @@ main > .screen[hidden] { display: none !important; }
 .dark-theme .withdrawal-progress .progress-step{background:#28364a;color:#9eacc0}
 .dark-theme .withdrawal-progress .progress-step.done{background:#173629;color:#7be0a8}
 .dark-theme .withdrawal-progress .progress-step.rejected{background:#49272b;color:#ff9fa5}
+
+
+/* MRLEO DIGITAL — refined light navigation */
+.topbar{
+  background:rgba(255,255,255,.94);
+  color:#172944;
+  border-bottom:1px solid #e7edf5;
+  box-shadow:0 5px 22px rgba(23,42,73,.045);
+  backdrop-filter:blur(16px);
+}
+.brand strong{color:#14233c}
+.brand small{color:#8391a5}
+.topbar .status{color:#66758b}
+.menu-toggle{border:1px solid #e3eaf3;background:#fff;box-shadow:0 2px 7px rgba(22,42,75,.04)}
+.menu-toggle i{background:#34445e}
+.side-menu{
+  z-index:30;left:0;right:auto;width:270px;height:100dvh;
+  padding:20px 15px 18px;overflow-y:auto;
+  border:0;border-right:1px solid #e6ecf4;border-radius:0;
+  background:#fff;box-shadow:8px 0 28px rgba(25,45,78,.055);
+  transform:none;display:flex;flex-direction:column;
+}
+.side-menu:before{display:none}
+.menu-brand{padding:5px 8px 18px;margin:0 0 20px;border-bottom:1px solid #edf1f6}
+.menu-brand img{width:48px;height:48px;flex-basis:48px;filter:none}
+.menu-brand strong{color:#172944;font-size:13px;font-weight:850;letter-spacing:.35px}
+.menu-brand small{color:#8a97a9;font-size:9px}
+.side-menu .menu-heading{display:flex;align-items:center;justify-content:space-between;padding:0 9px 8px;margin:0 0 7px;color:#9aa6b6}
+.side-menu .menu-heading>strong{font-size:9px;font-weight:850;letter-spacing:1.25px}
+.side-menu .menu-heading button{color:#748198}
+.side-menu .menu-heading-secondary{padding-top:8px}
+.side-menu .menu-link{
+  display:flex;align-items:center;gap:12px;width:100%;min-height:44px;
+  margin:3px 0;padding:9px 11px;border:1px solid transparent;border-radius:11px;
+  background:transparent;color:#52627a;text-align:left;font-size:12px;font-weight:700;
+  box-shadow:none;transition:background .18s ease,color .18s ease,border-color .18s ease;
+}
+.side-menu .menu-link:before{
+  content:"";display:grid;place-items:center;width:29px;height:29px;flex:0 0 29px;
+  border-radius:9px;background:#f2f5fa;color:#65758d;font-size:15px;font-weight:800;
+}
+.side-menu .menu-link[data-icon="home"]:before{content:"⌂"}
+.side-menu .menu-link[data-icon="user"]:before{content:"◉"}
+.side-menu .menu-link[data-icon="code"]:before{content:"‹/›";font-size:11px}
+.side-menu .menu-link[data-icon="radar"]:before{content:"◎"}
+.side-menu .menu-link[data-icon="withdraw"]:before{content:"↗"}
+.side-menu .menu-link[data-icon="bell"]:before{content:"♢"}
+.side-menu .menu-link[data-icon="support"]:before{content:"?"}
+.side-menu .menu-link[data-icon="settings"]:before{content:"⚙"}
+.side-menu .menu-link[data-icon="numbers"]:before{content:"▦"}
+.side-menu .menu-link[data-icon="ranking"]:before{content:"♛"}
+.side-menu .menu-link[data-icon="updates"]:before{content:"▤"}
+.side-menu .menu-link[data-icon="admin"]:before{content:"◆"}
+.side-menu .menu-link[data-icon="signout"]:before{content:"⇥"}
+.side-menu .menu-link:hover{background:#f6f8fc;color:#244f9e;transform:none}
+.side-menu .menu-link.active{
+  border-color:#dce8ff;background:#edf4ff;color:#1f5fc5;
+  box-shadow:inset 3px 0 0 #3478e5;
+}
+.side-menu .menu-link.active:before{background:#dceaff;color:#2366ca}
+.side-menu .menu-link.active:after{right:12px;width:6px;height:6px;background:#3478e5;box-shadow:none}
+.side-menu .menu-divider{height:1px;margin:12px 8px;background:#edf1f6}
+.side-menu .menu-signout{
+  margin-top:auto;border-color:#f7e4e5;background:#fff7f7;color:#c14e59;
+}
+.side-menu .menu-signout:before{background:#ffeded;color:#c14e59}
+.menu-backdrop{z-index:29;background:rgba(19,32,52,.28);backdrop-filter:blur(2px)}
+@media(min-width:900px){
+  .topbar{margin-left:270px;padding-left:32px}
+  main{margin-left:270px}
+  .side-menu{transform:none!important}
+  .menu-toggle{display:none}
+  .menu-backdrop{display:none}
+}
+@media(max-width:899px){
+  .side-menu{
+    left:auto;right:0;width:min(86vw,330px);padding:20px 16px 18px;
+    border-right:0;border-left:1px solid #e6ecf4;border-radius:18px 0 0 18px;
+    box-shadow:-16px 0 42px rgba(25,45,78,.14);
+    transform:translateX(110%);
+  }
+  .side-menu.open{transform:translateX(0)}
+  .side-menu .menu-heading{display:flex}
+  .menu-brand{padding-top:3px}
+}
+@media(max-width:480px){
+  .topbar{min-height:66px;padding:11px 15px}
+  .brand strong{font-size:14px}
+  .brand small{font-size:9px}
+  .menu-toggle{width:40px;height:40px;border-radius:12px}
+}

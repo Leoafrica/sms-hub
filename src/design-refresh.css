@@ -274,3 +274,20 @@ footer p{font-size:10px}
   .menu-link{min-height:48px}
   .menu-heading{margin-top:18px}
 }
+
+
+/* Live country directory */
+.country-directory-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:11px;margin-top:16px}
+.country-directory-card{display:flex;align-items:center;gap:12px;min-width:0;min-height:76px;padding:13px;border:1px solid var(--ml-line);border-radius:15px;background:var(--ml-card);color:var(--ml-ink);text-align:left;transition:border-color .16s,transform .16s}
+.country-directory-card:hover{border-color:#91c8a6;transform:translateY(-1px)}
+.country-directory-card[hidden]{display:none}
+.country-directory-flag{display:grid;place-items:center;width:43px;height:43px;flex:0 0 43px;border-radius:13px;background:var(--ml-green-soft);font-size:25px}
+.country-directory-copy{display:grid;gap:5px;min-width:0;flex:1}
+.country-directory-copy strong{overflow:hidden;color:var(--ml-ink);font-size:12px;font-weight:850;text-overflow:ellipsis;white-space:nowrap}
+.country-directory-copy small{color:var(--ml-muted);font-size:10px}
+.country-directory-count{color:var(--ml-green);font-size:10px;font-weight:850;white-space:nowrap}
+.country-directory-arrow{color:var(--ml-muted);font-size:22px}
+#available-country-search{width:100%;margin-top:5px}
+#country-range-title{margin:15px 0}
+.dark-theme .country-directory-card{background:var(--ml-card);border-color:var(--ml-line)}
+@media(max-width:700px){.country-directory-list{grid-template-columns:minmax(0,1fr);gap:9px}.country-directory-card{min-height:70px}}

@@ -893,6 +893,7 @@ function showScreen(name) {
     feedTimer = setInterval(() => { if (!document.hidden) loadFeed(); }, 30000);
   }
   if (name === 'top-users') loadTopUsers();
+  if (name === 'notifications') loadNotifications();
   if (name === 'numbers') {
     loadRanges();
     loadNumberOrders();
@@ -968,12 +969,14 @@ async function loadAdminDashboard() {
     document.querySelector('#admin-review-count').textContent = rows.length;
     renderAdminWithdrawals(rows);
     document.querySelector('#admin-analytics-panel').hidden = false;
+    document.querySelector('#admin-users-panel').hidden = false;
     await loadAdminAnalytics();
   } catch {
     document.querySelector('#admin-menu-link').hidden = true;
     document.querySelector('#announcement-admin').hidden = true;
     document.querySelector('#withdrawal-admin-panel').hidden = true;
     document.querySelector('#admin-analytics-panel').hidden = true;
+    document.querySelector('#admin-users-panel').hidden = true;
     document.querySelector('#admin-access-status').textContent = 'Admin access could not be verified.';
   }
 }
@@ -1045,7 +1048,7 @@ async function initializeDashboard(user = null) {
   document.querySelector('#menu-backdrop').addEventListener('click', closeMenu);
   document.querySelectorAll('.menu-link[data-go]').forEach(link => link.addEventListener('click', () => showScreen(link.dataset.go)));
   document.querySelector('#home-get-number').addEventListener('click', () => showScreen('numbers'));
-  document.querySelectorAll('[data-admin-go]').forEach(button => button.addEventListener('click', () => showScreen(button.dataset.adminGo)));
+  document.querySelectorAll('[data-admin-go]').forEach(button => button.addEventListener('click', () => { if (button.dataset.adminGo === 'users') { document.querySelector('#admin-users-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); loadAdminUsers(); } else showScreen(button.dataset.adminGo); }));
   document.querySelector('#menu-signout').addEventListener('click', signOutUser);
   document.querySelector('#settings-theme-toggle').addEventListener('click',()=>{toggleTheme();syncSettingsScreen();});
   document.querySelector('#settings-language').addEventListener('change',event=>{localStorage.setItem('mrleo-language',event.target.value);applyLanguage();});
@@ -1064,11 +1067,18 @@ async function initializeDashboard(user = null) {
   document.querySelector('#refresh-admin-withdrawals').addEventListener('click', loadWithdrawals);
   document.querySelector('#refresh-announcements').addEventListener('click',loadAnnouncements);
   document.querySelector('#refresh-admin-analytics').addEventListener('click',loadAdminAnalytics);
+  document.querySelector('#refresh-admin-users').addEventListener('click',loadAdminUsers);
+  document.querySelector('#admin-user-search').addEventListener('input',() => { clearTimeout(adminSearchTimer); adminSearchTimer = setTimeout(loadAdminUsers, 250); });
+  document.querySelector('#wallet-history-filter').addEventListener('change',loadWallet);
+  document.querySelector('#mark-notifications-read').addEventListener('click',markAllNotificationsRead);
+  document.querySelector('#radar-search').addEventListener('input',applyRadarFilters);
+  document.querySelector('#radar-service-filter').addEventListener('change',applyRadarFilters);
+  document.querySelector('#radar-country-filter').addEventListener('change',applyRadarFilters);
   document.querySelectorAll('[data-copy-value]').forEach(button=>button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(button.dataset.copyValue);button.textContent='Copied';setTimeout(()=>button.textContent='Copy URL',1600);}catch{button.textContent='Select URL to copy';}}));
   document.querySelector('#create-developer-key').addEventListener('click',createDeveloperKey);
   document.querySelector('#publish-announcement').addEventListener('click',publishAnnouncement);
   document.querySelector('#country-search').addEventListener('input',applyCountrySearch);
-  document.querySelector('#radar-search').addEventListener('input',()=>{const q=document.querySelector('#radar-search').value.toLowerCase();document.querySelectorAll('#feed .radar-event').forEach(x=>x.hidden=!x.textContent.toLowerCase().includes(q));});
+  
   if(localStorage.getItem('mrleo-theme')==='dark'){document.body.classList.add('dark-theme');}
   document.querySelector('#withdrawal-form').addEventListener('submit', submitWithdrawal);
   document.querySelector('#withdrawal-method').addEventListener('change', updateWithdrawalMethodFields);
@@ -1078,6 +1088,9 @@ async function initializeDashboard(user = null) {
   document.querySelector('#home-open-radar').addEventListener('click', () => showScreen('radar'));
   document.querySelector('#home-view-activity').addEventListener('click', () => showScreen('withdrawals'));
   loadHomeDashboard();
+  loadNotifications();
+  if (notificationTimer) clearInterval(notificationTimer);
+  notificationTimer = setInterval(() => { if (!document.hidden) loadNotifications(); }, 30000);
 
   if (user) {
     announcementUserKey = 'mrleo-announcements-seen-' + user.id;

@@ -318,40 +318,33 @@ function escapeHTML(value = '') {
 async function loadWallet() {
   const balanceElement = document.querySelector('#wallet-balance');
   const historyElement = document.querySelector('#wallet-history');
-
+  if (!balanceElement || !historyElement) return;
   try {
     const [wallet, history] = await Promise.all([
       callEndpoint('getWallet'),
       callEndpoint('getWalletHistory')
     ]);
-
-    balanceElement.textContent = Number(wallet.balance || 0).toLocaleString(
-      'en-NG',
-      { style: 'currency', currency: 'NGN' }
-    );
-
-    if (!Array.isArray(history) || !history.length) {
-      historyElement.innerHTML = '<div class="empty-state">No wallet transactions yet.</div>';
+    balanceElement.textContent = formatNaira(wallet.balance);
+    const rows = Array.isArray(history) ? history : [];
+    const rewards = rows.filter(item => item.reason === 'OTP received');
+    const rewardAmount = rewards.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    const summary = document.querySelector('#reward-total');
+    if (summary) summary.textContent = rewards.length.toLocaleString() + ' OTP rewards · ' + formatNaira(rewardAmount) + ' earned';
+    const filter = document.querySelector('#wallet-history-filter')?.value || 'all';
+    const visible = (filter === 'rewards' ? rewards : rows).slice(0, 30);
+    if (!visible.length) {
+      historyElement.innerHTML = '<div class="empty-state">' + (filter === 'rewards' ? 'No OTP rewards recorded yet.' : 'No wallet activity yet.') + '</div>';
       return;
     }
-
-    historyElement.innerHTML = history.slice(0, 10).map(item => {
+    historyElement.innerHTML = visible.map(item => {
       const amount = Number(item.amount || 0);
-      const date = item.createdAt
-        ? new Date(Number(item.createdAt) * 1000).toLocaleString()
-        : '';
-
+      const dateValue = item.created_at || (item.createdAt ? new Date(Number(item.createdAt) * 1000).toISOString() : null);
+      const date = dateValue ? new Date(dateValue).toLocaleString() : '';
       return `
         <article class="wallet-transaction">
-          <div>
-            <strong>${escapeHTML(item.reason || 'Wallet transaction')}</strong>
-            <small>${escapeHTML(date)}</small>
-          </div>
-          <strong class="${amount >= 0 ? 'wallet-credit' : 'wallet-debit'}">
-            ${amount >= 0 ? '+' : '−'}₦${Math.abs(amount).toLocaleString('en-NG')}
-          </strong>
-        </article>
-      `;
+          <div><strong>${escapeHTML(item.reason || 'Wallet activity')}</strong><small>${escapeHTML(date)}${item.number ? ' · ' + escapeHTML(item.number) : ''}</small></div>
+          <strong class="${amount >= 0 ? 'wallet-credit' : 'wallet-debit'}">${amount >= 0 ? '+' : '−'}₦${Math.abs(amount).toLocaleString('en-NG')}</strong>
+        </article>`;
     }).join('');
   } catch {
     historyElement.innerHTML = '<div class="empty-state">Wallet temporarily unavailable. Try refreshing.</div>';
@@ -406,6 +399,19 @@ function setWithdrawalMessage(message, isError = false) {
   const node = document.querySelector('#withdrawal-message');
   if (node) { node.textContent = message; node.classList.toggle('error-text', isError); }
 }
+function withdrawalProgress(status) {
+  const steps = status === 'rejected'
+    ? ['Submitted', 'Rejected']
+    : ['Submitted', 'Approved', 'Paid'];
+  const current = status === 'paid' ? 3 : status === 'approved' ? 2 : 1;
+  if (status === 'rejected') {
+    return '<div class="withdrawal-progress is-rejected"><span class="progress-step done">Submitted</span><i></i><span class="progress-step rejected">Rejected</span></div>';
+  }
+  return '<div class="withdrawal-progress">' + steps.map((label, index) =>
+    '<span class="progress-step ' + (index + 1 <= current ? 'done' : '') + '">' + label + '</span>' +
+    (index < steps.length - 1 ? '<i class="' + (index + 1 < current ? 'done' : '') + '"></i>' : '')
+  ).join('') + '</div>';
+}
 async function loadWithdrawals() {
   const list = document.querySelector('#withdrawal-history');
   if (!list) return;
@@ -415,7 +421,7 @@ async function loadWithdrawals() {
     else list.innerHTML = rows.map(row => {
       const method = row.method === 'binance_bep20' ? 'USDT · Binance BEP20' : 'Nigerian bank';
       const details = row.method === 'binance_bep20' ? 'Wallet: ' + String(row.payout_details?.wallet_address || '') : String(row.payout_details?.bank_name || '') + ' · ' + String(row.payout_details?.account_number || '');
-      return '<article class="withdrawal-item"><div class="withdrawal-item-top"><strong>' + formatNaira(row.amount) + '</strong><span class="withdrawal-status status-' + escapeHTML(row.status) + '">' + escapeHTML(row.status.toUpperCase()) + '</span></div><small>' + escapeHTML(method) + '</small><small class="withdrawal-detail">' + escapeHTML(details) + '</small><small>' + escapeHTML(new Date(row.created_at).toLocaleString()) + '</small>' + (row.admin_note ? '<small>Admin note: ' + escapeHTML(row.admin_note) + '</small>' : '') + '</article>';
+      return '<article class="withdrawal-item"><div class="withdrawal-item-top"><strong>' + formatNaira(row.amount) + '</strong><span class="withdrawal-status status-' + escapeHTML(row.status) + '">' + escapeHTML(row.status.toUpperCase()) + '</span></div>' + withdrawalProgress(row.status) + '<small>' + escapeHTML(method) + '</small><small class="withdrawal-detail">' + escapeHTML(details) + '</small><small>' + escapeHTML(new Date(row.created_at).toLocaleString()) + '</small>' + (row.admin_note ? '<small>Admin note: ' + escapeHTML(row.admin_note) + '</small>' : '') + '</article>';
     }).join('');
     const adminPanel = document.querySelector('#withdrawal-admin-panel');
     try {
@@ -865,6 +871,91 @@ async function loadFeed() {
   }
 }
 
+
+let notificationTimer;
+let adminSearchTimer;
+let notificationLoading = false;
+
+async function loadNotifications() {
+  if (notificationLoading) return;
+  notificationLoading = true;
+  const list = document.querySelector('#notifications-list');
+  try {
+    const rows = await callEndpoint('getNotifications');
+    const items = Array.isArray(rows) ? rows : [];
+    const unread = items.filter(item => !item.read_at).length;
+    const dot = document.querySelector('#notification-dot');
+    if (dot) dot.hidden = unread === 0;
+    if (list) {
+      list.innerHTML = items.length ? items.map(item =>
+        '<article class="notification-card ' + (item.read_at ? 'is-read' : 'is-unread') + '"><div class="notification-card-top"><strong>' + escapeHTML(item.title || 'Notification') + '</strong><span>' + (item.read_at ? 'READ' : 'NEW') + '</span></div><p>' + escapeHTML(item.message || '') + '</p><small>' + escapeHTML(new Date(item.created_at).toLocaleString()) + '</small></article>'
+      ).join('') : '<div class="empty-state">You have no notifications yet.</div>';
+    }
+  } catch {
+    if (list) list.innerHTML = '<div class="empty-state">Notifications are temporarily unavailable. Please refresh.</div>';
+  } finally {
+    notificationLoading = false;
+  }
+}
+async function markAllNotificationsRead() {
+  const button = document.querySelector('#mark-notifications-read');
+  if (button) button.disabled = true;
+  try {
+    await callEndpoint('markNotificationsRead');
+    await loadNotifications();
+  } catch {
+    const list = document.querySelector('#notifications-list');
+    if (list) list.insertAdjacentHTML('afterbegin', '<p class="form-message error-text">Could not update notifications. Try again.</p>');
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+async function loadAdminUsers() {
+  const list = document.querySelector('#admin-users-list');
+  if (!list) return;
+  try {
+    const query = document.querySelector('#admin-user-search')?.value.trim() || '';
+    const users = await callEndpoint('getAdminUsers', { query });
+    if (!Array.isArray(users) || !users.length) {
+      list.innerHTML = '<div class="empty-state">No matching accounts found.</div>';
+      return;
+    }
+    list.innerHTML = users.map(item =>
+      '<button type="button" class="admin-user-row" data-admin-user-id="' + escapeHTML(item.id) + '"><span class="admin-user-avatar">' + escapeHTML((item.full_name || item.email || 'U').charAt(0).toUpperCase()) + '</span><span><strong>' + escapeHTML(item.full_name || 'MRLEO DIGITAL User') + '</strong><small>' + escapeHTML(item.email || 'No email') + '</small></span><i>›</i></button>'
+    ).join('');
+    list.querySelectorAll('[data-admin-user-id]').forEach(button => button.addEventListener('click', () => loadAdminUserDetails(button.dataset.adminUserId)));
+  } catch {
+    list.innerHTML = '<div class="empty-state">User directory temporarily unavailable.</div>';
+  }
+}
+async function loadAdminUserDetails(userId) {
+  const panel = document.querySelector('#admin-user-details');
+  if (!panel) return;
+  panel.hidden = false;
+  panel.innerHTML = '<div class="loading">Loading account activity…</div>';
+  try {
+    const data = await callEndpoint('getAdminUserDetails', { user_id: userId });
+    const profile = data.profile || {};
+    const transactions = data.transactions || [];
+    const numbers = data.assigned_numbers || [];
+    const withdrawals = data.withdrawals || [];
+    panel.innerHTML = '<div class="admin-user-detail-heading"><div><p class="eyebrow">ACCOUNT OVERVIEW</p><h3>' + escapeHTML(profile.full_name || 'MRLEO DIGITAL User') + '</h3><small>' + escapeHTML(profile.email || '') + '</small></div><button type="button" id="close-admin-user-details">Close</button></div><div class="admin-user-stats"><article><small>WALLET BALANCE</small><strong>' + formatNaira(data.balance) + '</strong></article><article><small>OTP REWARDS</small><strong>' + Number(data.otp_count || 0).toLocaleString() + '</strong></article><article><small>NUMBERS ASSIGNED</small><strong>' + numbers.length.toLocaleString() + '</strong></article></div><h4>Recent wallet activity</h4>' + (transactions.length ? transactions.map(row => '<div class="admin-user-line"><span>' + escapeHTML(row.reason || 'Wallet activity') + '<small>' + escapeHTML(row.number || new Date(row.created_at).toLocaleString()) + '</small></span><strong>' + (Number(row.amount) >= 0 ? '+' : '−') + formatNaira(Math.abs(Number(row.amount))) + '</strong></div>').join('') : '<p class="empty-state">No wallet activity.</p>') + '<h4>Assigned numbers</h4>' + (numbers.length ? numbers.map(row => '<div class="admin-user-line"><span>' + escapeHTML(row.number) + '<small>' + escapeHTML(row.range || '') + '</small></span><small>' + escapeHTML(new Date(row.created_at).toLocaleString()) + '</small></div>').join('') : '<p class="empty-state">No assigned numbers.</p>') + '<h4>Withdrawal history</h4>' + (withdrawals.length ? withdrawals.map(row => '<div class="admin-user-line"><span>' + escapeHTML(formatNaira(row.amount)) + '<small>' + escapeHTML(new Date(row.created_at).toLocaleString()) + '</small></span><b class="withdrawal-status status-' + escapeHTML(row.status) + '">' + escapeHTML(row.status.toUpperCase()) + '</b></div>').join('') : '<p class="empty-state">No withdrawals.</p>');
+    document.querySelector('#close-admin-user-details')?.addEventListener('click', () => { panel.hidden = true; panel.innerHTML = ''; });
+  } catch {
+    panel.innerHTML = '<div class="empty-state">Unable to load this account. Please try again.</div>';
+  }
+}
+function applyRadarFilters() {
+  const query = (document.querySelector('#radar-search')?.value || '').trim().toLowerCase();
+  const service = (document.querySelector('#radar-service-filter')?.value || '').toLowerCase();
+  const country = (document.querySelector('#radar-country-filter')?.value || '').toLowerCase();
+  document.querySelectorAll('#feed .radar-event').forEach(card => {
+    const matchesText = !query || card.textContent.toLowerCase().includes(query);
+    const matchesService = !service || card.dataset.service === service;
+    const matchesCountry = !country || card.dataset.country === country;
+    card.hidden = !(matchesText && matchesService && matchesCountry);
+  });
+}
 
 function showScreen(name) {
   document.querySelectorAll('[data-screen]').forEach(screen => { const isActive = screen.dataset.screen === name; screen.hidden = !isActive; screen.style.display = isActive ? 'block' : 'none'; screen.classList.toggle('active', isActive); });

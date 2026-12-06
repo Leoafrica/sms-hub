@@ -1767,3 +1767,16 @@ main > .screen[hidden] { display: none !important; }
   #screen-radar .radar-ranking-symbol{width:23px;height:23px}
   #screen-radar .radar-ranking-row em{grid-column:3}
 }
+
+
+/* Keep the account profile visible in the mobile header */
+@media(max-width:420px){
+  .topbar-actions .status{display:flex!important;align-items:center;justify-content:flex-end;min-width:0}
+  .topbar-actions .profile-open{max-width: min(58vw, 230px);gap:7px}
+  .topbar-actions .profile-top-details{display:flex;flex-direction:column;min-width:0;max-width:calc(58vw - 48px)}
+  .topbar-actions .profile-top-details strong,
+  .topbar-actions .profile-top-details small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .topbar-actions .profile-top-details strong{font-size:11px}
+  .topbar-actions .profile-top-details small{font-size:9px}
+  .topbar-actions .profile-avatar{width:34px;height:34px;flex:0 0 34px}
+}

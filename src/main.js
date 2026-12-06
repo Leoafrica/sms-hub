@@ -1280,7 +1280,7 @@ async function initializeDashboard(user = null) {
         ${username ? '' : `<div class="profile-customize" id="username-claim-box"><label for="profile-username-claim">Claim your username</label><input id="profile-username-claim" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocapitalize="none" autocomplete="username" placeholder="e.g. mrleo123"><small>3–20 characters. Letters, numbers and underscores only. Once claimed, it cannot be changed.</small><button id="claim-profile-username" class="primary-action" type="button">Claim username</button><small id="username-claim-status"></small></div>`}
         ${savedFullName ? `<div class="profile-customize"><label>Display name</label><strong>${escapeHTML(savedFullName)}</strong><small>This display name is permanent and cannot be changed.</small></div>` : `<div class="profile-customize" id="profile-name-claim-box"><label for="profile-name-edit">Choose your display name</label><input id="profile-name-edit" maxlength="80" minlength="2" value="${escapeHTML(displayName === "Your profile" ? "" : displayName)}"><button id="save-profile-name" class="primary-action" type="button">Save display name</button><small id="profile-name-status">You can save your display name once. It cannot be edited later.</small></div>`}
         <div class="profile-customize"><label for="profile-language">App language</label><select id="profile-language"><option value="en">English</option><option value="pidgin">Nigerian Pidgin</option><option value="bn">বাংলা (Bangla)</option><option value="id">Bahasa Indonesia</option><option value="hi">हिन्दी (Hindi)</option><option value="ur">اردو (Urdu)</option></select><small id="language-status">Language preference is saved on this device.</small></div>
-        <div class="profile-country"><label for="profile-country">Country</label><select id="profile-country"><option value="">Select country</option><option value="NG" ${countryCode === 'NG' ? 'selected' : ''}>Nigeria</option><option value="US" ${countryCode === 'US' ? 'selected' : ''}>United States</option><option value="GB" ${countryCode === 'GB' ? 'selected' : ''}>United Kingdom</option><option value="GH" ${countryCode === 'GH' ? 'selected' : ''}>Ghana</option><option value="ZA" ${countryCode === 'ZA' ? 'selected' : ''}>South Africa</option><option value="BD" ${countryCode === 'BD' ? 'selected' : ''}>Bangladesh</option><option value="ID" ${countryCode === 'ID' ? 'selected' : ''}>Indonesia</option><option value="IN" ${countryCode === 'IN' ? 'selected' : ''}>India</option><option value="PK" ${countryCode === 'PK' ? 'selected' : ''}>Pakistan</option><option value="OTHER" ${countryCode && !['NG','US','GB','GH','ZA'].includes(countryCode) ? 'selected' : ''}>Other</option></select><button id="save-country" class="primary-action" type="button">Save country</button><small id="country-save-message"></small></div>
+        ${countryCode ? `<div class="profile-country"><label>Country</label><strong>${escapeHTML(({NG:"Nigeria",US:"United States",GB:"United Kingdom",GH:"Ghana",ZA:"South Africa",BD:"Bangladesh",ID:"Indonesia",IN:"India",PK:"Pakistan",XX:"Other"})[countryCode] || countryCode)}</strong><small>This country selection is permanent and cannot be changed.</small></div>` : `<div class="profile-country"><label for="profile-country">Choose your country</label><select id="profile-country"><option value="">Select country</option><option value="NG">Nigeria</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="GH">Ghana</option><option value="ZA">South Africa</option><option value="BD">Bangladesh</option><option value="ID">Indonesia</option><option value="IN">India</option><option value="PK">Pakistan</option><option value="OTHER">Other</option></select><button id="save-country" class="primary-action" type="button">Save country</button><small id="country-save-message">You can save your country once. It cannot be changed later.</small></div>`}
       </section>
     `;
 
@@ -1323,14 +1323,19 @@ async function initializeDashboard(user = null) {
         document.querySelector('#username-claim-box').outerHTML = '<div class="profile-detail-row"><small>USERNAME</small><strong>@' + escapeHTML(username) + '</strong><small>This username is permanent and cannot be changed.</small></div>';
       });
     }
-    document.querySelector('#save-country').addEventListener('click', async () => {
+    if (!countryCode) { document.querySelector('#save-country').addEventListener('click', async () => {
       const selected = document.querySelector('#profile-country').value;
+      const button = document.querySelector('#save-country');
       const msg = document.querySelector('#country-save-message');
       if (!selected) { msg.textContent = 'Please select your country.'; return; }
       const code = selected === 'OTHER' ? 'XX' : selected;
-      const { error } = await supabase.from('profiles').update({ country_code: code }).eq('id', user.id);
-      msg.textContent = error ? 'Unable to save country. Try again.' : 'Country saved.';
-    });
+      button.disabled = true; button.textContent = 'Saving...';
+      const { data, error } = await supabase.from('profiles').update({ country_code: code }).eq('id', user.id).select('country_code').maybeSingle();
+      if (error || !data?.country_code) { msg.textContent = error?.code === '23514' ? 'Country is already permanent.' : 'Unable to save country. Refresh and try again.'; button.disabled = false; button.textContent = 'Save country'; return; }
+      countryCode = data.country_code;
+      const countryName = ({NG:'Nigeria',US:'United States',GB:'United Kingdom',GH:'Ghana',ZA:'South Africa',BD:'Bangladesh',ID:'Indonesia',IN:'India',PK:'Pakistan',XX:'Other'})[countryCode] || countryCode;
+      document.querySelector('.profile-country').outerHTML = '<div class="profile-country"><label>Country</label><strong>'+escapeHTML(countryName)+'</strong><small>This country selection is permanent and cannot be changed.</small></div>';
+    }); }
     await loadAdminDashboard();
     await refreshAnnouncementDot();
     if (announcementTimer) clearInterval(announcementTimer);

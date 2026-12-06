@@ -1255,7 +1255,7 @@ async function initializeDashboard(user = null) {
     document.querySelector('#profile-open').addEventListener('click', () => showScreen('profile'));
     document.querySelector('#profile-details').innerHTML = `
       <div class="profile-detail-row"><small>FULL NAME</small><strong id="profile-name-display">${escapeHTML(displayName)}</strong></div>
-      <div class="profile-detail-row"><small>USERNAME</small><strong>${escapeHTML(username ? `@${username}` : 'Not set')}</strong></div>
+      ${username ? `<div class="profile-detail-row"><small>USERNAME</small><strong>@${escapeHTML(username)}</strong><small>This username is permanent and cannot be changed.</small></div>` : `<div class="profile-customize" id="username-claim-box"><label for="profile-username-claim">Claim your username</label><input id="profile-username-claim" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocapitalize="none" autocomplete="username" placeholder="e.g. mrleo123"><small>3–20 characters. Letters, numbers and underscores only. Once claimed, it cannot be changed.</small><button id="claim-profile-username" class="primary-action" type="button">Claim username</button><small id="username-claim-status"></small></div>`}
       <div class="profile-customize"><label for="profile-name-edit">Change display name</label><input id="profile-name-edit" maxlength="80" minlength="2" value="${escapeHTML(displayName)}"><button id="save-profile-name" class="primary-action" type="button">Save profile</button><small id="profile-name-status"></small></div>
       <div class="profile-detail-row"><small>EMAIL ADDRESS</small><strong>${escapeHTML(user.email || '')}</strong></div>
       <div class="profile-detail-row"><small>PHONE NUMBER</small><strong>${escapeHTML(phoneNumber || 'Not added')}</strong></div>
@@ -1265,6 +1265,43 @@ async function initializeDashboard(user = null) {
     `;
     const languageSelect=document.querySelector('#profile-language');languageSelect.value=localStorage.getItem('mrleo-language')||'en';languageSelect.addEventListener('change',()=>{localStorage.setItem('mrleo-language',languageSelect.value);applyLanguage();});applyLanguage();
     document.querySelector('#save-profile-name').addEventListener('click',async()=>{const value=document.querySelector('#profile-name-edit').value.trim(),msg=document.querySelector('#profile-name-status');if(value.length<2){msg.textContent='Name must be at least 2 characters.';return;}const {error}=await supabase.from('profiles').update({full_name:value}).eq('id',user.id);if(error){msg.textContent='Unable to save name.';return;}document.querySelector('#profile-name-display').textContent=value;document.querySelector('.profile-top-details strong').textContent=value;document.querySelector('.profile-avatar').textContent=value.charAt(0).toUpperCase();msg.textContent='Profile updated.';});
+    if (!username) {
+      document.querySelector('#claim-profile-username').addEventListener('click', async () => {
+        const input = document.querySelector('#profile-username-claim');
+        const button = document.querySelector('#claim-profile-username');
+        const msg = document.querySelector('#username-claim-status');
+        const value = input.value.trim().toLowerCase();
+        if (!/^[a-z0-9_]{3,20}$/.test(value)) {
+          msg.textContent = 'Use 3–20 letters, numbers or underscores.';
+          return;
+        }
+        button.disabled = true;
+        button.textContent = 'Claiming...';
+        const { data, error } = await supabase
+          .from('profiles')
+          .update({ username: value })
+          .eq('id', user.id)
+          .is('username', null)
+          .select('username')
+          .maybeSingle();
+        if (error) {
+          msg.textContent = error.code === '23505'
+            ? 'That username is already taken. Try another one.'
+            : (error.message?.includes('cannot be changed') ? error.message : 'Unable to claim username. Please try again.');
+          button.disabled = false;
+          button.textContent = 'Claim username';
+          return;
+        }
+        if (!data?.username) {
+          msg.textContent = 'Username was not saved. Refresh your profile and try again.';
+          button.disabled = false;
+          button.textContent = 'Claim username';
+          return;
+        }
+        username = data.username;
+        document.querySelector('#username-claim-box').outerHTML = '<div class="profile-detail-row"><small>USERNAME</small><strong>@' + escapeHTML(username) + '</strong><small>This username is permanent and cannot be changed.</small></div>';
+      });
+    }
     document.querySelector('#save-country').addEventListener('click', async () => {
       const selected = document.querySelector('#profile-country').value;
       const msg = document.querySelector('#country-save-message');

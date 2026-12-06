@@ -291,3 +291,25 @@ footer p{font-size:10px}
 #country-range-title{margin:15px 0}
 .dark-theme .country-directory-card{background:var(--ml-card);border-color:var(--ml-line)}
 @media(max-width:700px){.country-directory-list{grid-template-columns:minmax(0,1fr);gap:9px}.country-directory-card{min-height:70px}}
+
+
+/* MRLEO-owned activity feed */
+.site-feed-panel{max-width:900px;margin-inline:auto}
+.site-feed-status{display:flex;align-items:center;gap:9px;margin:-5px 0 16px;color:var(--ml-muted);font-size:11px;font-weight:750}
+.site-feed-live-dot{width:8px;height:8px;border-radius:50%;background:#18a76b;box-shadow:0 0 0 4px #e7f6ed}
+.site-feed-search{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 14px;border:1px solid var(--ml-line);border-radius:13px;background:#f9fbfa;color:var(--ml-muted)}
+.site-feed-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--ml-ink);font-size:12px}
+.site-feed-list{display:grid;gap:10px;margin-top:16px}
+.site-feed-event{display:flex;align-items:center;gap:13px;padding:15px;border:1px solid var(--ml-line);border-radius:15px;background:var(--ml-card)}
+.site-feed-event-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:var(--ml-green-soft);color:var(--ml-green);font-size:15px;font-weight:900}
+.site-feed-event-icon img{width:22px;height:22px;object-fit:contain}
+.site-feed-event-main{flex:1;min-width:0}
+.site-feed-event-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.site-feed-event-title strong{font-size:13px;font-weight:850}
+.site-feed-event-state{padding:5px 8px;border-radius:999px;font-size:9px;font-weight:850;white-space:nowrap}
+.site-feed-event-state.is-assigned{background:#eef3ff;color:#4562a4}
+.site-feed-event-state.is-otp{background:#e8f7ee;color:#08784d}
+.site-feed-event-meta{display:flex;flex-wrap:wrap;gap:12px;margin-top:7px;color:var(--ml-muted);font-size:11px}
+.site-feed-event-main>small{display:block;margin-top:6px;color:var(--ml-muted);font-size:10px}
+.site-feed-privacy{margin:17px 0 0;color:var(--ml-muted);font-size:10px;line-height:1.6}
+@media(max-width:600px){.site-feed-event{padding:12px;gap:10px}.site-feed-event-title{align-items:flex-start;flex-direction:column;gap:6px}.site-feed-event-icon{flex-basis:38px;width:38px;height:38px}.site-feed-event-meta{gap:7px}}

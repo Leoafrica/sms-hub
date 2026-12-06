@@ -947,8 +947,38 @@ async function loadAdminUserDetails(userId) {
     const transactions = data.transactions || [];
     const numbers = data.assigned_numbers || [];
     const withdrawals = data.withdrawals || [];
-    panel.innerHTML = '<div class="admin-user-detail-heading"><div><p class="eyebrow">ACCOUNT OVERVIEW</p><h3>' + escapeHTML(profile.full_name || 'MRLEO DIGITAL User') + '</h3><small>' + escapeHTML(profile.email || '') + '</small></div><button type="button" id="close-admin-user-details">Close</button></div><div class="admin-user-stats"><article><small>WALLET BALANCE</small><strong>' + formatNaira(data.balance) + '</strong></article><article><small>OTP REWARDS</small><strong>' + Number(data.otp_count || 0).toLocaleString() + '</strong></article><article><small>NUMBERS ASSIGNED</small><strong>' + numbers.length.toLocaleString() + '</strong></article></div><h4>Recent wallet activity</h4>' + (transactions.length ? transactions.map(row => '<div class="admin-user-line"><span>' + escapeHTML(row.reason || 'Wallet activity') + '<small>' + escapeHTML(row.number || new Date(row.created_at).toLocaleString()) + '</small></span><strong>' + (Number(row.amount) >= 0 ? '+' : '−') + formatNaira(Math.abs(Number(row.amount))) + '</strong></div>').join('') : '<p class="empty-state">No wallet activity.</p>') + '<h4>Assigned numbers</h4>' + (numbers.length ? numbers.map(row => '<div class="admin-user-line"><span>' + escapeHTML(row.number) + '<small>' + escapeHTML(row.range || '') + '</small></span><small>' + escapeHTML(new Date(row.created_at).toLocaleString()) + '</small></div>').join('') : '<p class="empty-state">No assigned numbers.</p>') + '<h4>Withdrawal history</h4>' + (withdrawals.length ? withdrawals.map(row => '<div class="admin-user-line"><span>' + escapeHTML(formatNaira(row.amount)) + '<small>' + escapeHTML(new Date(row.created_at).toLocaleString()) + '</small></span><b class="withdrawal-status status-' + escapeHTML(row.status) + '">' + escapeHTML(row.status.toUpperCase()) + '</b></div>').join('') : '<p class="empty-state">No withdrawals.</p>');
+    const suspended = Boolean(data.auth_status?.banned_until && new Date(data.auth_status.banned_until).getTime() > Date.now());
+    panel.innerHTML = '<div class="admin-user-detail-heading"><div><p class="eyebrow">ACCOUNT OVERVIEW</p><h3>' + escapeHTML(profile.full_name || 'MRLEO DIGITAL User') + '</h3><small>' + escapeHTML(profile.email || '') + '</small></div><button type="button" id="close-admin-user-details">Close</button></div><div class="admin-user-stats"><article><small>WALLET BALANCE</small><strong>' + formatNaira(data.balance) + '</strong></article><article><small>OTP REWARDS</small><strong>' + Number(data.otp_count || 0).toLocaleString() + '</strong></article><article><small>NUMBERS ASSIGNED</small><strong>' + numbers.length.toLocaleString() + '</strong></article></div><section class="admin-account-controls"><div><p class="eyebrow">ACCOUNT SECURITY</p><h4>Admin controls</h4><p>Passwords are never readable. Set a new password or suspend/reactivate this account.</p></div><form id="admin-reset-password-form" class="admin-password-form"><label>New password<input id="admin-new-password" type="password" minlength="10" maxlength="72" autocomplete="new-password" placeholder="At least 10 characters" required></label><label>Confirm password<input id="admin-confirm-password" type="password" minlength="10" maxlength="72" autocomplete="new-password" placeholder="Confirm new password" required></label><button class="primary-action" type="submit">Set new password</button><small id="admin-password-result" role="status"></small></form><button type="button" class="admin-ban-button" id="admin-toggle-suspension" data-suspended="' + String(suspended) + '">' + (suspended ? 'Reactivate account' : 'Suspend account') + '</button><small id="admin-account-action-result" role="status"></small></section><h4>Recent wallet activity</h4>' + (transactions.length ? transactions.map(row => '<div class="admin-user-line"><span>' + escapeHTML(row.reason || 'Wallet activity') + '<small>' + escapeHTML(row.number || new Date(row.created_at).toLocaleString()) + '</small></span><strong>' + (Number(row.amount) >= 0 ? '+' : '−') + formatNaira(Math.abs(Number(row.amount))) + '</strong></div>').join('') : '<p class="empty-state">No wallet activity.</p>') + '<h4>Assigned numbers</h4>' + (numbers.length ? numbers.map(row => '<div class="admin-user-line"><span>' + escapeHTML(row.number) + '<small>' + escapeHTML(row.range || '') + '</small></span><small>' + escapeHTML(new Date(row.created_at).toLocaleString()) + '</small></div>').join('') : '<p class="empty-state">No assigned numbers.</p>') + '<h4>Withdrawal history</h4>' + (withdrawals.length ? withdrawals.map(row => '<div class="admin-user-line"><span>' + escapeHTML(formatNaira(row.amount)) + '<small>' + escapeHTML(new Date(row.created_at).toLocaleString()) + '</small></span><b class="withdrawal-status status-' + escapeHTML(row.status) + '">' + escapeHTML(row.status.toUpperCase()) + '</b></div>').join('') : '<p class="empty-state">No withdrawals.</p>');
     document.querySelector('#close-admin-user-details')?.addEventListener('click', () => { panel.hidden = true; panel.innerHTML = ''; });
+    document.querySelector('#admin-reset-password-form')?.addEventListener('submit', async event => {
+      event.preventDefault();
+      const password = document.querySelector('#admin-new-password').value;
+      const confirm = document.querySelector('#admin-confirm-password').value;
+      const status = document.querySelector('#admin-password-result');
+      if (password.length < 10 || password !== confirm) { status.textContent = 'Use at least 10 characters and make both passwords match.'; return; }
+      const submit = event.currentTarget.querySelector('button[type="submit"]');
+      submit.disabled = true; status.textContent = 'Updating password…';
+      try {
+        await callEndpoint('adminResetUserPassword', { user_id: userId, new_password: password });
+        event.currentTarget.reset();
+        status.textContent = 'Password updated successfully.';
+      } catch (error) { status.textContent = error?.message || 'Could not update password.'; }
+      finally { submit.disabled = false; }
+    });
+    document.querySelector('#admin-toggle-suspension')?.addEventListener('click', async event => {
+      const button = event.currentTarget;
+      const result = document.querySelector('#admin-account-action-result');
+      const suspend = button.dataset.suspended !== 'true';
+      if (!confirm(suspend ? 'Suspend this account? The user will not be able to sign in.' : 'Reactivate this account?')) return;
+      button.disabled = true; result.textContent = 'Updating account status…';
+      try {
+        const response = await callEndpoint('adminSetUserSuspension', { user_id: userId, suspended: suspend });
+        button.dataset.suspended = String(Boolean(response.suspended));
+        button.textContent = response.suspended ? 'Reactivate account' : 'Suspend account';
+        result.textContent = response.suspended ? 'Account suspended.' : 'Account reactivated.';
+      } catch (error) { result.textContent = error?.message || 'Could not update account status.'; }
+      finally { button.disabled = false; }
+    });
   } catch {
     panel.innerHTML = '<div class="empty-state">Unable to load this account. Please try again.</div>';
   }

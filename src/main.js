@@ -19,7 +19,29 @@ document.querySelector('#app').innerHTML = `
     <div class="topbar-actions"><div class="status"><span></span> System online</div></div>
   </header>
 
-  <nav id="side-menu" class="side-menu" aria-hidden="true"><div class="menu-brand"><img src="/mrleo-logo.svg" alt="MRLEO DIGITAL"><div><strong>MRLEO DIGITAL</strong><small>Connect · Access · Grow</small></div></div><div class="menu-heading"><strong>MAIN MENU</strong><button id="menu-close" aria-label="Close menu">×</button></div><button class="menu-link active" data-go="home" data-icon="home">Home</button><button class="menu-link" data-go="numbers" data-icon="numbers">Available Numbers</button><button class="menu-link" data-go="country" data-icon="country">Country</button><button class="menu-link" data-go="get-number" data-icon="numbers">Get Number</button><button class="menu-link" data-go="profile" data-icon="user">My Account</button><button class="menu-link" data-go="developer-api" data-icon="code">Developer API</button><button class="menu-link" data-go="radar" data-icon="radar">Live radar</button><button class="menu-link" data-go="withdrawals" data-icon="withdraw">Withdraw</button><button class="menu-link" data-go="notifications" data-icon="bell">Notifications<span id="notification-dot" class="notification-dot" hidden aria-label="Unread notifications"></span></button><a class="menu-link" href="https://t.me/LEOOTPNUMBER" target="_blank" rel="noopener noreferrer" data-icon="support">Support</a><button class="menu-link" data-go="settings" data-icon="settings">Settings</button><button class="menu-link" data-go="security" data-icon="shield">Security Centre</button><div class="menu-divider"></div><div class="menu-heading menu-heading-secondary"><strong>MORE</strong></div><button class="menu-link" data-go="top-users" data-icon="ranking">Top Users</button><button class="menu-link" data-go="announcements" data-icon="updates">Announcements<span id="announcement-dot" class="notification-dot" hidden aria-label="Unread announcements"></span></button><button class="menu-link" data-go="admin" data-icon="admin" id="admin-menu-link" hidden>Admin Panel</button><button class="menu-link menu-signout" id="menu-signout" data-icon="signout">Sign Out</button></nav><div id="menu-backdrop" class="menu-backdrop"></div>
+  <nav id="side-menu" class="side-menu" aria-hidden="true">
+    <div class="menu-brand"><img src="/mrleo-logo.svg" alt="MRLEO DIGITAL"><div><strong>MRLEO DIGITAL</strong><small>Connect · Access · Grow</small></div></div>
+    <div class="menu-heading"><strong>MAIN</strong><button id="menu-close" aria-label="Close menu">×</button></div>
+    <button class="menu-link active" data-go="home" data-icon="home">Home</button>
+    <button class="menu-link" data-go="numbers" data-icon="numbers">Available Numbers</button>
+    <button class="menu-link" data-go="country" data-icon="country">Country</button>
+    <button class="menu-link" data-go="get-number" data-icon="numbers">Get Number</button>
+    <div class="menu-heading"><strong>ACCOUNT</strong></div>
+    <button class="menu-link" data-go="profile" data-icon="user">My Account</button>
+    <button class="menu-link" data-go="developer-api" data-icon="code">Developer API</button>
+    <button class="menu-link" data-go="radar" data-icon="radar">Live Radar</button>
+    <button class="menu-link" data-go="withdrawals" data-icon="withdraw">Withdraw</button>
+    <button class="menu-link" data-go="notifications" data-icon="bell">Notifications<span id="notification-dot" class="notification-dot" hidden aria-label="Unread notifications"></span></button>
+    <div class="menu-heading"><strong>MORE</strong></div>
+    <a class="menu-link" href="https://t.me/LEOOTPNUMBER" target="_blank" rel="noopener noreferrer" data-icon="support">Support</a>
+    <button class="menu-link" data-go="settings" data-icon="settings">Settings</button>
+    <button class="menu-link" data-go="security" data-icon="shield">Security Centre</button>
+    <div class="menu-divider"></div>
+    <button class="menu-link" data-go="top-users" data-icon="ranking">Top Users</button>
+    <button class="menu-link" data-go="announcements" data-icon="updates">Announcements<span id="announcement-dot" class="notification-dot" hidden aria-label="Unread announcements"></span></button>
+    <button class="menu-link" data-go="admin" data-icon="admin" id="admin-menu-link" hidden>Admin Panel</button>
+    <button class="menu-link menu-signout" id="menu-signout" data-icon="signout">Sign Out</button>
+  </nav><div id="menu-backdrop" class="menu-backdrop"></div>
   <nav class="mobile-bottom-nav" aria-label="Primary navigation">
     <button type="button" data-mobile-go="home" class="is-active"><span class="mobile-nav-icon">⌂</span><small>Home</small></button>
     <button type="button" data-mobile-go="numbers"><span class="mobile-nav-icon">▦</span><small>Numbers</small></button>

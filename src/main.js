@@ -248,6 +248,7 @@ let inboxTimer;
 let ordersTimer;
 let announcementTimer;
 let announcementUserKey = 'mrleo-announcements-guest';
+let lastInboxSignature = null;
 
 async function callEndpoint(name, input = {}) {
   if (!isTelegramWebApp) {
@@ -615,7 +616,7 @@ async function provisionNumber(range, button) {
     await loadInbox();
     await loadNumberOrders();
     clearInterval(inboxTimer);
-    inboxTimer = setInterval(loadInbox, 4000);
+    inboxTimer = setInterval(() => { if (!document.hidden) loadInbox(); }, 6000);
   } catch (error) {
     alert(error.message || 'Number unavailable. Please try again.');
   } finally {
@@ -666,7 +667,11 @@ async function loadInbox() {
 
   try {
     const messages = await callEndpoint('getInbox', { number: selectedNumber });
-    await loadWallet();
+    const signature = JSON.stringify(messages.map(message => [message.id || '', message.otp || '', message.created_at || '']));
+    if (signature !== lastInboxSignature) {
+      lastInboxSignature = signature;
+      await loadWallet();
+    }
     const container = document.querySelector('#messages');
     if (!container) return;
 
@@ -794,10 +799,25 @@ function showScreen(name) {
   document.querySelectorAll('.menu-link[data-go]').forEach(link => link.classList.toggle('active', link.dataset.go === name));
   closeMenu();
   window.scrollTo({ top: 0, behavior: 'smooth' });
-  if (name === 'radar') loadFeed();
+
+  if (rangesTimer) { clearInterval(rangesTimer); rangesTimer = null; }
+  if (feedTimer) { clearInterval(feedTimer); feedTimer = null; }
+  if (ordersTimer) { clearInterval(ordersTimer); ordersTimer = null; }
+  if (name !== 'numbers' && inboxTimer) { clearInterval(inboxTimer); inboxTimer = null; }
+
+  if (name === 'radar') {
+    loadFeed();
+    feedTimer = setInterval(() => { if (!document.hidden) loadFeed(); }, 30000);
+  }
   if (name === 'top-users') loadTopUsers();
-  if (name === 'numbers') { loadRanges(); loadNumberOrders(); }
-  if (name === 'withdrawals') loadWithdrawals();
+  if (name === 'numbers') {
+    loadRanges();
+    loadNumberOrders();
+    rangesTimer = setInterval(() => { if (!document.hidden) loadRanges(); }, 300000);
+    ordersTimer = setInterval(() => { if (!document.hidden) loadNumberOrders(); }, 30000);
+    if (selectedNumber && !inboxTimer) inboxTimer = setInterval(() => { if (!document.hidden) loadInbox(); }, 6000);
+  }
+  if (name === 'withdrawals') { loadWallet(); loadWithdrawals(); }
   if (name === 'admin') loadAdminDashboard();
   if (name === 'announcements') loadAnnouncements();
   if (name === 'developer-api') loadDeveloperAccess();
@@ -1003,15 +1023,7 @@ async function initializeDashboard(user = null) {
     announcementTimer = setInterval(refreshAnnouncementDot, 30000);
   }
 
-  loadRanges();
-  loadFeed();
-  loadWallet();
-
-  rangesTimer = setInterval(loadRanges, 180000);
-  feedTimer = setInterval(loadFeed, 7000);
-  loadNumberOrders();
-  if (ordersTimer) clearInterval(ordersTimer);
-  ordersTimer = setInterval(loadNumberOrders, 15000);
+  // Load data only when its screen is opened, instead of hitting every service at startup.
   setInterval(updateOrderCountdowns, 1000);
 }
 

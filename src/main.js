@@ -1,4 +1,5 @@
 import './style.css';
+import './design-refresh.css';
 import { startWebAuth } from './web-auth.js';
 import { supabase } from './supabase.js';
 

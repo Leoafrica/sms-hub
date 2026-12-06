@@ -544,7 +544,8 @@ function getServiceLabel(key) {
     tg: 'Telegram', telegram: 'Telegram',
     ig: 'Instagram', insta: 'Instagram', instagram: 'Instagram',
     wechat: 'WeChat', wx: 'WeChat',
-    imo: 'imo'
+    imo: 'imo',
+    x: 'X', twitter: 'X', tw: 'X', xcom: 'X'
   };
   if (aliases[normalized]) return aliases[normalized];
   if (normalized.includes('instagram')) return 'Instagram';
@@ -559,7 +560,8 @@ function getServiceIcon(label) {
     instagram: 'https://cdn.simpleicons.org/instagram/E4405F',
     telegram: 'https://cdn.simpleicons.org/telegram/26A5E4',
     wechat: 'https://cdn.simpleicons.org/wechat/07C160',
-    imo: 'https://api.iconify.design/token/imo.svg?color=%2333A9FF'
+    imo: 'https://api.iconify.design/token/imo.svg?color=%2333A9FF',
+    x: 'https://cdn.simpleicons.org/x/000000'
   };
   const key = Object.keys(icons).find(app => name.includes(app));
   return key ? icons[key] : '';
@@ -568,8 +570,8 @@ function getServiceIcon(label) {
 function getFavouriteApps(){try{return JSON.parse(localStorage.getItem('mrleo-favourite-apps')||'[]')}catch{return []}}
 function renderServicePicker() {
   const picker = document.querySelector('#service-picker');
-  const allowedServices = new Set(['Facebook', 'WhatsApp', 'TikTok', 'Instagram', 'Telegram', 'WeChat', 'imo']);
-  const services = ['Facebook', 'WhatsApp', 'TikTok', 'Instagram', 'Telegram', 'WeChat', 'imo'].filter(label => allowedServices.has(label));
+  const allowedServices = new Set(['Facebook', 'WhatsApp', 'TikTok', 'Instagram', 'Telegram', 'WeChat', 'imo', 'X']);
+  const services = ['Facebook', 'WhatsApp', 'TikTok', 'Instagram', 'Telegram', 'WeChat', 'imo', 'X'].filter(label => allowedServices.has(label));
   if (!services.length) {
     picker.innerHTML = '<div class="empty-state">No supported apps have available numbers right now.</div>';
     return;

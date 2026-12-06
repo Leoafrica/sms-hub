@@ -1870,3 +1870,18 @@ main > .screen[hidden] { display: none !important; }
 .dark-theme .radar-vbar-track{background:#293a51}
 .dark-theme .radar-vbar-symbol{background:#263d57}
 @media(max-width:420px){.radar-highlights{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.radar-highlight{padding:11px 7px}.radar-vbar-chart{gap:4px;min-height:180px}.radar-vbar-column{height:176px;gap:4px}.radar-vbar-track{width:min(100%,31px);height:95px}.radar-vbar-count{font-size:8px}.radar-vbar-name{font-size:8px}.radar-vbar-symbol{width:20px;height:20px;font-size:14px}}
+
+
+/* Mobile sidebar opens from the left, matching the left-side menu button */
+@media(max-width:899px){
+  .side-menu{
+    left:0!important;
+    right:auto!important;
+    border-right:1px solid rgba(57,130,255,.45)!important;
+    border-left:0!important;
+    border-radius:0 18px 18px 0!important;
+    box-shadow:12px 0 35px rgba(4,18,44,.14)!important;
+    transform:translateX(-110%)!important;
+  }
+  .side-menu.open{transform:translateX(0)!important}
+}

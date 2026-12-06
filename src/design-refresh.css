@@ -161,3 +161,6 @@ footer strong { color: #53665b; letter-spacing: .5px; }
 .dark-theme .menu-link { color: #b8c9bd; }
 .dark-theme .menu-link.active { background: #203b2d; color: #9ce0b8; }
 .dark-theme .number-stat-total, .dark-theme .number-stat-success, .dark-theme .number-stat-failed, .dark-theme .number-stat-pending { box-shadow: none; }
+
+/* Keep the home dashboard compact: remove the welcome banner. */
+.welcome { display: none !important; }

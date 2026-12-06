@@ -849,19 +849,26 @@ async function loadAdminAnalytics() {
 }
 async function loadAdminDashboard() {
   try {
-    const [rows, analytics] = await Promise.all([callEndpoint('getAdminWithdrawals'), callEndpoint('getAdminAnalytics')]);
-    if (!Array.isArray(rows) || !analytics || typeof analytics !== 'object') throw new Error('Admin access unavailable');
+    const rows = await callEndpoint('getAdminWithdrawals');
+    if (!Array.isArray(rows)) throw new Error('Admin access unavailable');
     document.querySelector('#admin-menu-link').hidden = false;
     document.querySelector('#announcement-admin').hidden = false;
     document.querySelector('#withdrawal-admin-panel').hidden = false;
-    document.querySelector('#admin-analytics-panel').hidden = false;
     document.querySelector('#admin-access-status').textContent = 'Secure admin access verified';
     document.querySelector('#admin-pending-count').textContent = rows.filter(row => row.status === 'pending').length;
     document.querySelector('#admin-review-count').textContent = rows.length;
     renderAdminWithdrawals(rows);
-    const fields = { users: 'analytics-users', assigned_numbers: 'analytics-numbers', otp_events: 'analytics-otps', pending_withdrawals: 'analytics-pending', approved_withdrawals: 'analytics-approved', paid_withdrawals: 'analytics-paid', active_announcements: 'analytics-announcements' };
-    Object.entries(fields).forEach(([key, id]) => { const node = document.getElementById(id); if (node) node.textContent = Number(analytics[key] || 0).toLocaleString(); });
-    document.querySelector('#analytics-updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
+    try {
+      const analytics = await callEndpoint('getAdminAnalytics');
+      if (!analytics || typeof analytics !== 'object') throw new Error('Analytics unavailable');
+      document.querySelector('#admin-analytics-panel').hidden = false;
+      const fields = { users: 'analytics-users', assigned_numbers: 'analytics-numbers', otp_events: 'analytics-otps', pending_withdrawals: 'analytics-pending', approved_withdrawals: 'analytics-approved', paid_withdrawals: 'analytics-paid', active_announcements: 'analytics-announcements' };
+      Object.entries(fields).forEach(([key, id]) => { const node = document.getElementById(id); if (node) node.textContent = Number(analytics[key] || 0).toLocaleString(); });
+      document.querySelector('#analytics-updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
+    } catch {
+      document.querySelector('#admin-analytics-panel').hidden = true;
+      document.querySelector('#analytics-updated').textContent = 'Analytics temporarily unavailable.';
+    }
   } catch {
     document.querySelector('#admin-menu-link').hidden = true;
     document.querySelector('#announcement-admin').hidden = true;

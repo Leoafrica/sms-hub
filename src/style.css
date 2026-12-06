@@ -1826,3 +1826,20 @@ main > .screen[hidden] { display: none !important; }
 .dark-theme .profile-edit-section .profile-customize input,.dark-theme .profile-edit-section .profile-customize select,.dark-theme .profile-edit-section .profile-country select{border-color:#35445a;background:#101a2a;color:#e8eef8}
 .dark-theme .profile-edit-section .profile-customize,.dark-theme .profile-edit-section .profile-country{border-color:#30415a}
 @media(max-width:520px){.profile-identity-card{gap:11px;padding:16px}.profile-identity-avatar{width:52px;height:52px;flex-basis:52px;border-radius:16px;font-size:21px}.profile-identity-copy h3{font-size:16px}.profile-account-badge{padding:5px 7px;font-size:7px}.profile-section{padding:13px}.profile-info-grid{grid-template-columns:1fr}.profile-edit-section .primary-action{width:100%}}
+
+.admin-account-controls{margin:22px 0;padding:18px;border:1px solid #dce5f0;border-radius:15px;background:#f8faff;display:grid;gap:13px}
+.admin-account-controls h4{margin:3px 0 5px!important}
+.admin-account-controls p:not(.eyebrow){margin:0;color:#718198;font-size:12px;line-height:1.6}
+.admin-password-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.admin-password-form label{display:grid;gap:6px;color:#42536b;font-size:11px;font-weight:700}
+.admin-password-form input{width:100%;min-height:44px;padding:0 12px;border:1px solid #dce5f0;border-radius:10px;background:#fff;color:#243954;font:inherit;box-sizing:border-box}
+.admin-password-form button{justify-self:start;min-height:40px}
+.admin-password-form small{grid-column:1/-1;color:#60738d;font-size:11px}
+.admin-ban-button{justify-self:start;border:1px solid #d58a8a;border-radius:10px;background:#fff5f5;color:#a52c2c;padding:11px 15px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.admin-ban-button:disabled,.admin-password-form button:disabled{opacity:.6;cursor:wait}
+#admin-account-action-result{font-size:11px;color:#60738d}
+.dark-theme .admin-account-controls{border-color:#30415a;background:#1a2940}
+.dark-theme .admin-account-controls p:not(.eyebrow),.dark-theme .admin-password-form label{color:#afc0d7}
+.dark-theme .admin-password-form input{border-color:#35445a;background:#101a2a;color:#e8eef8}
+.dark-theme .admin-ban-button{background:#351f29;border-color:#70414b;color:#ffb7bf}
+@media(max-width:600px){.admin-password-form{grid-template-columns:1fr}.admin-password-form button{width:100%}}

@@ -30,6 +30,7 @@ document.querySelector('#app').innerHTML = `
     <button class="menu-link" data-go="profile" data-icon="user">My Account</button>
     <button class="menu-link" data-go="developer-api" data-icon="code">Developer API</button>
     <button class="menu-link" data-go="radar" data-icon="radar">Live Radar</button>
+    <button class="menu-link" data-go="site-feed" data-icon="updates">Feed</button>
     <button class="menu-link" data-go="withdrawals" data-icon="withdraw">Withdraw</button>
     <button class="menu-link" data-go="notifications" data-icon="bell">Notifications<span id="notification-dot" class="notification-dot" hidden aria-label="Unread notifications"></span></button>
     <div class="menu-heading"><strong>MORE</strong></div>
@@ -179,6 +180,18 @@ document.querySelector('#app').innerHTML = `
     </section>
 
     </div>
+    <div class="screen" id="screen-site-feed" data-screen="site-feed" hidden>
+      <section class="panel site-feed-panel">
+        <div class="section-heading">
+          <div><p class="eyebrow">MRLEO DIGITAL · YOUR PLATFORM</p><h2>Feed</h2><small>Live activity happening on MRLEO DIGITAL itself.</small></div>
+          <button class="refresh" id="refresh-site-feed" type="button">Refresh</button>
+        </div>
+        <div class="site-feed-status"><span class="site-feed-live-dot"></span><span id="site-feed-updated">Connecting to MRLEO Feed…</span></div>
+        <label class="site-feed-search"><span>⌕</span><input id="site-feed-search" type="search" placeholder="Search service, country or activity…" aria-label="Search MRLEO Feed"></label>
+        <div id="site-feed-list" class="site-feed-list"><div class="loading">Loading MRLEO Feed…</div></div>
+        <p class="site-feed-privacy">Only masked numbers and activity status are shown. OTP codes and private SMS messages are never published here.</p>
+      </section>
+    </div>
     <div class="screen" id="screen-top-users" data-screen="top-users" hidden><section class="panel"><div class="section-heading"><div><p class="eyebrow">COMMUNITY</p><h2>Top Users</h2></div><span class="live-label">OTP RANKING</span></div><div id="top-users-list" class="feed-list"><div class="loading">Loading rankings...</div></div></section></div>
     <div class="screen" id="screen-announcements" data-screen="announcements" hidden><section class="panel"><div class="section-heading"><div><p class="eyebrow">UPDATES</p><h2>Announcements</h2></div><button class="refresh" id="refresh-announcements">Refresh</button></div><div id="announcement-admin" hidden class="announcement-compose"><input id="announcement-title" maxlength="100" placeholder="Announcement title"><textarea id="announcement-message" maxlength="2000" rows="3" placeholder="Write an update for users"></textarea><button id="publish-announcement" class="primary-action">Publish announcement</button><small id="announcement-status"></small></div><div id="announcements-list" class="feed-list"><div class="loading">Loading announcements...</div></div></section></div><div class="screen" id="screen-notifications" data-screen="notifications" hidden><section class="panel"><div class="section-heading"><div><p class="eyebrow">YOUR ACCOUNT</p><h2>Notifications</h2></div><button class="refresh" id="mark-notifications-read" type="button">Mark all read</button></div><div id="notifications-list" class="notification-list"><div class="loading">Loading notifications…</div></div></section></div>
     <div class="screen developer-screen" id="screen-developer-api" data-screen="developer-api" hidden>
@@ -324,6 +337,7 @@ let allRanges = [];
 let selectedService = '';
 let rangesTimer;
 let feedTimer;
+let siteFeedTimer;
 let inboxTimer;
 let ordersTimer;
 let announcementTimer;
@@ -1185,6 +1199,69 @@ async function loadAdminUserDetails(userId) {
     panel.innerHTML = '<div class="empty-state">Unable to load this account. Please try again.</div>';
   }
 }
+let siteFeedLoading = false;
+let siteFeedRows = [];
+
+async function loadSiteFeed() {
+  const list = document.querySelector('#site-feed-list');
+  const updated = document.querySelector('#site-feed-updated');
+  const refresh = document.querySelector('#refresh-site-feed');
+  if (!list || siteFeedLoading) return;
+  siteFeedLoading = true;
+  if (refresh) { refresh.disabled = true; refresh.textContent = 'Updating…'; }
+  try {
+    const [events, ranges] = await Promise.all([
+      callEndpoint('getSiteFeed'),
+      callEndpoint('getRanges')
+    ]);
+    const safeEvents = Array.isArray(events) ? events : [];
+    const safeRanges = Array.isArray(ranges) ? ranges : [];
+    const rangeMap = new Map();
+    safeRanges.forEach(item => {
+      const key = String(item.range || item.range_id || item.id || '').trim();
+      if (key) rangeMap.set(key, item);
+    });
+    siteFeedRows = safeEvents.map(event => {
+      const range = String(event.range || '');
+      const meta = rangeMap.get(range) || { range };
+      const service = getServiceLabel(getServiceKey(meta));
+      const country = getCountryFromRange(meta);
+      return { ...event, service, country, countryName: country.name || 'Unknown country' };
+    });
+    if (!siteFeedRows.length) {
+      list.innerHTML = '<div class="empty-state"><strong>Your MRLEO Feed is ready</strong><p>New number assignments and OTP-received events from this website will appear here.</p></div>';
+      if (updated) updated.textContent = 'Waiting for MRLEO activity';
+      return;
+    }
+    list.innerHTML = siteFeedRows.map(event => {
+      const isOtp = event.event_type === 'otp_received';
+      const title = isOtp ? 'OTP received' : 'Number assigned';
+      const icon = getServiceIcon(event.service);
+      const time = event.created_at ? new Date(event.created_at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+      return '<article class="site-feed-event">' +
+        '<span class="site-feed-event-icon">' + (icon ? '<img src="' + escapeHTML(icon) + '" alt="" loading="lazy">' : escapeHTML(event.service.charAt(0).toUpperCase())) + '</span>' +
+        '<div class="site-feed-event-main"><div class="site-feed-event-title"><strong>' + escapeHTML(event.service) + '</strong><span class="site-feed-event-state ' + (isOtp ? 'is-otp' : 'is-assigned') + '">' + title + '</span></div>' +
+        '<div class="site-feed-event-meta"><span>' + event.country.flag + ' ' + escapeHTML(event.countryName) + '</span><span>' + escapeHTML(event.masked_number || 'Number hidden') + '</span></div>' +
+        '<small>' + escapeHTML(time) + '</small></div></article>';
+    }).join('');
+    if (updated) updated.textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    applySiteFeedSearch();
+  } catch {
+    list.innerHTML = '<div class="empty-state"><strong>MRLEO Feed temporarily unavailable</strong><p>Please refresh in a moment.</p></div>';
+    if (updated) updated.textContent = 'Connection unavailable';
+  } finally {
+    siteFeedLoading = false;
+    if (refresh) { refresh.disabled = false; refresh.textContent = 'Refresh'; }
+  }
+}
+
+function applySiteFeedSearch() {
+  const query = (document.querySelector('#site-feed-search')?.value || '').trim().toLowerCase();
+  document.querySelectorAll('#site-feed-list .site-feed-event').forEach(card => {
+    card.hidden = !!query && !card.textContent.toLowerCase().includes(query);
+  });
+}
+
 function applyRadarFilters() {
   const query = (document.querySelector('#radar-search')?.value || '').trim().toLowerCase();
   const service = (document.querySelector('#radar-service-filter')?.value || '').toLowerCase();
@@ -1208,12 +1285,17 @@ function showScreen(name) {
 
   if (rangesTimer) { clearInterval(rangesTimer); rangesTimer = null; }
   if (feedTimer) { clearInterval(feedTimer); feedTimer = null; }
+  if (siteFeedTimer) { clearInterval(siteFeedTimer); siteFeedTimer = null; }
   if (ordersTimer) { clearInterval(ordersTimer); ordersTimer = null; }
   if (!['numbers', 'get-number'].includes(name) && inboxTimer) { clearInterval(inboxTimer); inboxTimer = null; }
 
   if (name === 'radar') {
     loadFeed();
     feedTimer = setInterval(() => { if (!document.hidden) loadFeed(); }, 30000);
+  }
+  if (name === 'site-feed') {
+    loadSiteFeed();
+    siteFeedTimer = setInterval(() => { if (!document.hidden) loadSiteFeed(); }, 15000);
   }
   if (name === 'top-users') loadTopUsers();
   if (name === 'notifications') loadNotifications();
@@ -1441,6 +1523,8 @@ async function initializeDashboard(user = null) {
   document.querySelector('#menu-close').addEventListener('click', closeMenu);
   document.querySelector('#menu-backdrop').addEventListener('click', closeMenu);
   document.querySelectorAll('.menu-link[data-go]').forEach(link => link.addEventListener('click', () => showScreen(link.dataset.go)));
+  document.querySelector('#refresh-site-feed')?.addEventListener('click', loadSiteFeed);
+  document.querySelector('#site-feed-search')?.addEventListener('input', applySiteFeedSearch);
   document.querySelectorAll('[data-mobile-go]').forEach(link => link.addEventListener('click', () => showScreen(link.dataset.mobileGo)));
   document.querySelectorAll('[data-admin-go]').forEach(button => button.addEventListener('click', () => { if (button.dataset.adminGo === 'users') { document.querySelector('#admin-users-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); loadAdminUsers(); } else showScreen(button.dataset.adminGo); }));
   document.querySelector('#menu-signout').addEventListener('click', signOutUser);

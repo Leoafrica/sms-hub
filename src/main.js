@@ -847,12 +847,25 @@ async function loadFeed() {
     const topApps = [...appCounts.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 3);
     const countryList = document.querySelector('#radar-top-countries');
     const appList = document.querySelector('#radar-top-apps');
-    if (countryList) countryList.innerHTML = topCountries.map(([name, data], index) =>
-      '<div class="radar-ranking-row"><span class="radar-ranking-rank">' + (index + 1) + '</span><span class="radar-ranking-symbol">' + data.flag + '</span><strong>' + escapeHTML(name) + '</strong><em>' + data.count + ' codes</em></div>'
-    ).join('');
-    if (appList) appList.innerHTML = topApps.map(([name, data], index) =>
-      '<div class="radar-ranking-row"><span class="radar-ranking-rank">' + (index + 1) + '</span><span class="radar-ranking-symbol">' + (data.icon ? '<img src="' + escapeHTML(data.icon) + '" alt="" loading="lazy">' : escapeHTML(name.charAt(0).toUpperCase())) + '</span><strong>' + escapeHTML(name) + '</strong><em>' + data.count + ' codes</em></div>'
-    ).join('');
+    const renderVerticalLeaderboard = (entries, type) => {
+      if (!entries.length) return '<span class="radar-ranking-empty">Waiting for activity…</span>';
+      const maxCount = Math.max(1, ...entries.map(([, data]) => data.count));
+      return '<div class="radar-vbar-chart">' + entries.map(([name, data], index) => {
+        const height = Math.max(9, Math.round(data.count / maxCount * 100));
+        const symbol = type === 'country'
+          ? data.flag
+          : (data.icon ? '<img src="' + escapeHTML(data.icon) + '" alt="" loading="lazy">' : escapeHTML(name.charAt(0).toUpperCase()));
+        return '<div class="radar-vbar-column" title="' + escapeHTML(name) + ': ' + data.count + ' codes">' +
+          '<span class="radar-vbar-count">' + data.count.toLocaleString() + '</span>' +
+          '<div class="radar-vbar-track"><div class="radar-vbar-fill radar-vbar-' + type + '" style="height:' + height + '%"></div></div>' +
+          '<span class="radar-vbar-rank">#' + (index + 1) + '</span>' +
+          '<span class="radar-vbar-symbol">' + symbol + '</span>' +
+          '<strong class="radar-vbar-name">' + escapeHTML(name) + '</strong>' +
+        '</div>';
+      }).join('') + '</div>';
+    };
+    if (countryList) countryList.innerHTML = renderVerticalLeaderboard(topCountries, 'country');
+    if (appList) appList.innerHTML = renderVerticalLeaderboard(topApps, 'app');
     container.innerHTML = feed.slice(0, 50).map(item => {
       const service = getServiceLabel(item.service || 'SMS');
       const icon = getServiceIcon(service);

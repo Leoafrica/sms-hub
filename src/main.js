@@ -972,6 +972,7 @@ function applyRadarFilters() {
 }
 
 function showScreen(name) {
+  localStorage.setItem('mrleo-last-screen', name);
   document.querySelectorAll('[data-screen]').forEach(screen => { const isActive = screen.dataset.screen === name; screen.hidden = !isActive; screen.style.display = isActive ? 'block' : 'none'; screen.classList.toggle('active', isActive); });
   document.querySelectorAll('.menu-link[data-go]').forEach(link => link.classList.toggle('active', link.dataset.go === name));
   closeMenu();
@@ -1305,6 +1306,11 @@ async function initializeDashboard(user = null) {
       status.innerHTML = `<span></span> Connected as ${escapeHTML(fullName)}`;
     }
   }
+
+  // Restore the last open screen after a page reload.
+  const savedScreen = localStorage.getItem('mrleo-last-screen');
+  const validScreen = savedScreen && document.querySelector(`[data-screen="${savedScreen}"]`) && savedScreen !== 'admin';
+  showScreen(validScreen ? savedScreen : 'home');
 
   // Load data only when its screen is opened, instead of hitting every service at startup.
   setInterval(updateOrderCountdowns, 1000);

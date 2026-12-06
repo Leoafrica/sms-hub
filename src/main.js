@@ -1211,7 +1211,7 @@ async function loadSiteFeed() {
   if (refresh) { refresh.disabled = true; refresh.textContent = 'Updating…'; }
   try {
     const safeEvents = await callEndpoint('getSiteFeed');
-    const events = Array.isArray(safeEvents) ? safeEvents : [];
+    const events = Array.isArray(safeEvents) ? safeEvents.filter(event => event.event_type === 'otp_received') : [];
     siteFeedRows = events.map(event => ({
       ...event,
       status: event.event_type === 'otp_received' ? 'OTP received' : 'Number assigned'

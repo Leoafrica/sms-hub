@@ -34,6 +34,25 @@ document.querySelector('#app').innerHTML = `
       <button type="button" class="primary-action home-get-number" id="home-get-number">Get Number <span aria-hidden="true">→</span></button>
     </section>
 
+    <section class="home-command-grid">
+      <article class="home-wallet-card">
+        <div class="home-wallet-top"><span>MY WALLET</span><span class="home-wallet-icon">₦</span></div>
+        <strong id="home-wallet-balance">Loading…</strong>
+        <small>Available balance</small>
+        <button type="button" id="home-open-wallet">Manage wallet <span>→</span></button>
+      </article>
+      <article class="home-quick-card">
+        <p class="eyebrow">QUICK ACCESS</p>
+        <div class="home-quick-actions">
+          <button type="button" id="home-open-numbers"><span>＋</span><strong>Get a number</strong><small>Browse available ranges</small></button>
+          <button type="button" id="home-open-radar"><span>◉</span><strong>Live radar</strong><small>View public SMS activity</small></button>
+        </div>
+      </article>
+      <article class="home-activity-card">
+        <div class="home-activity-heading"><div><p class="eyebrow">YOUR ACCOUNT</p><h2>Recent activity</h2></div><button type="button" id="home-view-activity">View all</button></div>
+        <div id="home-recent-activity" class="home-recent-activity"><div class="loading">Loading recent activity…</div></div>
+      </article>
+    </section>
     <section class="stats">
       <article class="stat-card">
         <span>Available ranges</span>
@@ -196,7 +215,19 @@ x-api-key: YOUR_MRLEO_API_KEY</code></pre>
     </div>
 <div class="screen" id="screen-help" data-screen="help" hidden><section class="panel"><div class="section-heading"><div><p class="eyebrow">SUPPORT</p><h2>Help Centre</h2></div></div><div class="help-list"><details><summary>How do I get a number?</summary><p>Open Get Number, choose an app, select a country and range, then tap Get number.</p></details><details><summary>Where can I see incoming SMS?</summary><p>After selecting a number, incoming messages appear in Your Inbox. Keep the page open while waiting.</p></details><details><summary>How do withdrawals work?</summary><p>Open Withdrawals. The minimum request is ₦5,000. Requests are reviewed manually; rejected requests are refunded.</p></details><details><summary>Why is an app unavailable?</summary><p>Availability depends on the live provider catalogue. Refresh the number list and check again later.</p></details><details><summary>How do I contact support?</summary><p>Use the official MRLEO DIGITAL support channel.</p></details></div></section></div>
     <div class="screen" id="screen-profile" data-screen="profile" hidden><section class="panel"><div class="section-heading"><div><p class="eyebrow">ACCOUNT</p><h2>My Profile</h2></div></div><div id="profile-details" class="profile-details"></div></section></div><div class="screen" id="screen-settings" data-screen="settings" hidden><section class="panel settings-panel"><div class="section-heading"><div><p class="eyebrow">PREFERENCES</p><h2>Settings</h2></div></div><p class="settings-intro">Personalise how MRLEO DIGITAL looks and feels on this device.</p><div class="settings-option"><div><strong>Appearance</strong><small>Choose light or dark mode.</small></div><button type="button" class="primary-action" id="settings-theme-toggle">Switch to dark mode</button></div><div class="settings-option"><div><strong>App language</strong><small>Choose your preferred language.</small></div><select id="settings-language"><option value="en">English</option><option value="pidgin">Nigerian Pidgin</option></select></div><div class="settings-option"><div><strong>Account details</strong><small>Manage your name, email and country.</small></div><button type="button" class="secondary-action" id="settings-account-link">Open My Account</button></div></section></div>
-    <div class="screen" id="screen-admin" data-screen="admin" hidden><section class="admin-hero"><span class="admin-kicker">MRLEO DIGITAL · CONTROL CENTER</span><h2>Admin Panel</h2><p id="admin-access-status">Checking secure admin access…</p><div class="admin-metrics"><article><small>PENDING WITHDRAWALS</small><strong id="admin-pending-count">—</strong></article><article><small>OPEN REVIEW QUEUE</small><strong id="admin-review-count">—</strong></article></div></section><section class="admin-actions"><button type="button" data-admin-go="withdrawals"><span>₦</span><strong>Withdrawal management</strong><small>Review, approve, reject and mark payments as paid.</small></button><button type="button" data-admin-go="announcements"><span>✦</span><strong>Announcements</strong><small>Publish updates that appear to all users.</small></button><button type="button" data-admin-go="developer-api"><span>API</span><strong>Developer API approvals</strong><small>Review developer access applications and manage approvals.</small></button></section><section class="panel admin-analytics-panel" id="admin-analytics-panel" hidden><div class="section-heading"><div><p class="eyebrow">LIVE OVERVIEW</p><h2>Admin Analytics</h2></div><button class="refresh" id="refresh-admin-analytics" type="button">Refresh</button></div><div class="analytics-grid"><article><small>REGISTERED USERS</small><strong id="analytics-users">—</strong></article><article><small>NUMBERS ASSIGNED</small><strong id="analytics-numbers">—</strong></article><article><small>OTP REWARDS</small><strong id="analytics-otps">—</strong></article><article><small>PENDING WITHDRAWALS</small><strong id="analytics-pending">—</strong></article><article><small>APPROVED WITHDRAWALS</small><strong id="analytics-approved">—</strong></article><article><small>PAID WITHDRAWALS</small><strong id="analytics-paid">—</strong></article><article><small>ACTIVE ANNOUNCEMENTS</small><strong id="analytics-announcements">—</strong></article></div><small class="analytics-updated" id="analytics-updated">Analytics not loaded yet.</small></section><section class="panel" id="withdrawal-admin-panel" hidden><div class="section-heading"><div><p class="eyebrow">ADMIN</p><h2>Withdrawal requests</h2></div><button class="refresh" id="refresh-admin-withdrawals">Refresh</button></div><div id="admin-withdrawal-list" class="withdrawal-list"></div></section></div>
+    <div class="screen" id="screen-admin" data-screen="admin" hidden><section class="admin-hero"><span class="admin-kicker">MRLEO DIGITAL · CONTROL CENTER</span><h2>Admin Panel</h2><p id="admin-access-status">Checking secure admin access…</p><div class="admin-metrics"><article><small>PENDING WITHDRAWALS</small><strong id="admin-pending-count">—</strong></article><article><small>OPEN REVIEW QUEUE</small><strong id="admin-review-count">—</strong></article></div></section><section class="admin-actions"><button type="button" data-admin-go="withdrawals"><span>₦</span><strong>Withdrawal management</strong><small>Review, approve, reject and mark payments as paid.</small></button><button type="button" data-admin-go="announcements"><span>✦</span><strong>Announcements</strong><small>Publish updates that appear to all users.</small></button><button type="button" data-admin-go="developer-api"><span>API</span><strong>Developer API approvals</strong><small>Review developer access applications and manage approvals.</small></button></section><section class="panel admin-analytics-panel" id="admin-analytics-panel" hidden><div class="section-heading"><div><p class="eyebrow">LIVE OVERVIEW</p><h2>Admin Analytics</h2></div><button class="refresh" id="refresh-admin-analytics" type="button">Refresh</button></div><div class="analytics-grid"><article><small>REGISTERED USERS</small><strong id="analytics-users">—</strong></article><article><small>NUMBERS ASSIGNED</small><strong id="analytics-numbers">—</strong></article><article><small>OTP REWARDS</small><strong id="analytics-otps">—</strong></article><article><small>PENDING WITHDRAWALS</small><strong id="analytics-pending">—</strong></article><article><small>APPROVED WITHDRAWALS</small><strong id="analytics-approved">—</strong></article><article><small>PAID WITHDRAWALS</small><strong id="analytics-paid">—</strong></article><article><small>ACTIVE ANNOUNCEMENTS</small><strong id="analytics-announcements">—</strong></article></div>
+      <div class="analytics-advanced-grid">
+        <article><small>ACTIVE TELEGRAM USERS · 24H</small><strong id="analytics-active-users">—</strong></article>
+        <article><small>NEW USERS TODAY</small><strong id="analytics-new-users">—</strong></article>
+        <article><small>WALLET CREDITS TODAY</small><strong id="analytics-credits-today">—</strong></article>
+        <article><small>WALLET DEBITS TODAY</small><strong id="analytics-debits-today">—</strong></article>
+        <article><small>NUMBER ORDERS TODAY</small><strong id="analytics-orders-today">—</strong></article>
+        <article><small>SUCCESSFUL ORDERS TODAY</small><strong id="analytics-orders-success">—</strong></article>
+        <article><small>FAILED ORDERS TODAY</small><strong id="analytics-orders-failed">—</strong></article>
+        <article><small>PENDING ORDERS TODAY</small><strong id="analytics-orders-pending">—</strong></article>
+      </div>
+      <div class="analytics-range-panel"><div><p class="eyebrow">SERVICE PERFORMANCE</p><h3>Most requested number ranges</h3></div><div id="analytics-range-performance" class="analytics-range-list"><div class="loading">Loading performance…</div></div></div>
+      <small class="analytics-updated" id="analytics-updated">Analytics not loaded yet.</small></section><section class="panel" id="withdrawal-admin-panel" hidden><div class="section-heading"><div><p class="eyebrow">ADMIN</p><h2>Withdrawal requests</h2></div><button class="refresh" id="refresh-admin-withdrawals">Refresh</button></div><div id="admin-withdrawal-list" class="withdrawal-list"></div></section></div>
     <div class="screen" id="screen-withdrawals" data-screen="withdrawals" hidden>
     <section class="panel wallet-panel">
       <div class="section-heading">
@@ -328,6 +359,31 @@ async function loadWallet() {
   }
 }
 
+
+async function loadHomeDashboard() {
+  const balanceNode = document.querySelector('#home-wallet-balance');
+  const activityNode = document.querySelector('#home-recent-activity');
+  if (!balanceNode || !activityNode) return;
+  try {
+    const [wallet, history] = await Promise.all([
+      callEndpoint('getWallet'),
+      callEndpoint('getWalletHistory')
+    ]);
+    balanceNode.textContent = formatNaira(wallet.balance);
+    if (!Array.isArray(history) || !history.length) {
+      activityNode.innerHTML = '<div class="empty-state">No recent wallet activity yet.</div>';
+      return;
+    }
+    activityNode.innerHTML = history.slice(0, 4).map(item => {
+      const amount = Number(item.amount || 0);
+      const date = item.createdAt ? new Date(Number(item.createdAt) * 1000).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+      return '<article class="home-activity-row"><span class="home-activity-symbol ' + (amount >= 0 ? 'credit' : 'debit') + '">' + (amount >= 0 ? '+' : '−') + '</span><div><strong>' + escapeHTML(item.reason || 'Wallet activity') + '</strong><small>' + escapeHTML(date) + '</small></div><b class="' + (amount >= 0 ? 'wallet-credit' : 'wallet-debit') + '">' + (amount >= 0 ? '+' : '−') + '₦' + Math.abs(amount).toLocaleString('en-NG') + '</b></article>';
+    }).join('');
+  } catch {
+    balanceNode.textContent = 'Unavailable';
+    activityNode.innerHTML = '<div class="empty-state">Account activity is temporarily unavailable.</div>';
+  }
+}
 
 function formatNaira(value) { return '₦' + Number(value || 0).toLocaleString('en-NG'); }
 function setWithdrawalMessage(message, isError = false) {
@@ -818,6 +874,7 @@ function showScreen(name) {
     if (selectedNumber && !inboxTimer) inboxTimer = setInterval(() => { if (!document.hidden) loadInbox(); }, 6000);
   }
   if (name === 'withdrawals') { loadWallet(); loadWithdrawals(); }
+  if (name === 'home') loadHomeDashboard();
   if (name === 'admin') loadAdminDashboard();
   if (name === 'announcements') loadAnnouncements();
   if (name === 'developer-api') loadDeveloperAccess();
@@ -835,15 +892,40 @@ async function submitDeveloperRequest(event){event.preventDefault();const button
 async function createDeveloperKey(){const button=document.querySelector('#create-developer-key'),name=document.querySelector('#developer-key-name').value.trim()||'My API key';button.disabled=true;try{const result=await callEndpoint('createDeveloperApiKey',{name}),output=document.querySelector('#developer-new-key');output.hidden=false;output.innerHTML='<strong>Copy this key now. It will only be shown once.</strong><code>'+escapeHTML(result.key)+'</code><button type="button" id="copy-developer-key">Copy API key</button>';document.querySelector('#copy-developer-key').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(result.key);document.querySelector('#copy-developer-key').textContent='Copied';}catch{document.querySelector('#copy-developer-key').textContent='Copy unavailable';}});document.querySelector('#developer-key-name').value='';await loadDeveloperAccess();}catch(error){alert(error.message||'Unable to generate API key.');}finally{button.disabled=false;}}
 function renderAdminDeveloperRequests(rows){const list=document.querySelector('#admin-developer-request-list');if(!list)return;if(!rows.length){list.innerHTML='<div class="empty-state">No developer requests are waiting for review.</div>';return;}list.innerHTML=rows.map(row=>'<article class="developer-admin-card"><div class="developer-status-top"><strong>'+escapeHTML(row.project_name)+'</strong><span class="developer-state state-pending">Pending</span></div><small>'+escapeHTML(row.profile?.full_name||'User')+' · '+escapeHTML(row.profile?.email||row.user_id)+'</small>'+(row.website?'<small>'+escapeHTML(row.website)+'</small>':'')+'<p>'+escapeHTML(row.use_case)+'</p><div class="developer-admin-actions"><button type="button" data-developer-review="approved" data-id="'+escapeHTML(row.id)+'">Approve</button><button type="button" data-developer-review="rejected" data-id="'+escapeHTML(row.id)+'">Reject</button></div></article>').join('');list.querySelectorAll('[data-developer-review]').forEach(button=>button.addEventListener('click',async()=>{const decision=button.dataset.developerReview,note=prompt(decision==='approved'?'Optional approval note:':'Reason for rejection (optional):')||'';if(!confirm(decision==='approved'?'Approve this developer and allow API key generation?':'Reject this developer access request?'))return;button.disabled=true;try{await callEndpoint('reviewDeveloperRequest',{request_id:button.dataset.id,decision,admin_note:note});renderAdminDeveloperRequests(await callEndpoint('getAdminDeveloperRequests'));}catch(error){alert(error.message||'Unable to review developer request.');button.disabled=false;}}));}
 
-async function loadAdminAnalytics() {
+function renderAdminAnalytics(data) {
+  const fields = {
+    users: 'analytics-users', assigned_numbers: 'analytics-numbers',
+    otp_events: 'analytics-otps', pending_withdrawals: 'analytics-pending',
+    approved_withdrawals: 'analytics-approved', paid_withdrawals: 'analytics-paid',
+    active_announcements: 'analytics-announcements',
+    active_telegram_users: 'analytics-active-users', new_users_today: 'analytics-new-users',
+    wallet_credits_today: 'analytics-credits-today', wallet_debits_today: 'analytics-debits-today',
+    orders_today: 'analytics-orders-today', orders_success_today: 'analytics-orders-success',
+    orders_failed_today: 'analytics-orders-failed', orders_pending_today: 'analytics-orders-pending'
+  };
+  Object.entries(fields).forEach(([key, id]) => {
+    const node = document.getElementById(id);
+    if (!node) return;
+    const value = Number(data[key] || 0);
+    node.textContent = key.startsWith('wallet_') ? formatNaira(value) : value.toLocaleString();
+  });
+  const ranges = document.querySelector('#analytics-range-performance');
+  if (ranges) {
+    const rows = Array.isArray(data.range_performance) ? data.range_performance : [];
+    ranges.innerHTML = rows.length ? rows.map((row, index) =>
+      '<article class="analytics-range-row"><span>' + (index + 1) + '</span><div><strong>' + escapeHTML(row.range || 'Unknown range') + '</strong><small>' + Number(row.orders || 0).toLocaleString() + ' orders · ' + Number(row.successful || 0).toLocaleString() + ' successful</small></div><b>' + (row.orders ? Math.round(Number(row.successful || 0) / Number(row.orders) * 100) : 0) + '%</b></article>'
+    ).join('') : '<div class="empty-state">No number range activity recorded yet.</div>';
+  }
   const updated = document.querySelector('#analytics-updated');
+  if (updated) updated.textContent = 'Updated ' + new Date().toLocaleTimeString();
+}
+async function loadAdminAnalytics() {
   try {
     const data = await callEndpoint('getAdminAnalytics');
     if (!data || typeof data !== 'object') throw new Error('Analytics unavailable');
-    const fields = { users: 'analytics-users', assigned_numbers: 'analytics-numbers', otp_events: 'analytics-otps', pending_withdrawals: 'analytics-pending', approved_withdrawals: 'analytics-approved', paid_withdrawals: 'analytics-paid', active_announcements: 'analytics-announcements' };
-    Object.entries(fields).forEach(([key, id]) => { const node = document.getElementById(id); if (node) node.textContent = Number(data[key] || 0).toLocaleString(); });
-    if (updated) updated.textContent = 'Updated ' + new Date().toLocaleTimeString();
+    renderAdminAnalytics(data);
   } catch {
+    const updated = document.querySelector('#analytics-updated');
     if (updated) updated.textContent = 'Analytics temporarily unavailable. Try refreshing.';
   }
 }
@@ -858,17 +940,8 @@ async function loadAdminDashboard() {
     document.querySelector('#admin-pending-count').textContent = rows.filter(row => row.status === 'pending').length;
     document.querySelector('#admin-review-count').textContent = rows.length;
     renderAdminWithdrawals(rows);
-    try {
-      const analytics = await callEndpoint('getAdminAnalytics');
-      if (!analytics || typeof analytics !== 'object') throw new Error('Analytics unavailable');
-      document.querySelector('#admin-analytics-panel').hidden = false;
-      const fields = { users: 'analytics-users', assigned_numbers: 'analytics-numbers', otp_events: 'analytics-otps', pending_withdrawals: 'analytics-pending', approved_withdrawals: 'analytics-approved', paid_withdrawals: 'analytics-paid', active_announcements: 'analytics-announcements' };
-      Object.entries(fields).forEach(([key, id]) => { const node = document.getElementById(id); if (node) node.textContent = Number(analytics[key] || 0).toLocaleString(); });
-      document.querySelector('#analytics-updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
-    } catch {
-      document.querySelector('#admin-analytics-panel').hidden = true;
-      document.querySelector('#analytics-updated').textContent = 'Analytics temporarily unavailable.';
-    }
+    document.querySelector('#admin-analytics-panel').hidden = false;
+    await loadAdminAnalytics();
   } catch {
     document.querySelector('#admin-menu-link').hidden = true;
     document.querySelector('#announcement-admin').hidden = true;
@@ -973,6 +1046,11 @@ async function initializeDashboard(user = null) {
   document.querySelector('#withdrawal-form').addEventListener('submit', submitWithdrawal);
   document.querySelector('#withdrawal-method').addEventListener('change', updateWithdrawalMethodFields);
   updateWithdrawalMethodFields();
+  document.querySelector('#home-open-wallet').addEventListener('click', () => showScreen('withdrawals'));
+  document.querySelector('#home-open-numbers').addEventListener('click', () => showScreen('numbers'));
+  document.querySelector('#home-open-radar').addEventListener('click', () => showScreen('radar'));
+  document.querySelector('#home-view-activity').addEventListener('click', () => showScreen('withdrawals'));
+  loadHomeDashboard();
 
   if (user) {
     announcementUserKey = 'mrleo-announcements-seen-' + user.id;

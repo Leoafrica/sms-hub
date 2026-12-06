@@ -20,6 +20,12 @@ document.querySelector('#app').innerHTML = `
   </header>
 
   <nav id="side-menu" class="side-menu" aria-hidden="true"><div class="menu-brand"><img src="/mrleo-logo.svg" alt="MRLEO DIGITAL"><div><strong>MRLEO DIGITAL</strong><small>Connect · Access · Grow</small></div></div><div class="menu-heading"><strong>MAIN MENU</strong><button id="menu-close" aria-label="Close menu">×</button></div><button class="menu-link active" data-go="home" data-icon="home">Home</button><button class="menu-link" data-go="numbers" data-icon="numbers">Available Numbers</button><button class="menu-link" data-go="country" data-icon="country">Country</button><button class="menu-link" data-go="get-number" data-icon="numbers">Get Number</button><button class="menu-link" data-go="profile" data-icon="user">My Account</button><button class="menu-link" data-go="developer-api" data-icon="code">Developer API</button><button class="menu-link" data-go="radar" data-icon="radar">Live radar</button><button class="menu-link" data-go="withdrawals" data-icon="withdraw">Withdraw</button><button class="menu-link" data-go="notifications" data-icon="bell">Notifications<span id="notification-dot" class="notification-dot" hidden aria-label="Unread notifications"></span></button><a class="menu-link" href="https://t.me/LEOOTPNUMBER" target="_blank" rel="noopener noreferrer" data-icon="support">Support</a><button class="menu-link" data-go="settings" data-icon="settings">Settings</button><button class="menu-link" data-go="security" data-icon="shield">Security Centre</button><div class="menu-divider"></div><div class="menu-heading menu-heading-secondary"><strong>MORE</strong></div><button class="menu-link" data-go="top-users" data-icon="ranking">Top Users</button><button class="menu-link" data-go="announcements" data-icon="updates">Announcements<span id="announcement-dot" class="notification-dot" hidden aria-label="Unread announcements"></span></button><button class="menu-link" data-go="admin" data-icon="admin" id="admin-menu-link" hidden>Admin Panel</button><button class="menu-link menu-signout" id="menu-signout" data-icon="signout">Sign Out</button></nav><div id="menu-backdrop" class="menu-backdrop"></div>
+  <nav class="mobile-bottom-nav" aria-label="Primary navigation">
+    <button type="button" data-mobile-go="home" class="is-active"><span class="mobile-nav-icon">⌂</span><small>Home</small></button>
+    <button type="button" data-mobile-go="numbers"><span class="mobile-nav-icon">▦</span><small>Numbers</small></button>
+    <button type="button" data-mobile-go="radar"><span class="mobile-nav-icon">◉</span><small>Live Radar</small></button>
+    <button type="button" data-mobile-go="profile"><span class="mobile-nav-icon">◎</span><small>Account</small></button>
+  </nav>
   <main>
     <div class="screen active" id="screen-home" data-screen="home">
     <section class="welcome">
@@ -1058,6 +1064,7 @@ function showScreen(name) {
   localStorage.setItem('mrleo-last-screen', name);
   document.querySelectorAll('[data-screen]').forEach(screen => { const isActive = screen.dataset.screen === name; screen.hidden = !isActive; screen.style.display = isActive ? 'block' : 'none'; screen.classList.toggle('active', isActive); });
   document.querySelectorAll('.menu-link[data-go]').forEach(link => link.classList.toggle('active', link.dataset.go === name));
+  document.querySelectorAll('[data-mobile-go]').forEach(link => link.classList.toggle('is-active', link.dataset.mobileGo === name));
   closeMenu();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -1295,6 +1302,7 @@ async function initializeDashboard(user = null) {
   document.querySelector('#menu-close').addEventListener('click', closeMenu);
   document.querySelector('#menu-backdrop').addEventListener('click', closeMenu);
   document.querySelectorAll('.menu-link[data-go]').forEach(link => link.addEventListener('click', () => showScreen(link.dataset.go)));
+  document.querySelectorAll('[data-mobile-go]').forEach(link => link.addEventListener('click', () => showScreen(link.dataset.mobileGo)));
   document.querySelectorAll('[data-admin-go]').forEach(button => button.addEventListener('click', () => { if (button.dataset.adminGo === 'users') { document.querySelector('#admin-users-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); loadAdminUsers(); } else showScreen(button.dataset.adminGo); }));
   document.querySelector('#menu-signout').addEventListener('click', signOutUser);
   document.querySelector('#refresh-developer-analytics').addEventListener('click',loadDeveloperAnalytics);

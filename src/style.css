@@ -1493,3 +1493,62 @@ main > .screen[hidden] { display: none !important; }
 .dark-theme .number-order-bottom{border-color:#30415a}
 .dark-theme .order-tracker-note{color:#a8b7cc}
 @media(max-width:420px){.number-order-main{align-items:flex-start}.number-order-bottom{align-items:flex-start}}
+
+
+/* Home command dashboard */
+.home-command-grid{display:grid;grid-template-columns:minmax(220px,.9fr) minmax(260px,1fr) minmax(280px,1.25fr);gap:15px;margin:0 0 18px}
+.home-wallet-card,.home-quick-card,.home-activity-card{min-width:0;padding:19px;border:1px solid #dce5f3;border-radius:17px;background:linear-gradient(145deg,#fff,#f7faff);box-shadow:0 9px 24px rgba(18,43,82,.06)}
+.home-wallet-card{display:flex;flex-direction:column;align-items:flex-start;background:radial-gradient(circle at 95% 5%,rgba(45,129,255,.3),transparent 12rem),linear-gradient(120deg,#071a3a,#0c3472);border-color:#174b91;color:#fff}
+.home-wallet-top{display:flex;align-items:center;justify-content:space-between;width:100%;color:#a9c9ff;font-size:9px;font-weight:850;letter-spacing:1.1px}
+.home-wallet-icon{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:rgba(255,255,255,.12);color:#fff;font-size:16px}
+.home-wallet-card>strong{margin:14px 0 2px;color:#fff;font-size:clamp(25px,3vw,34px);letter-spacing:-.8px}
+.home-wallet-card>small{color:#a9c5ef;font-size:10px}
+.home-wallet-card>button{display:flex;align-items:center;justify-content:space-between;gap:20px;width:100%;margin-top:16px;padding:10px 12px;border:1px solid rgba(173,207,255,.24);border-radius:9px;background:rgba(255,255,255,.09);color:#f4f8ff;font-size:10px;font-weight:800}
+.home-quick-card>.eyebrow{margin:0 0 12px;color:#2872dc}
+.home-quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.home-quick-actions button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:115px;padding:12px;border:1px solid #e0e8f4;border-radius:12px;background:#f8faff;text-align:left}
+.home-quick-actions button>span{display:grid;place-items:center;width:27px;height:27px;border-radius:8px;background:#e8f1ff;color:#1764d6;font-size:18px;font-weight:800}
+.home-quick-actions button strong{color:#203754;font-size:11px}
+.home-quick-actions button small{color:#8190a5;font-size:9px;line-height:1.4}
+.home-activity-card{display:flex;flex-direction:column}
+.home-activity-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.home-activity-heading .eyebrow{margin:0 0 4px;color:#2872dc}
+.home-activity-heading h2{margin:0;color:#172944;font-size:16px}
+.home-activity-heading button{padding:7px 9px;border:1px solid #dce6f4;border-radius:8px;background:#f4f7fd;color:#2860b5;font-size:9px;font-weight:800}
+.home-recent-activity{display:grid;gap:0}
+.home-activity-row{display:flex;align-items:center;gap:9px;padding:9px 0;border-top:1px solid #edf1f7}
+.home-activity-symbol{display:grid;place-items:center;width:25px;height:25px;flex:0 0 25px;border-radius:8px;font-size:13px;font-weight:900}
+.home-activity-symbol.credit{background:#e4f8ed;color:#12804b}
+.home-activity-symbol.debit{background:#fff0e9;color:#bb5a28}
+.home-activity-row>div{display:grid;gap:3px;min-width:0;flex:1}
+.home-activity-row>div strong{overflow:hidden;color:#2b3d58;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.home-activity-row>div small{color:#8a98aa;font-size:8px}
+.home-activity-row>b{font-size:9px;white-space:nowrap}
+.analytics-advanced-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.analytics-advanced-grid article{display:grid;gap:8px;min-width:0;padding:14px;border:1px solid #e0e8f4;border-radius:12px;background:#f8faff}
+.analytics-advanced-grid small{color:#8291a6;font-size:8px;font-weight:850;letter-spacing:.45px;line-height:1.4}
+.analytics-advanced-grid strong{color:#174fa8;font-size:22px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.analytics-range-panel{margin-top:14px;padding:16px;border:1px solid #e0e8f4;border-radius:13px;background:#fbfcff}
+.analytics-range-panel .eyebrow{margin:0 0 4px;color:#2872dc}
+.analytics-range-panel h3{margin:0 0 12px;color:#263b59;font-size:14px}
+.analytics-range-list{display:grid;gap:0}
+.analytics-range-row{display:flex;align-items:center;gap:11px;padding:10px 0;border-top:1px solid #edf1f7}
+.analytics-range-row>span{display:grid;place-items:center;width:23px;height:23px;flex:0 0 23px;border-radius:7px;background:#eaf2ff;color:#2863bd;font-size:10px;font-weight:900}
+.analytics-range-row>div{display:grid;gap:3px;min-width:0;flex:1}
+.analytics-range-row>div strong{color:#2a3d59;font-size:10px;overflow-wrap:anywhere}
+.analytics-range-row>div small{color:#8795a8;font-size:8px}
+.analytics-range-row>b{color:#176b48;font-size:11px}
+.analytics-note{display:block;margin-top:9px;color:#8794a7;font-size:9px;line-height:1.5}
+.dark-theme .home-quick-card,.dark-theme .home-activity-card{border-color:#30415a;background:linear-gradient(145deg,#1d2b40,#172438)}
+.dark-theme .home-quick-actions button,.dark-theme .home-activity-heading button{border-color:#30415a;background:#172438}
+.dark-theme .home-quick-actions button strong,.dark-theme .home-activity-heading h2,.dark-theme .home-activity-row>div strong{color:#e4edf9}
+.dark-theme .home-quick-actions button small,.dark-theme .home-activity-row>div small{color:#a8b7cc}
+.dark-theme .home-activity-row{border-color:#30415a}
+.dark-theme .analytics-advanced-grid article,.dark-theme .analytics-range-panel{border-color:#30415a;background:#172438}
+.dark-theme .analytics-advanced-grid strong,.dark-theme .analytics-range-panel h3,.dark-theme .analytics-range-row>div strong{color:#dce9fb}
+.dark-theme .analytics-range-row{border-color:#30415a}
+.dark-theme .analytics-range-row>span{background:#263d5c;color:#b9d2ff}
+.dark-theme .analytics-note{color:#a8b7cc}
+@media(max-width:1050px){.home-command-grid{grid-template-columns:1fr 1fr}.home-activity-card{grid-column:1/-1}.analytics-advanced-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.home-command-grid{grid-template-columns:1fr}.home-activity-card{grid-column:auto}.home-quick-actions button{min-height:105px}.analytics-advanced-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:390px){.analytics-advanced-grid article{padding:11px}.analytics-advanced-grid strong{font-size:18px}.home-wallet-card,.home-quick-card,.home-activity-card{padding:15px}}

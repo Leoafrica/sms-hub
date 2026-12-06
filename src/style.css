@@ -1885,3 +1885,19 @@ main > .screen[hidden] { display: none !important; }
   }
   .side-menu.open{transform:translateX(0)!important}
 }
+
+
+/* Get Number order statistics */
+.number-order-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:0 0 16px}
+.number-stat-card{display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:0;padding:15px 16px;border:1px solid transparent;border-radius:14px}
+.number-stat-card span{font-size:11px;font-weight:750;letter-spacing:.2px}
+.number-stat-card strong{font-size:26px;line-height:1;font-weight:850;font-variant-numeric:tabular-nums}
+.number-stat-total{background:#eaf0ff;border-color:#d7e2ff;color:#2456a6}
+.number-stat-success{background:#e5f7ed;border-color:#ccebd9;color:#16713a}
+.number-stat-failed{background:#ffeaec;border-color:#f8d5d9;color:#b42332}
+.number-stat-pending{background:#fff4df;border-color:#f5e4bd;color:#986000}
+.dark-theme .number-stat-total{background:#172b4d;border-color:#2a4775;color:#9dbdff}
+.dark-theme .number-stat-success{background:#143526;border-color:#24563d;color:#83d8a6}
+.dark-theme .number-stat-failed{background:#3b2028;border-color:#66313d;color:#ff9aa7}
+.dark-theme .number-stat-pending{background:#3a2e18;border-color:#62502a;color:#ffd17a}
+@media(max-width:560px){.number-order-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.number-stat-card{padding:13px}.number-stat-card strong{font-size:23px}}

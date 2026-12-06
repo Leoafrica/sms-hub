@@ -65,62 +65,60 @@ document.querySelector('#app').innerHTML = `
     </footer>
     </div>
     <div class="screen" id="screen-numbers" data-screen="numbers" hidden>
-    <section class="number-order-stats" aria-label="Number order statistics">
-      <article class="number-stat-card number-stat-total"><span>Total Number</span><strong id="number-stat-total">0</strong></article>
-      <article class="number-stat-card number-stat-success"><span>Success</span><strong id="number-stat-success">0</strong></article>
-      <article class="number-stat-card number-stat-failed"><span>Failed</span><strong id="number-stat-failed">0</strong></article>
-      <article class="number-stat-card number-stat-pending"><span>Pending</span><strong id="number-stat-pending">0</strong></article>
-    </section>
-    <section class="panel get-number-entry-panel">
-      <div class="section-heading"><div><p class="eyebrow">NUMBER ASSIGNMENT</p><h2>Get Number</h2><small>Paste the range you copied from Available Numbers.</small></div></div>
-      <input id="get-number-range" class="feature-search" type="text" placeholder="Paste copied number range here" autocomplete="off">
-      <button id="assign-number" class="primary-action" type="button">Get assigned number →</button>
-      <small id="get-number-status" aria-live="polite"></small>
-    </section>
-    <section class="panel">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">NUMBER DIRECTORY</p>
-          <h2>Available numbers</h2>
+      <section class="panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">NUMBER DIRECTORY</p>
+            <h2>Available Numbers</h2>
+            <small>Browse apps, countries and provider ranges before requesting a number.</small>
+          </div>
+          <button class="refresh" id="refresh-ranges" type="button">Refresh</button>
         </div>
-        <button class="refresh" id="refresh-ranges">Refresh</button>
-      </div>
-      <div id="service-picker" class="service-grid">
-        <div class="loading">Loading available apps...</div>
-      </div>
-      <div id="range-browser" hidden>
-        <input id="country-search" class="feature-search" type="search" placeholder="Search country or range...">
-        <button id="back-to-services" class="back-services">← All apps</button>
-        <div id="selected-service-title" class="selected-service-title"></div>
-        <div id="ranges" class="range-list">
-          <div class="loading">Loading available numbers...</div>
+        <div id="service-picker" class="service-grid">
+          <div class="loading">Loading available apps...</div>
         </div>
-      </div>
-    </section>
-
-    <section class="panel order-tracker-panel">
-      <div class="section-heading">
-        <div><p class="eyebrow">YOUR ACTIVITY</p><h2>Number Order Tracker</h2><small class="order-tracker-note">Every number stays active for up to 20 minutes.</small></div>
-        <button class="refresh" id="refresh-orders" type="button">Refresh</button>
-      </div>
-      <div id="number-orders" class="number-order-list"><div class="loading">Loading your orders...</div></div>
-    </section>
-
-    <section class="panel inbox-panel">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">YOUR INBOX</p>
-          <h2>Received messages</h2>
+        <div id="range-browser" hidden>
+          <input id="country-search" class="feature-search" type="search" placeholder="Search country or range...">
+          <button id="back-to-services" class="back-services" type="button">← All apps</button>
+          <div id="selected-service-title" class="selected-service-title"></div>
+          <div id="ranges" class="range-list">
+            <div class="loading">Loading available numbers...</div>
+          </div>
         </div>
-        <span class="live-label">LIVE</span>
-      </div>
-      <div id="inbox" class="empty-state">
-        <div class="empty-icon">✉</div>
-        <strong>No number selected</strong>
-        <p>Select an available number to view its incoming messages.</p>
-      </div>
-    </section>
-
+      </section>
+    </div>
+    <div class="screen" id="screen-get-number" data-screen="get-number" hidden>
+      <section class="number-order-stats" aria-label="Number order statistics">
+        <article class="number-stat-card number-stat-total"><span>Total Number</span><strong id="number-stat-total">0</strong></article>
+        <article class="number-stat-card number-stat-success"><span>Success</span><strong id="number-stat-success">0</strong></article>
+        <article class="number-stat-card number-stat-failed"><span>Failed</span><strong id="number-stat-failed">0</strong></article>
+        <article class="number-stat-card number-stat-pending"><span>Pending</span><strong id="number-stat-pending">0</strong></article>
+      </section>
+      <section class="panel get-number-entry-panel">
+        <div class="section-heading"><div><p class="eyebrow">NUMBER ASSIGNMENT</p><h2>Get Number</h2><small>Paste the exact range ID copied from Available Numbers.</small></div></div>
+        <input id="get-number-range" class="feature-search" type="text" placeholder="Paste available number range here" autocomplete="off">
+        <button id="open-available-numbers" class="secondary-action" type="button">Browse Available Numbers</button>
+        <button id="assign-number" class="primary-action" type="button">Get assigned number →</button>
+        <small id="get-number-status" aria-live="polite"></small>
+      </section>
+      <section class="panel order-tracker-panel">
+        <div class="section-heading">
+          <div><p class="eyebrow">YOUR ACTIVITY</p><h2>Number Order Tracker</h2><small class="order-tracker-note">Every number stays active for up to 20 minutes.</small></div>
+          <button class="refresh" id="refresh-orders" type="button">Refresh</button>
+        </div>
+        <div id="number-orders" class="number-order-list"><div class="loading">Loading your orders...</div></div>
+      </section>
+      <section class="panel inbox-panel">
+        <div class="section-heading">
+          <div><p class="eyebrow">YOUR INBOX</p><h2>Received messages</h2></div>
+          <span class="live-label">LIVE</span>
+        </div>
+        <div id="inbox" class="empty-state">
+          <div class="empty-icon">✉</div>
+          <strong>No number selected</strong>
+          <p>After you get a number, incoming messages will appear here.</p>
+        </div>
+      </section>
     </div>
     <div class="screen" id="screen-radar" data-screen="radar" hidden>
     <section class="radar-page">
@@ -1058,7 +1056,7 @@ function applyRadarFilters() {
 
 function showScreen(name) {
   const requestedScreen = name;
-  if (name === 'country' || name === 'get-number') name = 'numbers';
+  if (name === 'country') name = 'numbers';
   localStorage.setItem('mrleo-last-screen', name);
   document.querySelectorAll('[data-screen]').forEach(screen => { const isActive = screen.dataset.screen === name; screen.hidden = !isActive; screen.style.display = isActive ? 'block' : 'none'; screen.classList.toggle('active', isActive); });
   document.querySelectorAll('.menu-link[data-go]').forEach(link => link.classList.toggle('active', link.dataset.go === name));
@@ -1068,7 +1066,7 @@ function showScreen(name) {
   if (rangesTimer) { clearInterval(rangesTimer); rangesTimer = null; }
   if (feedTimer) { clearInterval(feedTimer); feedTimer = null; }
   if (ordersTimer) { clearInterval(ordersTimer); ordersTimer = null; }
-  if (name !== 'numbers' && inboxTimer) { clearInterval(inboxTimer); inboxTimer = null; }
+  if (!['numbers', 'get-number'].includes(name) && inboxTimer) { clearInterval(inboxTimer); inboxTimer = null; }
 
   if (name === 'radar') {
     loadFeed();
@@ -1078,10 +1076,12 @@ function showScreen(name) {
   if (name === 'notifications') loadNotifications();
   if (name === 'numbers') {
     loadRanges();
-    loadNumberOrders();
     rangesTimer = setInterval(() => { if (!document.hidden) loadRanges(); }, 300000);
+  }
+  if (name === 'get-number') {
+    loadNumberOrders();
     ordersTimer = setInterval(() => { if (!document.hidden) loadNumberOrders(); }, 30000);
-    if (selectedNumber && !inboxTimer) inboxTimer = setInterval(() => { if (!document.hidden) loadInbox(); }, 6000);
+    if (selectedNumber) { loadInbox(); if (!inboxTimer) inboxTimer = setInterval(() => { if (!document.hidden) loadInbox(); }, 6000); }
   }
   if (name === 'withdrawals') { loadWallet(); loadWithdrawals(); }
   if (name === 'home') loadHomeDashboard();
@@ -1298,6 +1298,7 @@ async function initializeDashboard(user = null) {
   document.querySelector('#menu-backdrop').addEventListener('click', closeMenu);
   document.querySelectorAll('.menu-link[data-go]').forEach(link => link.addEventListener('click', () => showScreen(link.dataset.go)));
   document.querySelector('#home-get-number').addEventListener('click', () => showScreen('get-number'));
+  document.querySelector('#open-available-numbers').addEventListener('click', () => showScreen('numbers'));
   document.querySelectorAll('[data-admin-go]').forEach(button => button.addEventListener('click', () => { if (button.dataset.adminGo === 'users') { document.querySelector('#admin-users-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); loadAdminUsers(); } else showScreen(button.dataset.adminGo); }));
   document.querySelector('#menu-signout').addEventListener('click', signOutUser);
   document.querySelector('#refresh-developer-analytics').addEventListener('click',loadDeveloperAnalytics);

@@ -1339,11 +1339,12 @@ async function initializeDashboard(user = null) {
     }
 
     const displayName = fullName.trim() || 'Your profile';
-    const initial = escapeHTML(displayName.charAt(0).toUpperCase() || 'U');
+    const accountUsername = username ? '@' + username : 'Username not claimed';
+    const initial = escapeHTML((username || displayName).charAt(0).toUpperCase() || 'U');
     status.innerHTML = `
       <button id="profile-open" class="profile-open">
         <span class="profile-avatar">${initial}</span>
-        <span class="profile-top-details"><strong>${escapeHTML(displayName)}</strong><small>${escapeHTML(user.email || '')}</small></span>
+        <span class="profile-top-details"><strong>${escapeHTML(accountUsername)}</strong><small>MRLEO DIGITAL account</small></span>
       </button>
     `;
 

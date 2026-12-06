@@ -623,7 +623,7 @@ function getCountryFromRange(item) {
 }
 
 function getProviderRangeLabel(item) {
-  const candidates = [item.label, item.range_name, item.rangeName, item.product_name, item.productName, item.product, item.title, item.description, item.type];
+  const candidates = [item.tag, item.label, item.range_name, item.rangeName, item.product_name, item.productName, item.product, item.title, item.description, item.type];
   const range = String(item.range || '').trim().toLowerCase();
   const service = String(getServiceKey(item) || '').trim().toLowerCase();
   const label = candidates.find(value => { const text = String(value || '').trim(); return text && text.toLowerCase() !== range && text.toLowerCase() !== service; });

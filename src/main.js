@@ -53,6 +53,7 @@ document.querySelector('#app').innerHTML = `
         <div id="home-recent-activity" class="home-recent-activity"><div class="loading">Loading recent activity…</div></div>
       </article>
     </section>
+    <section class="panel home-owner-contact"><div><p class="eyebrow">NEED DIRECT HELP?</p><strong>Contact owner</strong><p>Speak with the MRLEO DIGITAL owner on Telegram.</p></div><a href="https://t.me/MRLEODIGITAL" target="_blank" rel="noopener noreferrer">@MRLEODIGITAL <span aria-hidden="true">↗</span></a></section>
     <section class="stats">
       <article class="stat-card">
         <span>Available ranges</span>

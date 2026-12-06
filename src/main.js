@@ -919,7 +919,7 @@ function maskInboxNumber(value = '') {
   return digits.slice(0, 7) + 'XXX' + digits.slice(-3);
 }
 
-function getSmsBody(message = {})
+function getSmsBody(message = {}) {
   const fields = ['sms', 'message', 'text', 'body', 'content', 'sms_text', 'message_text', 'full_message'];
   for (const field of fields) {
     const value = message[field];

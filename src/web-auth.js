@@ -27,10 +27,10 @@ function renderAuth(mode = 'login', onAuthenticated) {
   app.innerHTML = `
     <main class="auth-shell">
       <section class="auth-card">
-        <div class="auth-brand"><div class="brand-icon">S</div></div>
-        <p class="eyebrow">WELCOME TO SMS HUB</p>
-        <h1>${signup ? 'Create your account.' : 'Welcome back.'}</h1>
-        <p class="auth-subtitle">${signup ? 'Create an account to access SMS Hub on the web.' : 'Sign in to continue to SMS Hub.'}</p>
+        <div class="auth-brand"><img src="/mrleo-logo.svg" alt="MRLEO DIGITAL" class="auth-brand-logo"><div><strong>MRLEO DIGITAL</strong><small>Secure customer access</small></div></div>
+        <p class="eyebrow">${signup ? 'NEW CUSTOMER REGISTRATION' : 'CUSTOMER PORTAL'}</p>
+        <h1>${signup ? 'Create your account' : 'Welcome back'}</h1>
+        <p class="auth-subtitle">${signup ? 'Register your details below to access MRLEO DIGITAL services.' : 'Sign in securely to continue to MRLEO DIGITAL.'}</p>
         <button id="auth-google" class="auth-google-button" type="button" ${signup ? "hidden" : ""}><span class="auth-google-mark" aria-hidden="true">G</span><span>Continue with Google</span></button>
         <div class="auth-divider" ${signup ? "hidden" : ""}><span>OR CONTINUE WITH EMAIL</span></div>
         <form id="auth-form" class="auth-form">

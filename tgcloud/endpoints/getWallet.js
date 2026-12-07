@@ -17,6 +17,7 @@ export default async function (input, ctx) {
 
   return {
     balance: Number(result?.balance || 0),
-    currency: 'NGN'
+    currency: 'NGN',
+    exchange_rate: 1200
   };
 }

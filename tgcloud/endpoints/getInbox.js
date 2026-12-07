@@ -53,7 +53,7 @@ export default async function (input, ctx) {
       .values({
         eventKey,
         userId,
-        amount: 5,
+        amount: 7,
         reason: 'OTP received',
         number: ownership.number
       })

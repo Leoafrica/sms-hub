@@ -31,10 +31,10 @@ function renderAuth(mode = 'login', onAuthenticated) {
         <p class="eyebrow">WELCOME TO SMS HUB</p>
         <h1>${signup ? 'Create your account.' : 'Welcome back.'}</h1>
         <p class="auth-subtitle">${signup ? 'Create an account to access SMS Hub on the web.' : 'Sign in to continue to SMS Hub.'}</p>
-        <button id="auth-google" class="auth-google-button" type="button"><span class="auth-google-mark" aria-hidden="true">G</span><span>Continue with Google</span></button>
-        <div class="auth-divider"><span>OR CONTINUE WITH EMAIL</span></div>
+        <button id="auth-google" class="auth-google-button" type="button" ${signup ? "hidden" : ""}><span class="auth-google-mark" aria-hidden="true">G</span><span>Continue with Google</span></button>
+        <div class="auth-divider" ${signup ? "hidden" : ""}><span>OR CONTINUE WITH EMAIL</span></div>
         <form id="auth-form" class="auth-form">
-          ${signup ? '<label>Full name<input name="fullName" type="text" minlength="2" maxlength="80" autocomplete="name" placeholder="Your full name" required></label>\n          <label>Username<input name="username" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocapitalize="none" autocomplete="username" placeholder="e.g. mrleo123" required></label>\n          <small class="auth-hint">3–20 characters. Use letters, numbers or underscores. Usernames are unique.</small>\n          <label>Country<select name="countryCode" required><option value="">Select your country</option><option value="NG">Nigeria</option><option value="BD">Bangladesh</option><option value="ID">Indonesia</option><option value="IN">India</option><option value="PK">Pakistan</option><option value="GH">Ghana</option><option value="ZA">South Africa</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="OTHER">Other</option></select></label>\\n          <label>Phone number<input name="phoneNumber" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="+234 800 000 0000" required></label>' : ''}
+          ${signup ? '<label>Full name<input name="fullName" type="text" minlength="2" maxlength="80" autocomplete="name" placeholder="Your full name" required></label>\n          <label>Username<input name="username" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocapitalize="none" autocomplete="username" placeholder="e.g. mrleo123" required></label>\n          <small class="auth-hint">3–20 characters. Use letters, numbers or underscores. Usernames are unique.</small>\n          <label>Country<select name="countryCode" required><option value="">Select your country</option><option value="NG">Nigeria</option><option value="BD">Bangladesh</option><option value="ID">Indonesia</option><option value="IN">India</option><option value="PK">Pakistan</option><option value="GH">Ghana</option><option value="ZA">South Africa</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="OTHER">Other</option></select></label>\\n          <label>Phone number<input name="phoneNumber" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="+234 800 000 0000" required></label>\n          <label>Agent email address<input name="agentEmail" type="email" autocomplete="off" placeholder="Enter your registered agent email" required></label>\n          <small class="auth-hint">Enter the email address provided by your MRLEO DIGITAL agent. Your account will be assigned to this agent.</small>' : ''}
           <label>Email address<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
           <label>Password<input name="password" type="password" minlength="8" autocomplete="${signup ? 'new-password' : 'current-password'}" placeholder="At least 8 characters" required></label>
           <button class="auth-submit" type="submit">${signup ? 'Create account' : 'Sign in'}</button>
@@ -87,14 +87,14 @@ function renderAuth(mode = 'login', onAuthenticated) {
         const username = String(values.get('username') || '').trim().toLowerCase();
         if (!/^[a-z0-9_]{3,20}$/.test(username)) throw new Error('Username must be 3–20 characters using letters, numbers or underscores.');
         const countryCode = String(values.get('countryCode') || '').trim();
-        const phoneNumber = String(values.get('phoneNumber') || '').trim();
+        const phoneNumber = String(values.get('phoneNumber') || '').trim();\n        const agentEmail = String(values.get('agentEmail') || '').trim().toLowerCase();
         if (!countryCode) throw new Error('Please select your country.');
-        if (!phoneNumber) throw new Error('Please enter your phone number.');
+        if (!phoneNumber) throw new Error('Please enter your phone number.');\n        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(agentEmail)) throw new Error('Enter a valid agent email address.');
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
-            data: { full_name: fullName, username, country_code: countryCode, phone_number: phoneNumber },
+            data: { full_name: fullName, username, country_code: countryCode, phone_number: phoneNumber, agent_email: agentEmail },
             emailRedirectTo: window.location.origin
           }
         });

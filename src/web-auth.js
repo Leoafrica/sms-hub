@@ -87,9 +87,11 @@ function renderAuth(mode = 'login', onAuthenticated) {
         const username = String(values.get('username') || '').trim().toLowerCase();
         if (!/^[a-z0-9_]{3,20}$/.test(username)) throw new Error('Username must be 3–20 characters using letters, numbers or underscores.');
         const countryCode = String(values.get('countryCode') || '').trim();
-        const phoneNumber = String(values.get('phoneNumber') || '').trim();\n        const agentEmail = String(values.get('agentEmail') || '').trim().toLowerCase();
+        const phoneNumber = String(values.get('phoneNumber') || '').trim();
+        const agentEmail = String(values.get('agentEmail') || '').trim().toLowerCase();
         if (!countryCode) throw new Error('Please select your country.');
-        if (!phoneNumber) throw new Error('Please enter your phone number.');\n        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(agentEmail)) throw new Error('Enter a valid agent email address.');
+        if (!phoneNumber) throw new Error('Please enter your phone number.');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(agentEmail)) throw new Error('Enter a valid agent email address.');
         const { data, error } = await supabase.auth.signUp({
           email,
           password,

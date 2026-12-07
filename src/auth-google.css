@@ -8,3 +8,68 @@
 .dark-theme .auth-google-button{border-color:#30463a;background:#17271e;color:#e8f1eb}
 .dark-theme .auth-divider{color:#a5b6aa}
 .dark-theme .auth-divider:before,.dark-theme .auth-divider:after{background:#30463a}
+
+/* MRLEO DIGITAL — premium customer registration and sign-in */
+.web-auth-mode{
+  background:
+    radial-gradient(ellipse at 12% 5%,rgba(197,154,75,.16),transparent 34rem),
+    radial-gradient(ellipse at 92% 92%,rgba(73,49,29,.09),transparent 30rem),
+    #f7f3eb!important;
+  color:#302316;
+}
+.web-auth-mode #app{background:transparent}
+.web-auth-mode .auth-shell{width:min(100% - 30px,500px);padding:38px 0}
+.web-auth-mode .auth-card{
+  position:relative;overflow:hidden;padding:clamp(25px,6vw,42px);
+  border:1px solid rgba(184,145,75,.28);border-radius:25px;
+  background:rgba(255,253,248,.96);
+  box-shadow:0 24px 75px rgba(63,43,23,.12),0 3px 12px rgba(63,43,23,.04);
+}
+.web-auth-mode .auth-card:before{
+  content:"";position:absolute;inset:0 0 auto;height:5px;
+  background:linear-gradient(90deg,#6f4926,#c59a4b,#ead39b,#8b642f);
+}
+.web-auth-mode .auth-brand{display:flex;align-items:center;gap:13px;margin:0 0 29px}
+.web-auth-mode .auth-brand-logo{display:block;width:54px;height:54px;object-fit:contain;padding:5px;border:1px solid #eadfc9;border-radius:16px;background:#fffaf0;box-shadow:0 5px 14px rgba(73,49,29,.08)}
+.web-auth-mode .auth-brand strong,.web-auth-mode .auth-brand small{display:block}
+.web-auth-mode .auth-brand strong{color:#49311d;font-size:13px;font-weight:950;letter-spacing:.65px}
+.web-auth-mode .auth-brand small{margin-top:4px;color:#927a5d;font-size:10px}
+.web-auth-mode .auth-card .eyebrow{color:#a77932;font-size:9px;letter-spacing:1.5px}
+.web-auth-mode .auth-card h1{color:#392719;font-size:clamp(29px,7vw,37px);font-weight:900;letter-spacing:-1.2px}
+.web-auth-mode .auth-subtitle{max-width:370px;color:#806f5c;font-size:13px;line-height:1.75}
+.web-auth-mode .auth-form{gap:16px}
+.web-auth-mode .auth-form label{gap:8px;color:#59432d;font-size:11px;font-weight:850}
+.web-auth-mode .auth-form input,.web-auth-mode .auth-form select{
+  width:100%;min-height:49px;padding:0 14px;border:1px solid #e5dac8!important;
+  border-radius:12px!important;background:#fffdf9!important;color:#302316!important;
+  font-size:13px;transition:border-color .18s,box-shadow .18s
+}
+.web-auth-mode .auth-form input::placeholder{color:#b2a18c}
+.web-auth-mode .auth-form input:focus,.web-auth-mode .auth-form select:focus{
+  border-color:#bd9148!important;outline:none;box-shadow:0 0 0 4px rgba(197,154,75,.13)!important
+}
+.web-auth-mode .auth-hint{display:block;margin:-9px 2px 0;color:#947e62;font-size:10px;line-height:1.65}
+.web-auth-mode .auth-submit{
+  min-height:51px;margin-top:7px;border:1px solid #79552b;border-radius:13px;
+  background:linear-gradient(135deg,#6b4728 0%,#49311d 58%,#2e2015 100%);
+  color:#fff8e9;font-size:13px;font-weight:900;letter-spacing:.15px;
+  box-shadow:0 9px 20px rgba(73,49,29,.2)
+}
+.web-auth-mode .auth-submit:hover{filter:brightness(1.08)}
+.web-auth-mode .auth-link{color:#936b2f}
+.web-auth-mode .auth-link:hover{text-decoration:underline}
+.web-auth-mode .auth-switch{color:#88745d;line-height:1.8}
+.web-auth-mode .auth-footnote{padding-top:14px;border-top:1px solid #eee5d8;color:#9b8a74;line-height:1.7}
+.web-auth-mode .auth-message{border:1px solid transparent;border-radius:12px}
+.web-auth-mode .auth-message.success{border-color:#d7e7d7;background:#f0f7ed;color:#416b3d}
+.web-auth-mode .auth-message.error{border-color:#efd8d2;background:#fff4f1;color:#a34837}
+.web-auth-mode .auth-google-button{border-color:#e5dac8;background:#fffdf9;color:#49311d}
+.web-auth-mode .auth-google-button:hover{border-color:#c59a4b;background:#fffaf0}
+.web-auth-mode .auth-divider{color:#a18b6e}
+.web-auth-mode .auth-divider:before,.web-auth-mode .auth-divider:after{background:#eadfce}
+.web-auth-mode #auth-forgot{margin-top:16px}
+@media(max-width:420px){
+  .web-auth-mode .auth-shell{width:min(100% - 22px,500px);padding:22px 0}
+  .web-auth-mode .auth-card{padding:27px 21px;border-radius:21px}
+  .web-auth-mode .auth-brand{margin-bottom:25px}
+}

@@ -1569,7 +1569,7 @@ async function initializeDashboard(user = null) {
   
   if(localStorage.getItem('mrleo-theme')==='dark'){document.body.classList.add('dark-theme');}
   document.querySelector('#withdrawal-form').addEventListener('submit', submitWithdrawal);
-  document.querySelector('#withdrawal-method').addEventListener('change', updateWithdrawalMethodFields);
+  document.querySelector('#withdrawal-method')?.addEventListener('change', updateWithdrawalMethodFields);
   updateWithdrawalMethodFields();
   document.querySelector('#home-open-wallet').addEventListener('click', () => showScreen('withdrawals'));
   document.querySelector('#home-open-radar').addEventListener('click', () => showScreen('radar'));

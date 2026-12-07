@@ -58,7 +58,7 @@ document.querySelector('#app').innerHTML = `
 
     <section class="home-command-grid">
       <article class="home-wallet-card">
-        <div class="home-wallet-top"><span>MY WALLET</span><span class="home-wallet-icon">₦</span></div>
+        <div class="home-wallet-top"><span>MY WALLET</span><span class="home-wallet-icon">$</span></div>
         <strong id="home-wallet-balance">Loading…</strong>
         <small>Available balance</small>
         <button type="button" id="home-open-wallet">Manage wallet <span>→</span></button>
@@ -287,7 +287,7 @@ x-api-key: YOUR_MRLEO_API_KEY</code></pre>
         <article><small>PENDING ORDERS TODAY</small><strong id="analytics-orders-pending">—</strong></article>
       </div>
       <div class="analytics-range-panel"><div><p class="eyebrow">SERVICE PERFORMANCE</p><h3>Most requested number ranges</h3></div><div id="analytics-range-performance" class="analytics-range-list"><div class="loading">Loading performance…</div></div></div>
-      <small class="analytics-updated" id="analytics-updated">Analytics not loaded yet.</small><small class="analytics-note">OTP reward totals are based on recorded ₦5 reward transactions. Order outcomes are estimated from OTP rewards and the 20-minute order expiry.</small></section><section class="panel" id="withdrawal-admin-panel" hidden><div class="section-heading"><div><p class="eyebrow">ADMIN</p><h2>Withdrawal requests</h2></div><button class="refresh" id="refresh-admin-withdrawals">Refresh</button></div><div id="admin-withdrawal-list" class="withdrawal-list"></div></section><section class="panel admin-users-panel" id="admin-users-panel" hidden><div class="section-heading"><div><p class="eyebrow">ACCOUNT DIRECTORY</p><h2>User management</h2></div><button class="refresh" id="refresh-admin-users" type="button">Refresh</button></div><input id="admin-user-search" class="feature-search" type="search" placeholder="Search by name or email…"><div id="admin-users-list" class="admin-users-list"><div class="loading">Load users to begin.</div></div><div id="admin-user-details" class="admin-user-details" hidden></div></section></div>
+      <small class="analytics-updated" id="analytics-updated">Analytics not loaded yet.</small><small class="analytics-note">OTP reward totals are based on recorded reward transactions. Order outcomes are estimated from OTP rewards and the 20-minute order expiry.</small></section><section class="panel" id="withdrawal-admin-panel" hidden><div class="section-heading"><div><p class="eyebrow">ADMIN</p><h2>Withdrawal requests</h2></div><button class="refresh" id="refresh-admin-withdrawals">Refresh</button></div><div id="admin-withdrawal-list" class="withdrawal-list"></div></section><section class="panel admin-users-panel" id="admin-users-panel" hidden><div class="section-heading"><div><p class="eyebrow">ACCOUNT DIRECTORY</p><h2>User management</h2></div><button class="refresh" id="refresh-admin-users" type="button">Refresh</button></div><input id="admin-user-search" class="feature-search" type="search" placeholder="Search by name or email…"><div id="admin-users-list" class="admin-users-list"><div class="loading">Load users to begin.</div></div><div id="admin-user-details" class="admin-user-details" hidden></div></section></div>
     <div class="screen" id="screen-withdrawals" data-screen="withdrawals" hidden>
     <section class="panel wallet-panel">
       <div class="section-heading">
@@ -299,8 +299,8 @@ x-api-key: YOUR_MRLEO_API_KEY</code></pre>
       </div>
       <div class="wallet-balance">
         <small>AVAILABLE BALANCE</small>
-        <strong id="wallet-balance">₦0.00</strong>
-        <span>Earn ₦5 for each eligible OTP received on your number.</span>
+        <strong id="wallet-balance">$0.00</strong>
+        <span>Earn the USD equivalent of ₦7 for each eligible OTP received on your number.</span>
       </div>
       <div class="reward-history-toolbar"><div><div class="wallet-history-heading">OTP reward history</div><small id="reward-total">Tracking your eligible OTP rewards.</small></div><select id="wallet-history-filter" aria-label="Filter wallet history"><option value="all">All wallet activity</option><option value="rewards">OTP rewards only</option></select></div>
       <div id="wallet-history" class="wallet-history">
@@ -390,12 +390,13 @@ async function loadWallet() {
       callEndpoint('getWallet'),
       callEndpoint('getWalletHistory')
     ]);
-    balanceElement.textContent = formatNaira(wallet.balance);
+    currentNgnPerUsd = Number(wallet.exchange_rate) > 0 ? Number(wallet.exchange_rate) : currentNgnPerUsd;
+    balanceElement.textContent = formatUsdFromNgn(wallet.balance);
     const rows = Array.isArray(history) ? history : [];
     const rewards = rows.filter(item => item.reason === 'OTP received');
     const rewardAmount = rewards.reduce((sum, item) => sum + Number(item.amount || 0), 0);
     const summary = document.querySelector('#reward-total');
-    if (summary) summary.textContent = rewards.length.toLocaleString() + ' OTP rewards · ' + formatNaira(rewardAmount) + ' earned';
+    if (summary) summary.textContent = rewards.length.toLocaleString() + ' OTP rewards · ' + formatUsdFromNgn(rewardAmount) + ' earned';
     const filter = document.querySelector('#wallet-history-filter')?.value || 'all';
     const visible = (filter === 'rewards' ? rewards : rows).slice(0, 30);
     if (!visible.length) {
@@ -409,7 +410,7 @@ async function loadWallet() {
       return `
         <article class="wallet-transaction">
           <div><strong>${escapeHTML(item.reason || 'Wallet activity')}</strong><small>${escapeHTML(date)}${item.number ? ' · ' + escapeHTML(item.number) : ''}</small></div>
-          <strong class="${amount >= 0 ? 'wallet-credit' : 'wallet-debit'}">${amount >= 0 ? '+' : '−'}₦${Math.abs(amount).toLocaleString('en-NG')}</strong>
+          <strong class="${amount >= 0 ? 'wallet-credit' : 'wallet-debit'}">${amount >= 0 ? '+' : '−'}${formatUsdFromNgn(Math.abs(amount))}</strong>
         </article>`;
     }).join('');
   } catch {
@@ -432,7 +433,8 @@ async function loadHomeDashboard() {
   ]);
 
   if (walletResult.status === 'fulfilled' && walletResult.value && walletResult.value.balance !== undefined) {
-    balanceNode.textContent = formatNaira(walletResult.value.balance);
+    currentNgnPerUsd = Number(walletResult.value.exchange_rate) > 0 ? Number(walletResult.value.exchange_rate) : currentNgnPerUsd;
+    balanceNode.textContent = formatUsdFromNgn(walletResult.value.balance);
   } else {
     balanceNode.textContent = 'Unavailable';
   }
@@ -465,11 +467,16 @@ async function loadHomeDashboard() {
   activityNode.innerHTML = recent.map(item => {
     const date = item.created_at ? new Date(item.created_at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
     const isReward = item.kind === 'reward';
-    const amountText = isReward ? '+₦' + item.amount.toLocaleString('en-NG') : '₦' + item.amount.toLocaleString('en-NG');
+    const amountText = (isReward ? '+' : '') + formatUsdFromNgn(item.amount);
     return '<article class="home-activity-row"><span class="home-activity-symbol ' + (isReward ? 'credit' : 'debit') + '">' + (isReward ? '✓' : '↗') + '</span><div><strong>' + escapeHTML(item.label) + '</strong><small>' + escapeHTML(date) + '</small></div><b class="' + (isReward ? 'wallet-credit' : 'wallet-debit') + '">' + amountText + '</b></article>';
   }).join('');
 }
 
+let currentNgnPerUsd = 1200;
+function formatUsdFromNgn(value) {
+  const rate = Number(currentNgnPerUsd) > 0 ? Number(currentNgnPerUsd) : 1200;
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 4 }).format(Number(value || 0) / rate);
+}
 function formatNaira(value) { return '₦' + Number(value || 0).toLocaleString('en-NG'); }
 function setWithdrawalMessage(message, isError = false) {
   const node = document.querySelector('#withdrawal-message');

@@ -309,16 +309,10 @@ x-api-key: YOUR_MRLEO_API_KEY</code></pre>
     </section>
       <section class="panel">
         <div class="section-heading"><div><p class="eyebrow">WALLET</p><h2>Request withdrawal</h2></div><button class="refresh" id="refresh-withdrawals">Refresh</button></div>
-        <p class="withdrawal-help">Minimum withdrawal: ₦5,000. Requests are reviewed manually. Your balance is reserved when you submit; rejected requests are refunded.</p>
+        <p class="withdrawal-help">Customer withdrawals are paid in USDT (BEP20). Minimum request is the USD equivalent of ₦5,000 at the current exchange rate. Your wallet balance is reserved when you submit; rejected requests are refunded.</p>
         <form id="withdrawal-form" class="withdrawal-form">
-          <label>Amount (NGN)<input id="withdrawal-amount" type="number" min="5000" step="1" placeholder="5000" required></label>
-          <label>Payment method<select id="withdrawal-method" required><option value="binance_bep20">USDT · Binance (BEP20)</option><option value="nigerian_bank">Nigerian bank transfer</option></select></label>
-          <div id="binance-fields"><label>USDT BEP20 wallet address<input id="binance-address" type="text" placeholder="0x..." autocomplete="off"></label></div>
-          <div id="bank-fields" hidden>
-            <label>Bank name<input id="bank-name" type="text" placeholder="e.g. Access Bank"></label>
-            <label>Account number<input id="bank-account" type="text" inputmode="numeric" maxlength="10" placeholder="10-digit account number"></label>
-            <label>Account name<input id="bank-account-name" type="text" placeholder="Account holder name"></label>
-          </div>
+          <label>Amount (USD)<input id="withdrawal-amount" type="number" min="4.17" step="0.01" placeholder="4.17" required></label>
+          <div id="binance-fields"><label>USDT BEP20 wallet address<input id="binance-address" type="text" placeholder="0x..." autocomplete="off" required></label></div>
           <button class="primary-action" type="submit" id="withdrawal-submit">Submit withdrawal request</button>
           <p id="withdrawal-message" class="form-message" role="status"></p>
         </form>
@@ -502,9 +496,10 @@ async function loadWithdrawals() {
     const rows = await callEndpoint('getWithdrawals');
     if (!Array.isArray(rows) || !rows.length) list.innerHTML = '<div class="empty-state">You have not made any withdrawal requests.</div>';
     else list.innerHTML = rows.map(row => {
-      const method = row.method === 'binance_bep20' ? 'USDT · Binance BEP20' : 'Nigerian bank';
+      const method = row.method === 'binance_bep20' ? 'USDT · BEP20' : 'Legacy bank withdrawal';
+      const usdAmount = Number(row.payout_details?.amount_usd || (Number(row.amount || 0) / (Number(row.payout_details?.exchange_rate) || currentNgnPerUsd)));
       const details = row.method === 'binance_bep20' ? 'Wallet: ' + String(row.payout_details?.wallet_address || '') : String(row.payout_details?.bank_name || '') + ' · ' + String(row.payout_details?.account_number || '');
-      return '<article class="withdrawal-item"><div class="withdrawal-item-top"><strong>' + formatNaira(row.amount) + '</strong><span class="withdrawal-status status-' + escapeHTML(row.status) + '">' + escapeHTML(row.status.toUpperCase()) + '</span></div>' + withdrawalProgress(row.status) + '<small>' + escapeHTML(method) + '</small><small class="withdrawal-detail">' + escapeHTML(details) + '</small><small>' + escapeHTML(new Date(row.created_at).toLocaleString()) + '</small>' + (row.admin_note ? '<small>Admin note: ' + escapeHTML(row.admin_note) + '</small>' : '') + '</article>';
+      return '<article class="withdrawal-item"><div class="withdrawal-item-top"><strong>' + new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2}).format(usdAmount) + '</strong><span class="withdrawal-status status-' + escapeHTML(row.status) + '">' + escapeHTML(row.status.toUpperCase()) + '</span></div>' + withdrawalProgress(row.status) + '<small>' + escapeHTML(method) + '</small><small class="withdrawal-detail">' + escapeHTML(details) + '</small><small>' + escapeHTML(new Date(row.created_at).toLocaleString()) + '</small>' + (row.admin_note ? '<small>Admin note: ' + escapeHTML(row.admin_note) + '</small>' : '') + '</article>';
     }).join('');
     const adminPanel = document.querySelector('#withdrawal-admin-panel');
     try {
@@ -534,29 +529,32 @@ function renderAdminWithdrawals(rows) {
 }
 async function submitWithdrawal(event) {
   event.preventDefault();
-  const amount = Number(document.querySelector('#withdrawal-amount').value);
-  const method = document.querySelector('#withdrawal-method').value;
-  let payout_details;
-  if (method === 'binance_bep20') payout_details = { wallet_address: document.querySelector('#binance-address').value.trim() };
-  else payout_details = { bank_name: document.querySelector('#bank-name').value.trim(), account_number: document.querySelector('#bank-account').value.trim(), account_name: document.querySelector('#bank-account-name').value.trim() };
-  if (!Number.isSafeInteger(amount) || amount < 5000) { setWithdrawalMessage('Minimum withdrawal is ₦5,000.', true); return; }
-  if (method === 'binance_bep20' && !/^0x[a-fA-F0-9]{40}$/.test(payout_details.address)) { setWithdrawalMessage('Enter a valid USDT BEP20 wallet address.', true); return; }
-  if (method === 'nigerian_bank' && (!payout_details.bank_name || !/^\d{10}$/.test(payout_details.account_number) || !payout_details.account_name)) { setWithdrawalMessage('Enter bank name, a 10-digit account number and account name.', true); return; }
+  const amountUsd = Number(document.querySelector('#withdrawal-amount').value);
+  const walletAddress = document.querySelector('#binance-address').value.trim();
+  const method = 'binance_bep20';
+  if (!Number.isFinite(amountUsd) || amountUsd <= 0 || Math.round(amountUsd * currentNgnPerUsd) < 5000) {
+    setWithdrawalMessage('Minimum withdrawal is the USD equivalent of ₦5,000 at the current exchange rate.', true); return;
+  }
+  if (!/^0x[a-fA-F0-9]{40}$/.test(walletAddress)) {
+    setWithdrawalMessage('Enter a valid USDT BEP20 wallet address (0x followed by 40 hexadecimal characters).', true); return;
+  }
   const button = document.querySelector('#withdrawal-submit');
-  button.disabled = true; setWithdrawalMessage('Submitting your request...');
+  button.disabled = true; setWithdrawalMessage('Submitting your USDT BEP20 request...');
   try {
-    await callEndpoint('createWithdrawal', { amount, method, payout_details });
+    await callEndpoint('createWithdrawal', { amount_usd: Number(amountUsd.toFixed(2)), method, payout_details: { wallet_address: walletAddress } });
     document.querySelector('#withdrawal-form').reset();
-    setWithdrawalMessage('Request submitted. Your wallet balance has been reserved.');
-    updateWithdrawalMethodFields();
+    setWithdrawalMessage('USDT BEP20 request submitted. Your USD-equivalent wallet balance has been reserved.');
     await Promise.all([loadWallet(), loadWithdrawals()]);
   } catch (error) { setWithdrawalMessage(error.message || 'Unable to submit request.', true); }
   finally { button.disabled = false; }
 }
 function updateWithdrawalMethodFields() {
-  const bank = document.querySelector('#withdrawal-method')?.value === 'nigerian_bank';
-  document.querySelector('#bank-fields').hidden = !bank;
-  document.querySelector('#binance-fields').hidden = bank;
+  const bank = document.querySelector('#bank-fields');
+  if (bank) bank.hidden = true;
+  const method = document.querySelector('#withdrawal-method');
+  if (method) method.value = 'binance_bep20';
+  const fields = document.querySelector('#binance-fields');
+  if (fields) fields.hidden = false;
 }
 
 function getServiceKey(item) {

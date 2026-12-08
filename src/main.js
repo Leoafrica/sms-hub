@@ -84,6 +84,46 @@ document.querySelector('#app').innerHTML = `
       </article>
     </section>
 
+      <footer class="site-footer" aria-label="Website footer">
+      <div class="site-footer-main">
+        <section class="site-footer-brand-panel">
+          <div class="site-footer-brand-lockup">
+            <img src="/mrleo-logo.svg" alt="MRLEO DIGITAL logo" loading="lazy">
+            <div><strong>MRLEO DIGITAL</strong><span>Connect · Access · Grow</span></div>
+          </div>
+          <p>Simple access to supported SMS services, number tools and developer resources.</p>
+          <a class="site-footer-support-cta" href="https://t.me/LEOOTPNUMBER" target="_blank" rel="noopener noreferrer">Get support <span aria-hidden="true">↗</span></a>
+        </section>
+        <nav class="site-footer-group" aria-label="Platform links">
+          <h2>PLATFORM</h2>
+          <button type="button" class="site-footer-link" data-go="numbers">Available Numbers</button>
+          <button type="button" class="site-footer-link" data-go="radar">Live SMS Radar</button>
+          <button type="button" class="site-footer-link" data-go="developer-api">Developer API</button>
+        </nav>
+        <nav class="site-footer-group" aria-label="Account links">
+          <h2>YOUR ACCOUNT</h2>
+          <button type="button" class="site-footer-link" data-go="profile">My Account</button>
+          <button type="button" class="site-footer-link" data-go="withdrawals">Withdrawals</button>
+          <button type="button" class="site-footer-link" data-go="notifications">Notifications</button>
+        </nav>
+        <section class="site-footer-group site-footer-contact">
+          <h2>CONTACT</h2>
+          <a class="site-footer-link" href="https://t.me/LEOOTPNUMBER" target="_blank" rel="noopener noreferrer">Customer Support <span>↗</span></a>
+          <a class="site-footer-link" href="https://t.me/MRLEODIGITAL" target="_blank" rel="noopener noreferrer">Contact Owner <span>↗</span></a>
+        </section>
+        <nav class="site-footer-group site-footer-legal" aria-label="Legal information">
+          <h2>LEGAL</h2>
+          <a class="site-footer-link" href="/legal/terms.html">Terms of Service</a>
+          <a class="site-footer-link" href="/legal/privacy.html">Privacy Policy</a>
+          <a class="site-footer-link" href="/legal/acceptable-use.html">Acceptable Use</a>
+          <a class="site-footer-link" href="/legal/copyright.html">Copyright Policy</a>
+        </nav>
+      </div>
+      <div class="site-footer-bottom">
+        <span>© 2026 MRLEO DIGITAL. All rights reserved. All site content, branding and original materials are protected by applicable intellectual property laws.</span>
+        <span class="site-footer-bottom-note">Use of this service is subject to our <a href="/legal/terms.html">Terms</a> and <a href="/legal/privacy.html">Privacy Policy</a>.</span>
+      </div>
+    </footer>
     </div>
     <div class="screen" id="screen-numbers" data-screen="numbers" hidden>
       <section class="panel">
@@ -301,46 +341,7 @@ x-api-key: YOUR_MRLEO_API_KEY</code></pre>
       </section>
       <section class="panel"><div class="section-heading"><div><p class="eyebrow">ACTIVITY</p><h2>Withdrawal history</h2></div></div><div id="withdrawal-history" class="withdrawal-list"><div class="loading">Loading withdrawal history...</div></div></section>
     </div>
-    <footer class="site-footer" aria-label="Website footer" hidden>
-      <div class="site-footer-main">
-        <section class="site-footer-brand-panel">
-          <div class="site-footer-brand-lockup">
-            <img src="/mrleo-logo.svg" alt="MRLEO DIGITAL logo" loading="lazy">
-            <div><strong>MRLEO DIGITAL</strong><span>Connect · Access · Grow</span></div>
-          </div>
-          <p>Simple access to supported SMS services, number tools and developer resources.</p>
-          <a class="site-footer-support-cta" href="https://t.me/LEOOTPNUMBER" target="_blank" rel="noopener noreferrer">Get support <span aria-hidden="true">↗</span></a>
-        </section>
-        <nav class="site-footer-group" aria-label="Platform links">
-          <h2>PLATFORM</h2>
-          <button type="button" class="site-footer-link" data-go="numbers">Available Numbers</button>
-          <button type="button" class="site-footer-link" data-go="radar">Live SMS Radar</button>
-          <button type="button" class="site-footer-link" data-go="developer-api">Developer API</button>
-        </nav>
-        <nav class="site-footer-group" aria-label="Account links">
-          <h2>YOUR ACCOUNT</h2>
-          <button type="button" class="site-footer-link" data-go="profile">My Account</button>
-          <button type="button" class="site-footer-link" data-go="withdrawals">Withdrawals</button>
-          <button type="button" class="site-footer-link" data-go="notifications">Notifications</button>
-        </nav>
-        <section class="site-footer-group site-footer-contact">
-          <h2>CONTACT</h2>
-          <a class="site-footer-link" href="https://t.me/LEOOTPNUMBER" target="_blank" rel="noopener noreferrer">Customer Support <span>↗</span></a>
-          <a class="site-footer-link" href="https://t.me/MRLEODIGITAL" target="_blank" rel="noopener noreferrer">Contact Owner <span>↗</span></a>
-        </section>
-        <nav class="site-footer-group site-footer-legal" aria-label="Legal information">
-          <h2>LEGAL</h2>
-          <a class="site-footer-link" href="/legal/terms.html">Terms of Service</a>
-          <a class="site-footer-link" href="/legal/privacy.html">Privacy Policy</a>
-          <a class="site-footer-link" href="/legal/acceptable-use.html">Acceptable Use</a>
-          <a class="site-footer-link" href="/legal/copyright.html">Copyright Policy</a>
-        </nav>
-      </div>
-      <div class="site-footer-bottom">
-        <span>© 2026 MRLEO DIGITAL. All rights reserved. All site content, branding and original materials are protected by applicable intellectual property laws.</span>
-        <span class="site-footer-bottom-note">Use of this service is subject to our <a href="/legal/terms.html">Terms</a> and <a href="/legal/privacy.html">Privacy Policy</a>.</span>
-      </div>
-    </footer>
+
   </main>
 `;
 
@@ -1293,8 +1294,6 @@ function showScreen(name) {
   document.querySelectorAll('[data-screen]').forEach(screen => { const isActive = screen.dataset.screen === name; screen.hidden = !isActive; screen.style.display = isActive ? 'block' : 'none'; screen.classList.toggle('active', isActive); });
   document.querySelectorAll('.menu-link[data-go]').forEach(link => link.classList.toggle('active', link.dataset.go === name));
   document.querySelectorAll('[data-mobile-go]').forEach(link => link.classList.toggle('is-active', link.dataset.mobileGo === name));
-  const siteFooter = document.querySelector('.site-footer');
-  if (siteFooter) siteFooter.hidden = name !== 'home';
   closeMenu();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 

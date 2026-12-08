@@ -1057,18 +1057,17 @@ async function loadFeed() {
     const renderVerticalLeaderboard = (entries, type) => {
       if (!entries.length) return '<span class="radar-ranking-empty">Waiting for activity…</span>';
       const maxCount = Math.max(1, ...entries.map(([, data]) => data.count));
-      return '<div class="radar-vbar-chart">' + entries.map(([name, data], index) => {
-        const height = Math.max(9, Math.round(data.count / maxCount * 100));
+      return '<div class="radar-leaderboard">' + entries.map(([name, data], index) => {
+        const share = Math.max(4, Math.round(data.count / maxCount * 100));
         const symbol = type === 'country'
-          ? data.flag
+          ? escapeHTML(data.flag || '🌐')
           : (data.icon ? '<img src="' + escapeHTML(data.icon) + '" alt="" loading="lazy">' : escapeHTML(name.charAt(0).toUpperCase()));
-        return '<div class="radar-vbar-column" title="' + escapeHTML(name) + ': ' + data.count + ' codes">' +
-          '<span class="radar-vbar-count">' + data.count.toLocaleString() + '</span>' +
-          '<div class="radar-vbar-track"><div class="radar-vbar-fill radar-vbar-' + type + '" style="height:' + height + '%"></div></div>' +
-          '<span class="radar-vbar-rank">#' + (index + 1) + '</span>' +
-          '<span class="radar-vbar-symbol">' + symbol + '</span>' +
-          '<strong class="radar-vbar-name">' + escapeHTML(name) + '</strong>' +
-        '</div>';
+        return '<div class="radar-leader-row" title="' + escapeHTML(name) + ': ' + data.count.toLocaleString() + ' events">' +
+          '<span class="radar-leader-rank">' + String(index + 1).padStart(2, '0') + '</span>' +
+          '<span class="radar-leader-symbol radar-leader-' + type + '">' + symbol + '</span>' +
+          '<div class="radar-leader-info"><div class="radar-leader-heading"><strong>' + escapeHTML(name) + '</strong><span>' + data.count.toLocaleString() + '</span></div>' +
+          '<div class="radar-leader-track"><i class="radar-leader-fill radar-leader-fill-' + type + '" style="width:' + share + '%"></i></div>' +
+          '<small>VERIFICATION EVENTS</small></div></div>';
       }).join('') + '</div>';
     };
     if (countryList) countryList.innerHTML = renderVerticalLeaderboard(topCountries, 'country');

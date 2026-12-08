@@ -2095,3 +2095,21 @@ footer{color:#927d60!important}
   .radar-live-pill i,
   .radar-live-dot { animation: none; }
 }
+
+
+/* Live Radar — realistic activity telemetry */
+.radar-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:-3px 0 2px}
+.radar-metrics article{display:grid;gap:5px;min-width:0;padding:12px 11px;border:1px solid #dce8f4;border-radius:14px;background:linear-gradient(145deg,#fff,#f3f8fd);box-shadow:0 4px 14px rgba(24,54,85,.045)}
+.radar-metrics small{color:#8294a9;font-size:7px;font-weight:850;letter-spacing:.55px;line-height:1.35}
+.radar-metrics strong{color:#123e68;font-size:21px;letter-spacing:-.5px;line-height:1.1}
+.radar-metrics article span{color:#91a0b2;font-size:8px}
+.radar-live-pill i,.radar-live-dot{animation:radarConnectionPulse 1.5s ease-in-out infinite}
+@keyframes radarConnectionPulse{0%,100%{opacity:1;box-shadow:0 0 0 3px rgba(78,224,156,.13),0 0 10px rgba(78,224,156,.35)}50%{opacity:.65;box-shadow:0 0 0 7px rgba(78,224,156,.025),0 0 15px rgba(78,224,156,.12)}}
+.radar-event-topline{align-items:center}
+.radar-event-time{color:#8b9bad;font-size:9px;font-weight:650;white-space:nowrap}
+.radar-event-app>span:last-child small{display:block;margin-top:3px;color:#92a1b2;font-size:8px;font-weight:600}
+.dark-theme .radar-metrics article{background:linear-gradient(145deg,#1d3551,#142a44);border-color:#2b4b6b}
+.dark-theme .radar-metrics small,.dark-theme .radar-metrics article span{color:#9fb5cc}
+.dark-theme .radar-metrics strong{color:#d9efff}
+.dark-theme .radar-event-time,.dark-theme .radar-event-app>span:last-child small{color:#9fb2c8}
+@media(max-width:360px){.radar-metrics{gap:6px}.radar-metrics article{padding:10px 8px}.radar-metrics strong{font-size:18px}.radar-metrics small{font-size:6px}}

@@ -302,26 +302,36 @@ x-api-key: YOUR_MRLEO_API_KEY</code></pre>
       <section class="panel"><div class="section-heading"><div><p class="eyebrow">ACTIVITY</p><h2>Withdrawal history</h2></div></div><div id="withdrawal-history" class="withdrawal-list"><div class="loading">Loading withdrawal history...</div></div></section>
     </div>
     <footer class="site-footer" aria-label="Website footer">
-      <div class="site-footer-grid">
-        <section class="site-footer-group">
-          <h2>CUSTOMER &amp; SUPPORT</h2>
-          <button type="button" class="site-footer-link" data-go="home">Customer Dashboard</button>
-          <button type="button" class="site-footer-link" data-go="numbers">Available Numbers</button>
-          <button type="button" class="site-footer-link" data-go="radar">Live Radar</button>
-          <a class="site-footer-link" href="https://t.me/LEOOTPNUMBER" target="_blank" rel="noopener noreferrer">Contact Support</a>
+      <div class="site-footer-main">
+        <section class="site-footer-brand-panel">
+          <div class="site-footer-brand-lockup">
+            <img src="/mrleo-logo.svg" alt="MRLEO DIGITAL logo" loading="lazy">
+            <div><strong>MRLEO DIGITAL</strong><span>Connect · Access · Grow</span></div>
+          </div>
+          <p>Simple access to supported SMS services, number tools and developer resources.</p>
+          <a class="site-footer-support-cta" href="https://t.me/LEOOTPNUMBER" target="_blank" rel="noopener noreferrer">Get support <span aria-hidden="true">↗</span></a>
         </section>
-        <section class="site-footer-group">
-          <h2>EXPLORE MRLEO DIGITAL</h2>
-          <button type="button" class="site-footer-link" data-go="profile">My Account</button>
+        <nav class="site-footer-group" aria-label="Platform links">
+          <h2>PLATFORM</h2>
+          <button type="button" class="site-footer-link" data-go="numbers">Available Numbers</button>
+          <button type="button" class="site-footer-link" data-go="radar">Live SMS Radar</button>
           <button type="button" class="site-footer-link" data-go="developer-api">Developer API</button>
-          <button type="button" class="site-footer-link" data-go="announcements">Announcements</button>
-          <p class="site-footer-about">A simple platform for accessing supported SMS services and developer tools.</p>
+        </nav>
+        <nav class="site-footer-group" aria-label="Account links">
+          <h2>YOUR ACCOUNT</h2>
+          <button type="button" class="site-footer-link" data-go="profile">My Account</button>
+          <button type="button" class="site-footer-link" data-go="withdrawals">Withdrawals</button>
+          <button type="button" class="site-footer-link" data-go="notifications">Notifications</button>
+        </nav>
+        <section class="site-footer-group site-footer-contact">
+          <h2>CONTACT</h2>
+          <a class="site-footer-link" href="https://t.me/LEOOTPNUMBER" target="_blank" rel="noopener noreferrer">Customer Support <span>↗</span></a>
+          <a class="site-footer-link" href="https://t.me/MRLEODIGITAL" target="_blank" rel="noopener noreferrer">Contact Owner <span>↗</span></a>
         </section>
       </div>
       <div class="site-footer-bottom">
-        <div class="site-footer-brand"><img src="/mrleo-logo.svg" alt="" loading="lazy"><strong>MRLEO DIGITAL</strong></div>
-        <p>© 2026 MRLEO DIGITAL. All rights reserved.</p>
-        <small>Public SMS gateway · Use responsibly</small>
+        <span>© 2026 MRLEO DIGITAL. All rights reserved.</span>
+        <span class="site-footer-bottom-note">Built for simple, reliable SMS access.</span>
       </div>
     </footer>
   </main>

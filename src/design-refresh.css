@@ -349,3 +349,93 @@ input,select,textarea,.feature-search{border-color:#d6e5f2!important;background:
 .dark-theme .range-item,.dark-theme .feed-item,.dark-theme .message-item,.dark-theme .wallet-transaction,.dark-theme .profile-detail-row,.dark-theme .site-feed-event{background:#0d2036;border-color:var(--ml-line)}
 .dark-theme .home-wallet-card{background:linear-gradient(135deg,#071426,#0b3557 60%,#075985)}.dark-theme .number-stat-card{background:#10243b;border-color:var(--ml-line)}.dark-theme .number-stat-total,.dark-theme .number-stat-success{background:#102d47;color:#b9eaff}.dark-theme .number-stat-failed{background:#302020;color:#f2b8b2}.dark-theme .number-stat-pending{background:#292b31;color:#cbd5e1}
 
+
+
+/* MRLEO DIGITAL — compact Android app layout */
+@media(max-width:700px){
+  html,body,#app{min-height:100%;overscroll-behavior-y:contain}
+  body{background:#f4f7fb!important}
+  .topbar{
+    min-height:58px;padding:7px 14px;
+    background:rgba(255,255,255,.97);
+    box-shadow:0 2px 12px rgba(15,35,65,.07);
+  }
+  .menu-toggle{width:40px;height:40px;border-radius:12px}
+  .topbar:after{left:64px;font-size:11px;letter-spacing:.65px}
+  .topbar-actions .status{font-size:9px}
+  main{width:calc(100% - 24px);padding:12px 0 calc(88px + env(safe-area-inset-bottom))}
+  .screen{animation:ml-enter .16s ease both}
+  .panel{margin-top:10px;padding:14px;border-radius:16px!important}
+  .section-heading{gap:9px;margin-bottom:12px}
+  .section-heading h2{font-size:18px;line-height:1.2}
+  .section-heading small{font-size:10px;line-height:1.45}
+  .eyebrow{margin-bottom:6px;font-size:8px;letter-spacing:1.1px}
+  .refresh,.back-services{min-height:35px;padding:0 11px;border-radius:10px;font-size:10px}
+  .home-command-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .home-wallet-card{min-height:158px;padding:14px;border-radius:17px!important}
+  .home-wallet-top{font-size:8px;letter-spacing:.9px}
+  .home-wallet-icon{width:30px;height:30px;border-radius:10px;font-size:15px}
+  .home-wallet-card>strong{margin:15px 0 3px;font-size:clamp(20px,6vw,27px)!important;letter-spacing:-.7px}
+  .home-wallet-card>small{font-size:9px}
+  .home-wallet-card>button{min-height:32px;gap:8px;margin-top:auto;padding:0 9px;font-size:9px}
+  .home-quick-card,.home-activity-card{padding:13px;border-radius:16px!important}
+  .home-quick-card .eyebrow,.home-activity-card .eyebrow{margin-bottom:8px}
+  .home-quick-actions button{grid-template-columns:34px 1fr;column-gap:8px;min-height:105px;padding:10px;border-radius:13px}
+  .home-quick-actions button>span{width:32px;height:32px;border-radius:10px;font-size:17px}
+  .home-quick-actions button strong{font-size:11px}
+  .home-quick-actions button small{font-size:8px;line-height:1.35}
+  .home-activity-card{grid-column:1/-1}
+  .home-activity-heading{margin-bottom:8px}
+  .home-activity-heading h2{font-size:16px}
+  .home-activity-row{padding:8px 0}
+  .home-owner-contact{gap:8px;margin:10px 0;padding:12px 13px;border-radius:14px}
+  .home-owner-contact strong{font-size:12px}
+  .home-owner-contact p:not(.eyebrow){margin:3px 0 0;font-size:9px}
+  .home-owner-contact a{font-size:10px}
+  .stats{gap:9px;margin-top:10px}
+  .stat-card{padding:12px 13px;border-radius:14px}
+  .stat-card span{font-size:9px}
+  .stat-card strong{margin-top:5px;font-size:21px}
+  .service-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .service-card{border-radius:13px!important}
+  .number-order-stats{gap:8px;margin-bottom:10px}
+  .number-stat-card{min-height:67px;padding:10px 12px;border-radius:13px}
+  .number-stat-card span{font-size:9px}
+  .number-stat-card strong{font-size:22px}
+  #screen-radar .radar-hero{padding:16px 15px 13px;border-radius:17px}
+  #screen-radar .radar-hero h2{font-size:20px}
+  #screen-radar .radar-hero>p{margin:6px 0;font-size:10px;line-height:1.45}
+  #screen-radar .radar-panel{margin-top:10px;padding:13px;border-radius:16px}
+  #screen-radar .radar-highlight{padding:10px 8px;border-radius:13px}
+  .profile-identity-card{gap:10px;padding:13px;border-radius:14px!important}
+  .profile-section{padding:12px;border-radius:13px!important}
+  .profile-info-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .profile-info-grid .profile-detail-row{padding:10px}
+  .profile-info-grid .profile-detail-row strong{font-size:11px}
+  .profile-info-grid .profile-detail-row small{font-size:9px}
+  .developer-hero{padding:18px 15px;border-radius:17px}
+  .developer-hero h2{font-size:25px}
+  .developer-hero p{font-size:10px;line-height:1.5}
+  .developer-subnav{position:sticky;top:58px;z-index:12;overflow-x:auto;white-space:nowrap}
+  .mobile-bottom-nav{
+    left:0;right:0;bottom:0;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:2px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+    border:0;border-top:1px solid #e4eaf2;border-radius:16px 16px 0 0;
+    background:rgba(255,255,255,.98);
+    box-shadow:0 -5px 22px rgba(15,35,65,.09);
+  }
+  .mobile-bottom-nav button{min-height:50px;border-radius:11px;gap:2px}
+  .mobile-nav-icon{font-size:18px}
+  .mobile-bottom-nav small{font-size:9px}
+  .site-footer,footer{display:none!important}
+}
+@media(max-width:380px){
+  .home-command-grid{gap:7px}
+  .home-wallet-card{padding:11px}
+  .home-quick-card,.home-activity-card{padding:11px}
+  .home-wallet-card>strong{font-size:20px!important}
+  .home-quick-actions button{grid-template-columns:29px 1fr;column-gap:6px;padding:8px}
+  .home-quick-actions button>span{width:28px;height:28px}
+  .profile-info-grid{grid-template-columns:1fr}
+}

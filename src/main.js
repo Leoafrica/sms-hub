@@ -227,9 +227,9 @@ document.querySelector('#app').innerHTML = `
             <pre class="developer-code"><code>Content-Type: application/json
 x-api-key: YOUR_MRLEO_API_KEY</code></pre>
             <div class="developer-code-heading">Example · Get available ranges</div>
-            <pre class="developer-code"><code>curl -X POST "https://boroytbohktoelzsaefh.supabase.co/functions/v1/smshub-api" \\
-  -H "Content-Type: application/json" \\
-  -H "x-api-key: YOUR_MRLEO_API_KEY" \\
+            <pre class="developer-code"><code>curl -X POST "https://boroytbohktoelzsaefh.supabase.co/functions/v1/smshub-api" \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: YOUR_MRLEO_API_KEY" \
   -d '{"action":"getRanges"}'</code></pre>
           </div>
           <aside class="developer-doc-aside"><strong>Request format</strong><div><small>METHOD</small><b>POST</b></div><div><small>CONTENT TYPE</small><b>application/json</b></div><div><small>AUTH HEADER</small><b>x-api-key</b></div><div><small>API VERSION</small><b>v1</b></div></aside>
@@ -661,7 +661,7 @@ function getCountryFromRange(item) {
   }
 
   const suppliedCountry = String(item.country || '').trim();
-  if (suppliedCountry && !/^\\+?\\d/.test(suppliedCountry)) {
+  if (suppliedCountry && !/^\+?\d/.test(suppliedCountry)) {
     const known = {
       'madagascar':'MG','nigeria':'NG','united states':'US','usa':'US','united kingdom':'GB',
       'uk':'GB','canada':'CA','india':'IN','indonesia':'ID','mexico':'MX','germany':'DE',
@@ -943,7 +943,7 @@ function getSmsOtp(message = {}) {
   for (const field of fields) {
     const value = message[field];
     if (value !== undefined && value !== null && String(value).trim()) {
-      const match = String(value).match(/\\d{4,8}/);
+      const match = String(value).match(/\d{4,8}/);
       if (match) return match[0];
     }
   }
@@ -955,12 +955,12 @@ function getSmsOtp(message = {}) {
     }
   }
   const body = getSmsBody(message);
-  const labelled = body.match(/(?:otp|verification|security|login)\\s*(?:code|pin)?\\s*(?:is|:|-)?\\s*(\\d[\\d\\s-]{2,10}\\d)/i);
+  const labelled = body.match(/(?:otp|verification|security|login)\s*(?:code|pin)?\s*(?:is|:|-)?\s*(\d[\d\s-]{2,10}\d)/i);
   if (labelled) {
-    const digitsOnly = labelled[1].replace(/\\D/g, '');
+    const digitsOnly = labelled[1].replace(/\D/g, '');
     if (digitsOnly.length >= 4 && digitsOnly.length <= 8) return digitsOnly;
   }
-  const match = body.match(/(?:^|\\D)(\\d{4,8})(?:\\D|$)/);
+  const match = body.match(/(?:^|\D)(\d{4,8})(?:\D|$)/);
   return match ? match[1] : '';
 }
 

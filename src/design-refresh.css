@@ -908,3 +908,85 @@ input:focus,textarea:focus,select:focus{
   .radar-metrics>article strong{font-size:18px}
 }
 @media(prefers-reduced-motion:reduce){.radar-hero:before{animation:none!important}}
+
+
+/* MRLEO DIGITAL — premium country & app leaderboards */
+.radar-highlights{gap:12px!important;align-items:stretch}
+.radar-highlight{
+  position:relative;isolation:isolate;overflow:hidden;
+  padding:15px 13px 13px!important;
+  border:1px solid #d6e6f3!important;border-radius:17px!important;
+  background:linear-gradient(155deg,#ffffff 0%,#f5faff 62%,#edf6fd 100%)!important;
+  box-shadow:0 8px 22px rgba(12,48,79,.065)!important;
+}
+.radar-highlight:before{
+  content:"";position:absolute;z-index:-1;right:-34px;top:-48px;width:115px;height:115px;
+  border:1px solid rgba(49,145,207,.12);border-radius:50%;
+  box-shadow:0 0 0 13px rgba(49,145,207,.035),0 0 0 27px rgba(49,145,207,.025);
+}
+.radar-highlight-title{
+  display:flex;align-items:center;gap:7px;
+  color:#55738f!important;font-size:9px!important;letter-spacing:1px!important;
+}
+.radar-highlight-title:before{
+  content:"";width:6px;height:6px;flex:0 0 6px;border-radius:50%;
+  background:#35a8e8;box-shadow:0 0 0 3px rgba(53,168,232,.13);
+}
+.radar-ranking-list{position:relative;z-index:1}
+.radar-vbar-chart{align-items:stretch!important;gap:9px!important;min-height:198px!important;padding:7px 1px 0!important}
+.radar-vbar-column{
+  position:relative;justify-content:flex-end!important;gap:6px!important;
+  height:190px!important;max-width:none!important;padding:7px 4px 8px;
+  border:1px solid #e5eef6;border-radius:12px;
+  background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(239,247,253,.78));
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.radar-vbar-column:hover{transform:translateY(-3px);border-color:#b8d8ef;box-shadow:0 7px 15px rgba(26,94,139,.09)}
+.radar-vbar-count{color:#254866!important;font-size:10px!important;font-weight:900!important}
+.radar-vbar-track{
+  position:relative;width:min(100%,36px)!important;height:91px!important;
+  border:1px solid #e0ebf4;background:linear-gradient(180deg,#eaf3fa,#dfeaf3)!important;
+  border-radius:9px 9px 5px 5px!important;
+}
+.radar-vbar-fill{position:relative;overflow:hidden;border-radius:8px 8px 4px 4px!important}
+.radar-vbar-fill:after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.34) 48%,transparent 72%);
+  transform:translateX(-110%);animation:mrleoBarShine 3.5s ease-in-out infinite;
+}
+.radar-vbar-app{background:linear-gradient(180deg,#69dfc0,#159b82)!important}
+.radar-vbar-rank{
+  display:grid;place-items:center;width:19px;height:19px;border-radius:50%;
+  background:#e6f0f8;color:#52728d!important;font-size:9px!important;
+}
+.radar-vbar-column:first-child .radar-vbar-rank{
+  background:linear-gradient(145deg,#fff0bf,#f5d47a);color:#805714!important;
+  box-shadow:0 2px 7px rgba(188,139,39,.15);
+}
+.radar-vbar-symbol{
+  width:27px!important;height:27px!important;border:1px solid #dfebf4;
+  border-radius:9px!important;background:#fff!important;
+  box-shadow:0 3px 8px rgba(22,62,94,.06);
+}
+.radar-vbar-symbol img{width:19px!important;height:19px!important}
+.radar-vbar-name{color:#294862!important;font-size:9px!important;font-weight:850!important}
+@keyframes mrleoBarShine{0%,65%,100%{transform:translateX(-110%)}85%{transform:translateX(110%)}}
+.dark-theme .radar-highlight{background:linear-gradient(155deg,#192f47,#11263d)!important;border-color:#2b4b67!important;box-shadow:0 8px 22px rgba(0,0,0,.12)!important}
+.dark-theme .radar-highlight-title{color:#a9c5dc!important}
+.dark-theme .radar-vbar-column{background:linear-gradient(180deg,#1c3853,#142b43);border-color:#2b4b67}
+.dark-theme .radar-vbar-column:hover{border-color:#477ba1}
+.dark-theme .radar-vbar-count{color:#e2f1ff!important}
+.dark-theme .radar-vbar-track{background:linear-gradient(180deg,#203d59,#172f48)!important;border-color:#345571}
+.dark-theme .radar-vbar-rank{background:#294761;color:#c3d9eb!important}
+.dark-theme .radar-vbar-column:first-child .radar-vbar-rank{background:linear-gradient(145deg,#80652f,#5e481f);color:#ffedbd!important}
+.dark-theme .radar-vbar-symbol{background:#203b55!important;border-color:#355775}
+.dark-theme .radar-vbar-name{color:#e2f1ff!important}
+@media(max-width:420px){
+  .radar-highlights{gap:8px!important}
+  .radar-highlight{padding:12px 8px 10px!important}
+  .radar-vbar-chart{gap:5px!important;min-height:190px!important}
+  .radar-vbar-column{height:184px!important;padding:6px 2px!important}
+  .radar-vbar-track{height:83px!important;width:min(100%,30px)!important}
+  .radar-vbar-name{font-size:8px!important}
+}
+@media(prefers-reduced-motion:reduce){.radar-vbar-fill:after{animation:none!important}.radar-vbar-column{transition:none!important}}

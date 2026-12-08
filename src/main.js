@@ -344,7 +344,14 @@ async function callEndpoint(name, input = {}) {
     const { data, error } = await supabase.functions.invoke('smshub-api', {
       body: { action: name, ...input }
     });
-    if (error) throw error;
+    if (error) {
+      let message = error.message || 'Request failed. Please try again.';
+      try {
+        const payload = await error.context?.clone?.().json();
+        if (payload?.error) message = payload.error;
+      } catch { /* Keep the SDK error when no JSON response is available. */ }
+      throw new Error(message);
+    }
     if (name === 'getWalletHistory' && Array.isArray(data)) {
       return data.map(item => ({
         ...item,
@@ -822,7 +829,8 @@ async function provisionNumber(range, button) {
 
   try {
     const result = await callEndpoint('provisionNumber', { range });
-    selectedNumber = result.full_number || result.number || '';
+    selectedNumber = String(result?.full_number || result?.number || '').trim();
+    if (!selectedNumber) throw new Error('The provider did not return a valid number. Please refresh the range list and try again.');
     lastAutoCopiedOtp = '';
     if (selectedNumber) {
       try { await navigator.clipboard.writeText(selectedNumber); } catch { /* Clipboard may require a fresh user gesture in this browser. */ }
@@ -855,7 +863,7 @@ async function provisionNumber(range, button) {
     clearInterval(inboxTimer);
     inboxTimer = setInterval(() => { if (!document.hidden) loadInbox(); }, 6000);
   } catch (error) {
-    alert(error.message || 'Number unavailable. Please try again.');
+    throw error instanceof Error ? error : new Error('Number unavailable. Please try again.');
   } finally {
     button.disabled = false;
     button.textContent = 'Get number';

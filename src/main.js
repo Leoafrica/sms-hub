@@ -301,7 +301,7 @@ x-api-key: YOUR_MRLEO_API_KEY</code></pre>
       </section>
       <section class="panel"><div class="section-heading"><div><p class="eyebrow">ACTIVITY</p><h2>Withdrawal history</h2></div></div><div id="withdrawal-history" class="withdrawal-list"><div class="loading">Loading withdrawal history...</div></div></section>
     </div>
-    <footer class="site-footer" aria-label="Website footer">
+    <footer class="site-footer" aria-label="Website footer" hidden>
       <div class="site-footer-main">
         <section class="site-footer-brand-panel">
           <div class="site-footer-brand-lockup">
@@ -1293,6 +1293,8 @@ function showScreen(name) {
   document.querySelectorAll('[data-screen]').forEach(screen => { const isActive = screen.dataset.screen === name; screen.hidden = !isActive; screen.style.display = isActive ? 'block' : 'none'; screen.classList.toggle('active', isActive); });
   document.querySelectorAll('.menu-link[data-go]').forEach(link => link.classList.toggle('active', link.dataset.go === name));
   document.querySelectorAll('[data-mobile-go]').forEach(link => link.classList.toggle('is-active', link.dataset.mobileGo === name));
+  const siteFooter = document.querySelector('.site-footer');
+  if (siteFooter) siteFooter.hidden = name !== 'home';
   closeMenu();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 

@@ -152,10 +152,10 @@ document.querySelector('#app').innerHTML = `
     <div class="screen" id="screen-radar" data-screen="radar" hidden>
     <section class="radar-page">
       <div class="radar-hero">
-        <div class="radar-hero-top"><span class="radar-kicker">MRLEO NETWORK</span><span class="radar-live-pill"><i></i> LIVE NETWORK</span></div>
+        <div class="radar-hero-top"><span class="radar-kicker">MRLEO NETWORK</span><span class="radar-live-pill"><i></i> LIVE EVERY 10 SEC</span></div>
         <h2>SMS Radar</h2>
         <p>Watch public SMS activity from supported apps and countries in real time.</p>
-        <div class="radar-hero-bottom"><span><b class="radar-live-dot"></b> Network monitoring active</span><span id="feed-updated">Connecting…</span></div>
+        <div class="radar-hero-bottom"><span><b class="radar-live-dot"></b> Auto-checking every 10 seconds</span><span id="feed-updated">Connecting…</span></div>
       </div>
       <section class="radar-highlights" aria-label="Top three countries and apps">
         <article class="radar-highlight"><small class="radar-highlight-title">TOP 3 COUNTRIES</small><div class="radar-ranking-list" id="radar-top-countries"><span class="radar-ranking-empty">Waiting for activity…</span></div></article>
@@ -1287,7 +1287,7 @@ function showScreen(name) {
 
   if (name === 'radar') {
     loadFeed();
-    feedTimer = setInterval(() => { if (!document.hidden) loadFeed(); }, 30000);
+    feedTimer = setInterval(() => { if (!document.hidden) loadFeed(); }, 10000);
   }
   if (name === 'top-users') loadTopUsers();
   if (name === 'notifications') loadNotifications();

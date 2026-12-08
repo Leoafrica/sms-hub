@@ -38,7 +38,6 @@ document.querySelector('#app').innerHTML = `
     <button class="menu-link" data-go="security" data-icon="shield">Security Centre</button>
     <div class="menu-divider"></div>
     <button class="menu-link" data-go="top-users" data-icon="ranking">Top Users</button>
-    <button class="menu-link" data-go="announcements" data-icon="updates">Announcements<span id="announcement-dot" class="notification-dot" hidden aria-label="Unread announcements"></span></button>
     <button class="menu-link menu-signout" id="menu-signout" data-icon="signout">Sign Out</button>
   </nav><div id="menu-backdrop" class="menu-backdrop"></div>
   <nav class="mobile-bottom-nav" aria-label="Primary navigation">

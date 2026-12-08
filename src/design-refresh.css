@@ -800,3 +800,19 @@ input:focus,textarea:focus,select:focus{
 
 /* Keep the global footer exclusively on the Home screen, including mobile overrides. */
 .site-footer[hidden]{display:none!important;visibility:hidden!important}
+
+
+/* Compact brand footer anchored at the bottom of the hamburger Main Menu */
+.side-menu .menu-footer{
+  display:flex!important;flex-direction:column!important;gap:11px!important;
+  width:100%!important;margin-top:auto!important;padding:19px 5px 4px!important;
+  border-top:1px solid rgba(145,202,246,.2)!important;
+  background:transparent!important;box-shadow:none!important;
+}
+.side-menu .menu-footer-brand{display:flex;align-items:center;gap:9px;color:#f1f8ff;font-size:11px;letter-spacing:.45px}
+.side-menu .menu-footer-brand img{width:27px;height:27px;object-fit:contain}
+.side-menu .menu-footer-links{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.side-menu .menu-footer-links a,.side-menu .menu-footer-support{color:#a9d9ff!important;font-size:10px;font-weight:650;text-decoration:none}
+.side-menu .menu-footer-links a:hover,.side-menu .menu-footer-support:hover{text-decoration:underline}
+.side-menu .menu-footer small{color:#8ca9c4!important;font-size:9px;line-height:1.5}
+.side-menu .menu-footer-support{display:inline-flex;align-self:flex-start;padding:7px 10px;border:1px solid rgba(112,190,245,.25);border-radius:8px;background:rgba(49,143,211,.12)}

@@ -1226,7 +1226,52 @@ function applyRadarFilters() {
   });
 }
 
+async function ensureProfileContent() {
+  const details = document.querySelector('#profile-details');
+  if (!details || details.children.length) return;
+  details.innerHTML = '<p class="settings-intro">Loading your account details…</p>';
+  try {
+    const { data, error } = await supabase.auth.getUser();
+    const user = data?.user;
+    if (error || !user) {
+      details.innerHTML = '<p class="empty-state">Your account details could not be loaded. Please sign out and sign in again.</p>';
+      return;
+    }
+    let profile = {};
+    try {
+      const result = await supabase.from('profiles')
+        .select('full_name,email,country_code,phone_number,username')
+        .eq('id', user.id).maybeSingle();
+      if (!result.error && result.data) profile = result.data;
+    } catch { /* Auth metadata remains available as a fallback. */ }
+    const metadata = user.user_metadata || {};
+    const fullName = profile.full_name || metadata.full_name || metadata.name || 'Your profile';
+    const username = profile.username || metadata.username || '';
+    const phone = profile.phone_number || metadata.phone_number || user.phone || 'Not added';
+    const country = profile.country_code || metadata.country_code || 'Not added';
+    details.innerHTML = `
+      <section class="profile-identity-card">
+        <div class="profile-identity-avatar">${escapeHTML((username || fullName).charAt(0).toUpperCase() || 'U')}</div>
+        <div class="profile-identity-copy"><span class="profile-member-label"><i></i> MEMBER ACCOUNT</span><h3>${escapeHTML(fullName)}</h3><p>${username ? '@' + escapeHTML(username) : 'Username not claimed yet'}</p></div>
+        <span class="profile-account-badge">ACTIVE</span>
+      </section>
+      <section class="profile-section"><div class="profile-section-heading"><span class="profile-section-icon">▤</span><div><strong>Personal information</strong><small>Your registered account details</small></div></div>
+        <div class="profile-info-grid">
+          <div class="profile-detail-row"><small>FULL NAME</small><strong>${escapeHTML(fullName)}</strong></div>
+          <div class="profile-detail-row"><small>USERNAME</small><strong>${username ? '@' + escapeHTML(username) : 'Not claimed'}</strong></div>
+          <div class="profile-detail-row"><small>EMAIL ADDRESS</small><strong>${escapeHTML(user.email || 'Not available')}</strong></div>
+          <div class="profile-detail-row"><small>PHONE NUMBER</small><strong>${escapeHTML(phone)}</strong></div>
+          <div class="profile-detail-row"><small>COUNTRY</small><strong>${escapeHTML(country)}</strong></div>
+          <div class="profile-detail-row"><small>ACCOUNT STATUS</small><strong><span class="profile-verified-dot"></span> Signed in</strong></div>
+        </div>
+      </section>`;
+  } catch {
+    details.innerHTML = '<p class="empty-state">We could not load your profile right now. Please refresh the page and sign in again.</p>';
+  }
+}
+
 function showScreen(name) {
+  if (name === 'profile') ensureProfileContent();
   const requestedScreen = name;
   localStorage.setItem('mrleo-last-screen', name);
   document.querySelectorAll('[data-screen]').forEach(screen => { const isActive = screen.dataset.screen === name; screen.hidden = !isActive; screen.style.display = isActive ? 'block' : 'none'; screen.classList.toggle('active', isActive); });

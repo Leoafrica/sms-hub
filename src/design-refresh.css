@@ -796,3 +796,7 @@ input:focus,textarea:focus,select:focus{
 @media(max-width:700px){
   .site-footer-bottom>span,.site-footer-bottom .site-footer-bottom-note{max-width:100%!important}
 }
+
+
+/* Keep the global footer exclusively on the Home screen, including mobile overrides. */
+.site-footer[hidden]{display:none!important;visibility:hidden!important}

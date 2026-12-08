@@ -782,3 +782,17 @@ input:focus,textarea:focus,select:focus{
     radial-gradient(ellipse at 8% 0%,rgba(63,164,235,.18),transparent 34%),
     linear-gradient(145deg,#050f20 0%,#091d35 58%,#0b2a49 100%)!important;
 }
+
+
+/* Legal footer column and complete copyright notice */
+@media(min-width:901px){
+  .site-footer-main{grid-template-columns:minmax(205px,1.45fr) repeat(4,minmax(105px,1fr))!important;gap:22px!important;padding-left:30px!important;padding-right:30px!important}
+}
+.site-footer-legal .site-footer-link{white-space:normal}
+.site-footer-bottom{align-items:flex-start!important}
+.site-footer-bottom>span{max-width:58%;line-height:1.65!important}
+.site-footer-bottom .site-footer-bottom-note{max-width:40%;line-height:1.65!important}
+.site-footer-bottom a{color:#8fd2ff!important;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:700px){
+  .site-footer-bottom>span,.site-footer-bottom .site-footer-bottom-note{max-width:100%!important}
+}

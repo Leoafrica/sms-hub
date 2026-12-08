@@ -3,7 +3,7 @@ import { eq } from 'sdk/db';
 import { assignedNumbers, walletTransactions } from '../schema.js';
 import { zenex } from '../lib/zenex.js';
 
-const digits = value => String(value ?? '').replace(/\\D/g, '');
+const digits = value => String(value ?? '').replace(/\D/g, '');
 
 function messageNumber(item = {}) {
   return item.number || item.phone || item.full_number || item.msisdn ||
@@ -17,14 +17,14 @@ function messageOtp(item = {}) {
   for (const field of fields) {
     const value = item[field];
     if (value !== undefined && value !== null && String(value).trim()) {
-      const match = String(value).match(/\\d{4,8}/);
+      const match = String(value).match(/\d{4,8}/);
       if (match) return match[0];
     }
   }
   const body = [item.sms, item.message, item.text, item.body, item.content,
     item.sms_text, item.message_text, item.full_message]
     .filter(value => typeof value === 'string').join(' ');
-  return body.match(/(?:^|\\D)(\\d{4,8})(?:\\D|$)/)?.[1] || '';
+  return body.match(/(?:^|\D)(\d{4,8})(?:\D|$)/)?.[1] || '';
 }
 
 export default async function (input, ctx) {

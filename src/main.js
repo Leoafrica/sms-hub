@@ -10,7 +10,7 @@ if (tg) {
   tg.ready();
   tg.expand();
   tg.setHeaderColor('#0B1F3A');
-  tg.setBackgroundColor('#f4f8fc');
+  tg.setBackgroundColor('#071a33');
 }
 
 document.querySelector('#app').innerHTML = `

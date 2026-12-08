@@ -85,10 +85,6 @@ document.querySelector('#app').innerHTML = `
       </article>
     </section>
 
-    <footer>
-      <strong>MRLEO DIGITAL</strong>
-      <p>Public SMS gateway · Use responsibly</p>
-    </footer>
     </div>
     <div class="screen" id="screen-numbers" data-screen="numbers" hidden>
       <section class="panel">
@@ -306,6 +302,29 @@ x-api-key: YOUR_MRLEO_API_KEY</code></pre>
       </section>
       <section class="panel"><div class="section-heading"><div><p class="eyebrow">ACTIVITY</p><h2>Withdrawal history</h2></div></div><div id="withdrawal-history" class="withdrawal-list"><div class="loading">Loading withdrawal history...</div></div></section>
     </div>
+    <footer class="site-footer" aria-label="Website footer">
+      <div class="site-footer-grid">
+        <section class="site-footer-group">
+          <h2>CUSTOMER &amp; SUPPORT</h2>
+          <button type="button" class="site-footer-link" data-go="home">Customer Dashboard</button>
+          <button type="button" class="site-footer-link" data-go="numbers">Available Numbers</button>
+          <button type="button" class="site-footer-link" data-go="radar">Live Radar</button>
+          <a class="site-footer-link" href="https://t.me/LEOOTPNUMBER" target="_blank" rel="noopener noreferrer">Contact Support</a>
+        </section>
+        <section class="site-footer-group">
+          <h2>EXPLORE MRLEO DIGITAL</h2>
+          <button type="button" class="site-footer-link" data-go="profile">My Account</button>
+          <button type="button" class="site-footer-link" data-go="developer-api">Developer API</button>
+          <button type="button" class="site-footer-link" data-go="announcements">Announcements</button>
+          <p class="site-footer-about">A simple platform for accessing supported SMS services and developer tools.</p>
+        </section>
+      </div>
+      <div class="site-footer-bottom">
+        <div class="site-footer-brand"><img src="/mrleo-logo.svg" alt="" loading="lazy"><strong>MRLEO DIGITAL</strong></div>
+        <p>© 2026 MRLEO DIGITAL. All rights reserved.</p>
+        <small>Public SMS gateway · Use responsibly</small>
+      </div>
+    </footer>
   </main>
 `;
 

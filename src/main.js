@@ -328,10 +328,17 @@ x-api-key: YOUR_MRLEO_API_KEY</code></pre>
           <a class="site-footer-link" href="https://t.me/LEOOTPNUMBER" target="_blank" rel="noopener noreferrer">Customer Support <span>↗</span></a>
           <a class="site-footer-link" href="https://t.me/MRLEODIGITAL" target="_blank" rel="noopener noreferrer">Contact Owner <span>↗</span></a>
         </section>
+        <nav class="site-footer-group site-footer-legal" aria-label="Legal information">
+          <h2>LEGAL</h2>
+          <a class="site-footer-link" href="/legal/terms.html">Terms of Service</a>
+          <a class="site-footer-link" href="/legal/privacy.html">Privacy Policy</a>
+          <a class="site-footer-link" href="/legal/acceptable-use.html">Acceptable Use</a>
+          <a class="site-footer-link" href="/legal/copyright.html">Copyright Policy</a>
+        </nav>
       </div>
       <div class="site-footer-bottom">
-        <span>© 2026 MRLEO DIGITAL. All rights reserved.</span>
-        <span class="site-footer-bottom-note">Built for simple, reliable SMS access.</span>
+        <span>© 2026 MRLEO DIGITAL. All rights reserved. All site content, branding and original materials are protected by applicable intellectual property laws.</span>
+        <span class="site-footer-bottom-note">Use of this service is subject to our <a href="/legal/terms.html">Terms</a> and <a href="/legal/privacy.html">Privacy Policy</a>.</span>
       </div>
     </footer>
   </main>

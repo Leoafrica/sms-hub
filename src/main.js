@@ -166,6 +166,11 @@ document.querySelector('#app').innerHTML = `
         <p>Watch public SMS activity from supported apps and countries in real time.</p>
         <div class="radar-hero-bottom"><span><b class="radar-live-dot"></b> Auto-checking every 10 seconds</span><span id="feed-updated">Connecting…</span></div>
       </div>
+      <section class="radar-metrics" aria-label="Network activity summary">
+        <article><small>EVENTS IN FEED</small><strong id="radar-metric-events">—</strong><span>Latest activity</span></article>
+        <article><small>ACTIVE APPS</small><strong id="radar-metric-apps">—</strong><span>Services detected</span></article>
+        <article><small>COUNTRIES</small><strong id="radar-metric-countries">—</strong><span>Locations detected</span></article>
+      </section>
       <section class="radar-highlights" aria-label="Top three countries and apps">
         <article class="radar-highlight"><small class="radar-highlight-title">TOP 3 COUNTRIES</small><div class="radar-ranking-list" id="radar-top-countries"><span class="radar-ranking-empty">Waiting for activity…</span></div></article>
         <article class="radar-highlight"><small class="radar-highlight-title">TOP 3 APPS</small><div class="radar-ranking-list" id="radar-top-apps"><span class="radar-ranking-empty">Waiting for activity…</span></div></article>
@@ -1000,15 +1005,14 @@ function formatFeedTime(value) {
 async function loadFeed() {
   const container = document.querySelector('#feed');
   const updated = document.querySelector('#feed-updated');
-  const refresh = document.querySelector('#refresh-feed');
   if (!container || feedLoading) return;
   feedLoading = true;
-  if (refresh) { refresh.disabled = true; refresh.textContent = 'Updating…'; }
   try {
     const feed = await callEndpoint('getFeed');
     if (!Array.isArray(feed) || !feed.length) {
-      container.innerHTML = '<div class="empty-state"><strong>No public activity yet</strong><p>New network events will appear here when available.</p></div>';
-      if (updated) updated.textContent = 'No recent events';
+      container.innerHTML = '<div class="empty-state"><strong>Radar is connected</strong><p>No public activity has been received yet. New events will appear automatically.</p></div>';
+      ['radar-metric-events','radar-metric-apps','radar-metric-countries'].forEach(id => { const el=document.getElementById(id); if(el) el.textContent='0'; });
+      if (updated) updated.textContent = 'Waiting for activity';
       return;
     }
     const countryCounts = new Map();
@@ -1040,6 +1044,12 @@ async function loadFeed() {
       countrySelect.innerHTML = '<option value="">All countries</option>' + [...countries].sort().map(name => '<option value="' + escapeHTML(name.toLowerCase()) + '">' + escapeHTML(name) + '</option>').join('');
       if ([...countries].some(name => name.toLowerCase() === selected)) countrySelect.value = selected;
     }
+    const metricEvents = document.querySelector('#radar-metric-events');
+    const metricApps = document.querySelector('#radar-metric-apps');
+    const metricCountries = document.querySelector('#radar-metric-countries');
+    if (metricEvents) metricEvents.textContent = feed.length.toLocaleString();
+    if (metricApps) metricApps.textContent = services.size.toLocaleString();
+    if (metricCountries) metricCountries.textContent = countries.size.toLocaleString();
     const topCountries = [...countryCounts.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 3);
     const topApps = [...appCounts.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 3);
     const countryList = document.querySelector('#radar-top-countries');
@@ -1069,6 +1079,11 @@ async function loadFeed() {
       const country = getCountryFromRange({ country: item.country || '', range: item.number || '' });
       const countryName = country.name || item.country || 'Unknown country';
       const number = item.number || 'Number hidden';
+      const receivedAt = item.created_at || item.received_at || item.timestamp || item.date || item.time || '';
+      const eventTime = receivedAt ? new Date(typeof receivedAt === 'number' && receivedAt < 1e12 ? receivedAt * 1000 : receivedAt) : null;
+      const timeLabel = eventTime && !Number.isNaN(eventTime.getTime())
+        ? (Date.now() - eventTime.getTime() < 60000 ? 'Just now' : new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }).format(-Math.max(1, Math.floor((Date.now() - eventTime.getTime()) / 60000)), 'minute'))
+        : 'Time unavailable';
       const otpFields = [item.otp, item.code, item.otp_code, item.otpCode, item.verification_code, item.verificationCode, item.pin];
       const cleanOtp = value => {
         const digits = String(value ?? '').replace(/\D/g, '');
@@ -1086,18 +1101,17 @@ async function loadFeed() {
         if (separated) otp = cleanOtp(separated[1]);
       }
       return `<article class="radar-event" data-service="${escapeHTML(service.toLowerCase())}" data-country="${escapeHTML(countryName.toLowerCase())}">
-        <div class="radar-event-topline"><div class="radar-event-app"><span class="radar-event-icon">${icon ? '<img src="' + escapeHTML(icon) + '" alt="" loading="lazy">' : '<b>' + escapeHTML(service.charAt(0).toUpperCase()) + '</b>'}</span><span><strong>${escapeHTML(service)}</strong></span></div></div>
+        <div class="radar-event-topline"><div class="radar-event-app"><span class="radar-event-icon">${icon ? '<img src="' + escapeHTML(icon) + '" alt="" loading="lazy">' : '<b>' + escapeHTML(service.charAt(0).toUpperCase()) + '</b>'}</span><span><strong>${escapeHTML(service)}</strong><small>Verification activity</small></span></div><time class="radar-event-time">${escapeHTML(timeLabel)}</time></div>
         <div class="radar-event-bottom"><div class="radar-event-destination"><span class="radar-event-country">${country.flag} ${escapeHTML(countryName)}</span><strong class="radar-event-number">${escapeHTML(number)}</strong></div><div class="radar-event-code"><small>OTP CODE</small><strong>${escapeHTML(otp || '—')}</strong></div></div>
       </article>`;
     }).join('');
     if (updated) updated.textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     applyRadarFilters();
   } catch {
-    container.innerHTML = '<div class="empty-state"><strong>Live feed temporarily unavailable</strong><p>Please try refreshing in a moment.</p></div>';
+    container.innerHTML = '<div class="empty-state"><strong>Reconnecting to the network</strong><p>The radar will retry automatically on its next update.</p></div>';
     if (updated) updated.textContent = 'Connection unavailable';
   } finally {
     feedLoading = false;
-    if (refresh) { refresh.disabled = false; refresh.textContent = 'Refresh'; }
   }
 }
 

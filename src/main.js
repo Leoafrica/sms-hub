@@ -9,8 +9,8 @@ const isTelegramWebApp = Boolean(tg?.initData && tg?.Serverless?.call);
 if (tg) {
   tg.ready();
   tg.expand();
-  tg.setHeaderColor('#ffffff');
-  tg.setBackgroundColor('#f5f7fb');
+  tg.setHeaderColor('#0B1F3A');
+  tg.setBackgroundColor('#f4f8fc');
 }
 
 document.querySelector('#app').innerHTML = `

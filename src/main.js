@@ -1568,7 +1568,8 @@ async function initializeDashboard(user = null) {
   document.querySelector('#home-open-wallet').addEventListener('click', () => showScreen('withdrawals'));
   document.querySelector('#home-open-radar').addEventListener('click', () => showScreen('radar'));
   document.querySelector('#home-view-activity').addEventListener('click', () => showScreen('withdrawals'));
-  loadHomeDashboard();
+  // Reveal the dashboard immediately after sign-in; each section loads its own data independently.
+  showScreen('home');
   loadNotifications();
   if (notificationTimer) clearInterval(notificationTimer);
   notificationTimer = setInterval(() => { if (!document.hidden) loadNotifications(); }, 30000);

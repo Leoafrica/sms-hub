@@ -1466,6 +1466,16 @@ async function loadTopUsers() {
 }
 
 async function initializeDashboard(user = null) {
+  // Recover the authenticated Supabase user if the caller did not pass it through.
+  if (!user && !isTelegramWebApp) {
+    try {
+      const { data } = await supabase.auth.getUser();
+      user = data?.user || null;
+    } catch {
+      user = null;
+    }
+  }
+
   document.querySelector('#menu-toggle').addEventListener('click', openMenu);
   document.querySelector('#menu-close').addEventListener('click', closeMenu);
   document.querySelector('#menu-backdrop').addEventListener('click', closeMenu);

@@ -923,22 +923,44 @@ function maskInboxNumber(value = '') {
 }
 
 function getSmsBody(message = {}) {
-  const fields = ['sms', 'message', 'text', 'body', 'content', 'sms_text', 'message_text', 'full_message'];
+  const fields = ['sms', 'message', 'text', 'body', 'content', 'sms_text', 'message_text', 'full_message', 'sms_content', 'message_body'];
   for (const field of fields) {
     const value = message[field];
     if (typeof value === 'string' && value.trim()) return value.trim();
+  }
+  for (const field of ['data', 'result', 'sms_data', 'message_data']) {
+    const nested = message[field];
+    if (nested && typeof nested === 'object') {
+      const body = getSmsBody(nested);
+      if (body) return body;
+    }
   }
   return '';
 }
 
 function getSmsOtp(message = {}) {
-  const fields = ['otp', 'code', 'verification_code', 'sms_code', 'pin', 'passcode'];
+  const fields = ['otp', 'code', 'otp_code', 'otpCode', 'verification_code', 'verificationCode', 'sms_code', 'smsCode', 'pin', 'pin_code', 'passcode', 'code_value'];
   for (const field of fields) {
     const value = message[field];
-    if (value !== undefined && value !== null && String(value).trim()) return String(value).trim();
+    if (value !== undefined && value !== null && String(value).trim()) {
+      const match = String(value).match(/\\d{4,8}/);
+      if (match) return match[0];
+    }
+  }
+  for (const field of ['data', 'result', 'sms_data', 'message_data']) {
+    const nested = message[field];
+    if (nested && typeof nested === 'object') {
+      const otp = getSmsOtp(nested);
+      if (otp) return otp;
+    }
   }
   const body = getSmsBody(message);
-  const match = body.match(/(?:^|\D)(\d{4,8})(?:\D|$)/);
+  const labelled = body.match(/(?:otp|verification|security|login)\\s*(?:code|pin)?\\s*(?:is|:|-)?\\s*(\\d[\\d\\s-]{2,10}\\d)/i);
+  if (labelled) {
+    const digitsOnly = labelled[1].replace(/\\D/g, '');
+    if (digitsOnly.length >= 4 && digitsOnly.length <= 8) return digitsOnly;
+  }
+  const match = body.match(/(?:^|\\D)(\\d{4,8})(?:\\D|$)/);
   return match ? match[1] : '';
 }
 

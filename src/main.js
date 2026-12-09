@@ -154,8 +154,8 @@ document.querySelector('#app').innerHTML = `
       </section>
       <section class="panel order-tracker-panel">
         <div class="section-heading">
-          <div><p class="eyebrow">YOUR ACTIVITY</p><h2>Number Order Tracker</h2><small class="order-tracker-note">Every number stays active for up to 20 minutes.</small></div>
-          <button class="refresh" id="refresh-orders" type="button">Refresh</button>
+          <div><p class="eyebrow">YOUR ACTIVITY</p><h2>Number Order Tracker</h2><small class="order-tracker-note">Numbers clear automatically every day at 12:59 AM (Nigeria time).</small></div>
+          <div class="order-tracker-actions"><button class="refresh" id="refresh-orders" type="button">Refresh</button><button class="clear-orders-button" id="clear-orders" type="button">Clear numbers</button></div>
         </div>
         <div id="number-orders" class="number-order-list"><div class="loading">Loading your orders...</div></div>
       </section>
@@ -916,6 +916,28 @@ function updateOrderCountdowns() {
   });
 }
 
+async function clearNumberOrders() {
+  const button = document.querySelector('#clear-orders');
+  if (!button || button.disabled) return;
+  if (!window.confirm('Clear all numbers from your Number Order Tracker? This will not delete your OTP history, wallet records, or number ownership.')) return;
+  button.disabled = true;
+  button.textContent = 'Clearing...';
+  try {
+    await callEndpoint('clearNumberOrders');
+    const container = document.querySelector('#number-orders');
+    if (container) container.innerHTML = '<div class="empty-state">Your number tracker is clear. New orders will appear here.</div>';
+    ['total','success','failed','pending'].forEach(key => {
+      const node = document.querySelector('#number-stat-' + key);
+      if (node) node.textContent = '0';
+    });
+  } catch (error) {
+    window.alert(error.message || 'Unable to clear the number tracker. Please try again.');
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Clear numbers';
+  }
+}
+
 async function loadNumberOrders() {
   const container = document.querySelector('#number-orders');
   if (!container || ordersLoading) return;
@@ -1602,6 +1624,7 @@ async function initializeDashboard(user = null) {
   document.querySelector('#refresh-wallet').addEventListener('click', loadWallet);
   document.querySelector('#refresh-ranges').addEventListener('click', loadRanges);
   document.querySelector('#refresh-orders').addEventListener('click', loadNumberOrders);
+  document.querySelector('#clear-orders').addEventListener('click', clearNumberOrders);
   document.querySelector('#change-selected-range').addEventListener('click', () => showScreen('numbers'));
   document.querySelector('#get-number-range').addEventListener('input', event => {
     const input = event.currentTarget;

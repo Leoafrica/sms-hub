@@ -1071,3 +1071,13 @@ input:focus,textarea:focus,select:focus{
 .dark-theme #screen-get-number .selected-number{background:linear-gradient(140deg,#173a55,#142e47)!important;border-color:#315d7c!important}.dark-theme #screen-get-number .selected-number strong{color:#d8f0ff!important}
 @media(max-width:560px){.get-number-hero{padding:20px 18px 22px;border-radius:18px}.get-number-hero-brand{margin-bottom:20px}#screen-get-number .number-order-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#screen-get-number .number-stat-card{min-height:76px;padding:12px 13px}#screen-get-number .number-stat-card strong{font-size:24px!important}#screen-get-number .get-number-entry-panel,#screen-get-number .order-tracker-panel,#screen-get-number .inbox-panel{border-radius:16px!important}}
 @media(prefers-reduced-motion:reduce){.get-number-hero,.selected-range-preview{animation:none!important;transition:none!important}}
+
+
+/* Number Order Tracker clear action */
+#screen-get-number .order-tracker-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#screen-get-number .clear-orders-button{border:1px solid #d7e5f1;background:#f2f8fd;color:#234d70;border-radius:10px;padding:9px 13px;font:600 12px inherit;cursor:pointer;min-height:38px}
+#screen-get-number .clear-orders-button:hover{background:#e5f2fc;border-color:#9fc8e8}
+#screen-get-number .clear-orders-button:disabled{opacity:.6;cursor:wait}
+.dark-theme #screen-get-number .clear-orders-button{background:#1a354f;border-color:#365875;color:#d7edff}
+.dark-theme #screen-get-number .clear-orders-button:hover{background:#244662}
+@media(max-width:560px){#screen-get-number .order-tracker-actions{width:100%}#screen-get-number .order-tracker-actions button{flex:1}}

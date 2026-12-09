@@ -1172,3 +1172,95 @@ input:focus,textarea:focus,select:focus{
   .home-quick-actions button strong{font-size:10px}
   .home-quick-actions button small{font-size:8px}
 }
+
+
+/* MRLEO DIGITAL — premium dashboard refresh */
+#screen-home .welcome{
+ display:block!important;position:relative;isolation:isolate;overflow:hidden;
+ margin:0 0 20px;padding:clamp(25px,4vw,42px);
+ border:1px solid #163f70;border-radius:25px;
+ background:linear-gradient(118deg,#071d3b 0%,#0c3565 58%,#1676b8 100%);
+ box-shadow:0 18px 42px rgba(7,29,59,.18)
+}
+#screen-home .welcome:before{
+ content:"";position:absolute;z-index:-1;width:280px;height:280px;right:-75px;top:-150px;
+ border:1px solid rgba(164,220,255,.27);border-radius:50%;
+ box-shadow:0 0 0 28px rgba(164,220,255,.055),0 0 0 62px rgba(164,220,255,.035)
+}
+#screen-home .welcome:after{
+ content:"";position:absolute;z-index:-1;width:150px;height:150px;right:18%;bottom:-115px;
+ border-radius:50%;background:rgba(119,202,255,.12);filter:blur(2px)
+}
+#screen-home .welcome .eyebrow{color:#9bdcff;font-size:10px;letter-spacing:1.8px}
+#screen-home .welcome h1{max-width:650px;margin:9px 0 12px;color:#fff;font-size:clamp(30px,5vw,47px);line-height:1.08;font-weight:900;letter-spacing:-1.7px}
+#screen-home .welcome h1 span{color:#8ed4ff}
+#screen-home .welcome .intro{max-width:470px;margin:0;color:rgba(235,246,255,.78);font-size:13px;line-height:1.75}
+#screen-home .home-command-grid{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:17px}
+#screen-home .home-quick-card,#screen-home .home-activity-card{
+ padding:23px;border:1px solid #e0eaf3;border-radius:21px;
+ background:linear-gradient(160deg,#fff 0%,#f8fbff 100%);
+ box-shadow:0 10px 28px rgba(13,48,82,.055)
+}
+#screen-home .home-quick-card .eyebrow,#screen-home .home-activity-card .eyebrow{color:#398ac4;letter-spacing:1.55px}
+#screen-home .home-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+#screen-home .home-quick-actions button{
+ min-height:112px;grid-template-columns:42px minmax(0,1fr);column-gap:11px;
+ padding:15px;border:1px solid #e2ebf4;border-radius:16px;
+ background:linear-gradient(145deg,#fff,#f5f9fe);
+ box-shadow:0 4px 12px rgba(15,57,96,.035);transition:transform .18s,border-color .18s,box-shadow .18s
+}
+#screen-home .home-quick-actions button:hover{transform:translateY(-2px);border-color:#9bcff2;box-shadow:0 9px 20px rgba(24,105,164,.09)}
+#screen-home .home-quick-actions button>span{
+ width:41px;height:41px;border-radius:13px;
+ background:linear-gradient(145deg,#e8f5ff,#d9edff);color:#176ba8;font-size:20px
+}
+#screen-home .home-quick-actions button strong{font-size:12px;color:#102d4b}
+#screen-home .home-quick-actions button small{grid-column:2;color:#71869a;font-size:10px;line-height:1.5}
+#screen-home .home-quick-actions button small b{color:#176ba8}
+#screen-home .home-activity-heading h2{color:#102d4b;font-size:19px}
+#screen-home .home-activity-heading button{color:#1676b8}
+#screen-home .home-recent-activity{min-width:0}
+#screen-home .home-owner-contact{
+ border-color:#dce9f4;border-radius:18px;
+ background:linear-gradient(110deg,#f1f8ff,#fff);
+ box-shadow:0 8px 22px rgba(13,48,82,.04)
+}
+#screen-home .home-owner-contact .eyebrow{color:#398ac4}
+#screen-home .home-owner-contact strong{color:#102d4b;font-size:14px}
+#screen-home .home-owner-contact p:not(.eyebrow){color:#71869a}
+#screen-home .home-owner-contact a{color:#126cae}
+#screen-home .stats{gap:14px}
+#screen-home .stat-card{
+ position:relative;overflow:hidden;padding:21px 23px;
+ border:1px solid #dfeaf4;border-radius:18px;
+ background:linear-gradient(145deg,#fff,#f5f9fe);
+ box-shadow:0 8px 22px rgba(13,48,82,.045)
+}
+#screen-home .stat-card:after{content:"";position:absolute;right:-20px;top:-28px;width:95px;height:95px;border-radius:50%;background:rgba(78,166,224,.07)}
+#screen-home .stat-card span{color:#70869a;font-size:10px;letter-spacing:.25px}
+#screen-home .stat-card strong{color:#123b60;font-size:30px}
+.dark-theme #screen-home .home-quick-card,.dark-theme #screen-home .home-activity-card{
+ border-color:#294761;background:linear-gradient(155deg,#14283c,#102237)
+}
+.dark-theme #screen-home .home-quick-actions button{border-color:#2b4963;background:linear-gradient(145deg,#172f47,#12263a)}
+.dark-theme #screen-home .home-quick-actions button strong,.dark-theme #screen-home .home-activity-heading h2{color:#e5f3ff}
+.dark-theme #screen-home .home-quick-actions button small{color:#a8bfd2}
+.dark-theme #screen-home .home-owner-contact{border-color:#294761;background:linear-gradient(110deg,#172f47,#12263a)}
+.dark-theme #screen-home .home-owner-contact strong{color:#e5f3ff}
+.dark-theme #screen-home .home-owner-contact p:not(.eyebrow){color:#a8bfd2}
+.dark-theme #screen-home .stat-card{border-color:#294761;background:linear-gradient(145deg,#172f47,#12263a)}
+.dark-theme #screen-home .stat-card span{color:#a8bfd2}
+.dark-theme #screen-home .stat-card strong{color:#d8edff}
+@media(max-width:700px){
+ #screen-home .welcome{margin-bottom:14px;padding:25px 21px;border-radius:20px}
+ #screen-home .welcome h1{font-size:34px;letter-spacing:-1.1px}
+ #screen-home .welcome .intro{font-size:12px}
+ #screen-home .home-command-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ #screen-home .home-quick-card,#screen-home .home-activity-card{padding:17px;border-radius:17px}
+ #screen-home .home-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #screen-home .home-quick-actions button{grid-template-columns:35px minmax(0,1fr);gap:7px;min-height:106px;padding:11px}
+ #screen-home .home-quick-actions button>span{width:34px;height:34px;border-radius:11px;font-size:17px}
+ #screen-home .home-quick-actions button strong{font-size:11px}
+ #screen-home .home-quick-actions button small{font-size:9px}
+ #screen-home .stat-card{padding:17px}
+}

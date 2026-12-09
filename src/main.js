@@ -101,11 +101,11 @@ document.querySelector('#app').innerHTML = `
         <h1>Find your number.</h1>
         <p>Choose a service and country to discover available verification ranges.</p>
         <label class="available-search"><span>⌕</span><input id="available-search" type="search" placeholder="Search a service or country..." aria-label="Search services and countries"></label>
-        <div class="available-hero-meta"><span><i></i> Live provider catalogue</span><button id="refresh-ranges" type="button">↻ Refresh</button></div>
+        <div class="available-hero-meta"><span><i></i> Live provider catalogue <small id="available-last-updated">Not refreshed yet</small></span><button id="refresh-ranges" type="button">↻ Refresh</button></div>
       </section>
       <section class="available-directory-panel">
         <div class="available-section-heading"><div><p class="eyebrow">CHOOSE A SERVICE</p><h2>Popular services</h2><small>Select an app to view its available countries.</small></div><span class="available-total" id="available-total-ranges">— ranges</span></div>
-        <div class="available-filter-row" role="group" aria-label="Filter services"><button type="button" class="available-filter active" data-service-filter="all">All services</button><button type="button" class="available-filter" data-service-filter="available">In stock</button></div>
+        <div class="available-filter-row" role="group" aria-label="Filter services"><button type="button" class="available-filter active" data-service-filter="all">All services</button><button type="button" class="available-filter" data-service-filter="available">In stock</button><label class="available-sort-label">Sort countries<select id="available-sort" aria-label="Sort countries"><option value="name">Country A–Z</option><option value="ranges">Most ranges</option><option value="apps">Most apps</option></select></label></div>
         <div id="service-picker" class="service-grid"><div class="loading">Loading available apps...</div></div>
         <div id="range-browser" hidden>
           <input id="country-search" class="feature-search" type="search" placeholder="Search country or range...">
@@ -137,7 +137,7 @@ document.querySelector('#app').innerHTML = `
         <article class="number-stat-card number-stat-pending"><span>Pending</span><strong id="number-stat-pending">0</strong></article>
       </section>
       <section class="panel get-number-entry-panel">
-        <div class="section-heading"><div><p class="eyebrow">YOUR SELECTION</p><h2>Selected range</h2><small>Your range is filled automatically when you choose it from Available Numbers.</small></div><button type="button" class="change-range-link" id="change-selected-range">Change</button></div>
+        <div class="section-heading"><div><p class="eyebrow">YOUR SELECTION</p><h2>Selected range</h2><small>Your range is filled automatically when you choose it from Available Numbers.</small></div><div class="selected-range-actions"><button type="button" class="change-range-link" id="change-selected-range">Change</button><button type="button" class="clear-selected-range" id="clear-selected-range">Clear</button></div></div>
         <div class="selected-range-preview" id="selected-range-preview" hidden>
           <span class="selected-range-app-icon" id="selected-range-icon">▦</span>
           <span class="selected-range-details"><strong id="selected-range-app">Choose an app</strong><small id="selected-range-country">Choose a country</small></span>
@@ -639,10 +639,13 @@ function applyAvailableServiceFilters() {
   const query = (document.querySelector('#available-search')?.value || '').trim().toLowerCase();
   const filter = document.querySelector('.available-filter.active')?.dataset.serviceFilter || 'all';
   document.querySelectorAll('#service-picker .service-card').forEach(card => {
-    const matchesQuery = !query || card.textContent.toLowerCase().includes(query);
+    const service = card.dataset.service || '';
+    const countryMatch = !query || allRanges.some(item => getServiceLabel(getServiceKey(item)) === service && getCountryFromRange(item).name.toLowerCase().includes(query));
+    const matchesQuery = !query || card.textContent.toLowerCase().includes(query) || countryMatch;
     const matchesStock = filter !== 'available' || Number(card.dataset.count) > 0;
     card.hidden = !matchesQuery || !matchesStock;
   });
+  if (!document.querySelector('#range-browser')?.hidden) applyCountrySearch();
 }
 
 // Country calling codes are used to identify the country from provider ranges
@@ -730,7 +733,7 @@ function renderCountryDirectory() {
     return;
   }
   container.innerHTML = countries.map(group => `
-    <button type="button" class="country-directory-card" data-country-key="${escapeHTML(group.country.code || group.country.name)}">
+    <button type="button" class="country-directory-card" data-country-key="${escapeHTML(group.country.code || group.country.name)}" data-ranges="${group.ranges.length}" data-apps="${group.services.size}">
       <span class="country-directory-flag">${group.country.flag}</span>
       <span class="country-directory-copy"><strong>${escapeHTML(group.country.name)}</strong><small>${group.services.size} app${group.services.size === 1 ? '' : 's'} available</small></span>
       <span class="country-directory-count">${group.ranges.length} range${group.ranges.length === 1 ? '' : 's'}</span><span class="country-directory-arrow">›</span>
@@ -739,7 +742,11 @@ function renderCountryDirectory() {
 }
 function applyAvailableCountrySearch() {
   const query = (document.querySelector('#available-country-search')?.value || '').trim().toLowerCase();
-  document.querySelectorAll('.country-directory-card').forEach(card => { card.hidden = !!query && !card.textContent.toLowerCase().includes(query); });
+  const sort = document.querySelector('#available-sort')?.value || 'name';
+  const container = document.querySelector('#country-directory-list');
+  const cards = [...document.querySelectorAll('.country-directory-card')];
+  cards.sort((a,b) => sort === 'ranges' ? Number(b.dataset.ranges)-Number(a.dataset.ranges) : sort === 'apps' ? Number(b.dataset.apps)-Number(a.dataset.apps) : a.textContent.localeCompare(b.textContent));
+  cards.forEach(card => { container?.appendChild(card); card.hidden = !!query && !card.textContent.toLowerCase().includes(query); });
 }
 async function selectRangeForOrdering(item, serviceName = '') {
   const range = String(item?.range || '').trim();
@@ -840,8 +847,12 @@ function showServiceRanges(serviceKey) {
   applyCountrySearch();
 }
 function applyCountrySearch() {
-  const query = (document.querySelector('#country-search')?.value || '').trim().toLowerCase();
-  document.querySelectorAll('.country-range-group').forEach(group => { group.hidden = !!query && !group.textContent.toLowerCase().includes(query); });
+  const query = (document.querySelector('#country-search')?.value || document.querySelector('#available-search')?.value || '').trim().toLowerCase();
+  const sort = document.querySelector('#available-sort')?.value || 'name';
+  const container = document.querySelector('#ranges');
+  const groups = [...(container?.querySelectorAll('.country-range-group') || [])];
+  groups.sort((a,b) => sort === 'ranges' ? b.querySelectorAll('.range-item').length-a.querySelectorAll('.range-item').length : (a.querySelector('.country-range-heading strong')?.textContent || '').localeCompare(b.querySelector('.country-range-heading strong')?.textContent || ''));
+  groups.forEach(group => { container.appendChild(group); group.hidden = !!query && !group.textContent.toLowerCase().includes(query); });
 }
 
 function showAllServices() {
@@ -855,6 +866,8 @@ async function loadRanges() {
   try {
     const ranges = await callEndpoint('getRanges');
     allRanges = Array.isArray(ranges) ? ranges : [];
+    const updated = document.querySelector('#available-last-updated');
+    if (updated) updated.textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     document.querySelector('#range-count').textContent = allRanges.length;
     renderServicePicker();
     renderCountryDirectory();
@@ -1633,7 +1646,8 @@ async function initializeDashboard(user = null) {
   document.querySelector('#settings-account-link').addEventListener('click',()=>showScreen('profile'));
   document.querySelector('#refresh-wallet').addEventListener('click', loadWallet);
   document.querySelector('#refresh-ranges').addEventListener('click', loadRanges);
-  document.querySelector('#available-search')?.addEventListener('input', applyAvailableServiceFilters);
+  document.querySelector('#available-search')?.addEventListener('input', () => { applyAvailableServiceFilters(); const countrySearch = document.querySelector('#country-search'); if (countrySearch) countrySearch.value = document.querySelector('#available-search').value; });
+  document.querySelector('#available-sort')?.addEventListener('change', () => { applyAvailableCountrySearch(); applyCountrySearch(); });
   document.querySelectorAll('[data-service-filter]').forEach(button => button.addEventListener('click', () => {
     document.querySelectorAll('[data-service-filter]').forEach(item => item.classList.toggle('active', item === button));
     applyAvailableServiceFilters();
@@ -1641,6 +1655,7 @@ async function initializeDashboard(user = null) {
   document.querySelector('#refresh-orders').addEventListener('click', loadNumberOrders);
   document.querySelector('#clear-orders').addEventListener('click', clearNumberOrders);
   document.querySelector('#change-selected-range').addEventListener('click', () => showScreen('numbers'));
+  document.querySelector('#clear-selected-range').addEventListener('click', () => { const input = document.querySelector('#get-number-range'); if (input) { input.value = ''; input.dataset.selectedRange = ''; } const preview = document.querySelector('#selected-range-preview'); if (preview) preview.hidden = true; const status = document.querySelector('#get-number-status'); if (status) status.textContent = 'Selection cleared. Choose a new service and country.'; });
   document.querySelector('#get-number-range').addEventListener('input', event => {
     const input = event.currentTarget;
     if (input.dataset.selectedRange && input.value.trim() !== input.dataset.selectedRange) {
@@ -1682,6 +1697,7 @@ async function initializeDashboard(user = null) {
   document.querySelector('#create-developer-key').addEventListener('click',createDeveloperKey);
   document.querySelector('#publish-announcement').addEventListener('click',publishAnnouncement);
   document.querySelector('#country-search').addEventListener('input',applyCountrySearch);
+  document.querySelector('#available-country-search')?.addEventListener('input',applyAvailableCountrySearch);
   
   if(localStorage.getItem('mrleo-theme')==='dark'){document.body.classList.add('dark-theme');}
   document.querySelector('#withdrawal-form').addEventListener('submit', submitWithdrawal);

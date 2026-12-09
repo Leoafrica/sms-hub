@@ -1646,7 +1646,7 @@ async function initializeDashboard(user = null) {
   document.querySelector('#settings-account-link').addEventListener('click',()=>showScreen('profile'));
   document.querySelector('#refresh-wallet').addEventListener('click', loadWallet);
   document.querySelector('#refresh-ranges').addEventListener('click', loadRanges);
-  document.querySelector('#available-search')?.addEventListener('input', () => { applyAvailableServiceFilters(); const countrySearch = document.querySelector('#country-search'); if (countrySearch) countrySearch.value = document.querySelector('#available-search').value; });
+  document.querySelector('#available-search')?.addEventListener('input', () => { const countrySearch = document.querySelector('#country-search'); if (countrySearch) countrySearch.value = document.querySelector('#available-search').value; applyAvailableServiceFilters(); });
   document.querySelector('#available-sort')?.addEventListener('change', () => { applyAvailableCountrySearch(); applyCountrySearch(); });
   document.querySelectorAll('[data-service-filter]').forEach(button => button.addEventListener('click', () => {
     document.querySelectorAll('[data-service-filter]').forEach(item => item.classList.toggle('active', item === button));

@@ -96,25 +96,22 @@ document.querySelector('#app').innerHTML = `
 
     </div>
     <div class="screen" id="screen-numbers" data-screen="numbers" hidden>
-      <section class="panel">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">NUMBER DIRECTORY</p>
-            <h2>Available Numbers</h2>
-            <small>Browse apps, countries and provider ranges before requesting a number.</small>
-          </div>
-          <button class="refresh" id="refresh-ranges" type="button">Refresh</button>
-        </div>
-        <div id="service-picker" class="service-grid">
-          <div class="loading">Loading available apps...</div>
-        </div>
+      <section class="available-number-hero">
+        <div class="available-hero-top"><span>MRLEO NETWORK</span><span class="available-live"><i></i> LIVE CATALOGUE</span></div>
+        <h1>Find your number.</h1>
+        <p>Choose a service and country to discover available verification ranges.</p>
+        <label class="available-search"><span>⌕</span><input id="available-search" type="search" placeholder="Search a service or country..." aria-label="Search services and countries"></label>
+        <div class="available-hero-meta"><span><i></i> Live provider catalogue</span><button id="refresh-ranges" type="button">↻ Refresh</button></div>
+      </section>
+      <section class="available-directory-panel">
+        <div class="available-section-heading"><div><p class="eyebrow">CHOOSE A SERVICE</p><h2>Popular services</h2><small>Select an app to view its available countries.</small></div><span class="available-total" id="available-total-ranges">— ranges</span></div>
+        <div class="available-filter-row" role="group" aria-label="Filter services"><button type="button" class="available-filter active" data-service-filter="all">All services</button><button type="button" class="available-filter" data-service-filter="available">In stock</button></div>
+        <div id="service-picker" class="service-grid"><div class="loading">Loading available apps...</div></div>
         <div id="range-browser" hidden>
           <input id="country-search" class="feature-search" type="search" placeholder="Search country or range...">
           <button id="back-to-services" class="back-services" type="button">← All apps</button>
           <div id="selected-service-title" class="selected-service-title"></div>
-          <div id="ranges" class="range-list">
-            <div class="loading">Loading available numbers...</div>
-          </div>
+          <div id="ranges" class="range-list"><div class="loading">Loading available numbers...</div></div>
         </div>
       </section>
     </div>
@@ -625,7 +622,7 @@ function renderServicePicker() {
   picker.innerHTML = services.map(label => {
     const count = allRanges.filter(item => getServiceLabel(getServiceKey(item)) === label).length;
     return `
-      <div class="service-card" data-service="${escapeHTML(label)}">
+      <div class="service-card" data-service="${escapeHTML(label)}" data-count="${count}">
         <span class="service-icon">${getServiceIcon(label) ? `<img src="${getServiceIcon(label)}" alt="${escapeHTML(label)} logo" loading="lazy">` : escapeHTML(getServiceIcon(label) || '▦')}</span>
         <span class="service-card-copy"><strong>${escapeHTML(label)}</strong><small>${count} available range${count === 1 ? '' : 's'}</small></span>
         <button class="favorite-toggle" type="button" data-favorite="${escapeHTML(label)}" aria-label="Toggle favourite">${getFavouriteApps().includes(label)?'★':'☆'}</button>
@@ -633,6 +630,19 @@ function renderServicePicker() {
       </div>
     `;
   }).join('');
+  const totalNode = document.querySelector('#available-total-ranges');
+  if (totalNode) totalNode.textContent = allRanges.length + ' ranges';
+  applyAvailableServiceFilters();
+}
+
+function applyAvailableServiceFilters() {
+  const query = (document.querySelector('#available-search')?.value || '').trim().toLowerCase();
+  const filter = document.querySelector('.available-filter.active')?.dataset.serviceFilter || 'all';
+  document.querySelectorAll('#service-picker .service-card').forEach(card => {
+    const matchesQuery = !query || card.textContent.toLowerCase().includes(query);
+    const matchesStock = filter !== 'available' || Number(card.dataset.count) > 0;
+    card.hidden = !matchesQuery || !matchesStock;
+  });
 }
 
 // Country calling codes are used to identify the country from provider ranges
@@ -1623,6 +1633,11 @@ async function initializeDashboard(user = null) {
   document.querySelector('#settings-account-link').addEventListener('click',()=>showScreen('profile'));
   document.querySelector('#refresh-wallet').addEventListener('click', loadWallet);
   document.querySelector('#refresh-ranges').addEventListener('click', loadRanges);
+  document.querySelector('#available-search')?.addEventListener('input', applyAvailableServiceFilters);
+  document.querySelectorAll('[data-service-filter]').forEach(button => button.addEventListener('click', () => {
+    document.querySelectorAll('[data-service-filter]').forEach(item => item.classList.toggle('active', item === button));
+    applyAvailableServiceFilters();
+  }));
   document.querySelector('#refresh-orders').addEventListener('click', loadNumberOrders);
   document.querySelector('#clear-orders').addEventListener('click', clearNumberOrders);
   document.querySelector('#change-selected-range').addEventListener('click', () => showScreen('numbers'));

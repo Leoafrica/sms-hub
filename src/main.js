@@ -64,16 +64,13 @@ document.querySelector('#app').innerHTML = `
     </section>
 
     <section class="home-command-grid">
-      <article class="home-wallet-card">
-        <div class="home-wallet-top"><span>MY WALLET</span><span class="home-wallet-icon">$</span></div>
-        <strong id="home-wallet-balance">Loading…</strong>
-        <small>Available balance</small>
-        <button type="button" id="home-open-wallet">Manage wallet <span>→</span></button>
-      </article>
-      <article class="home-quick-card">
+      <article class="home-quick-card home-quick-card-full">
         <p class="eyebrow">QUICK ACCESS</p>
         <div class="home-quick-actions">
-          <button type="button" id="home-open-radar"><span>◉</span><strong>Live radar</strong><small>View public SMS activity</small></button>
+          <button type="button" id="home-open-get-number"><span>＋</span><strong>Get Number</strong><small>Request a verification number</small></button>
+          <button type="button" id="home-open-numbers"><span>▦</span><strong>Available Numbers</strong><small>Browse services and countries</small></button>
+          <button type="button" id="home-open-radar"><span>◉</span><strong>Live Radar</strong><small>View public SMS activity</small></button>
+          <button type="button" id="home-open-wallet"><span>$</span><strong>Wallet</strong><small>Balance: <b id="home-wallet-balance">Loading…</b> · Manage withdrawals</small></button>
         </div>
       </article>
       <article class="home-activity-card">
@@ -1705,6 +1702,8 @@ async function initializeDashboard(user = null) {
   updateWithdrawalMethodFields();
   document.querySelector('#home-open-wallet').addEventListener('click', () => showScreen('withdrawals'));
   document.querySelector('#home-open-radar').addEventListener('click', () => showScreen('radar'));
+  document.querySelector('#home-open-get-number').addEventListener('click', () => showScreen('get-number'));
+  document.querySelector('#home-open-numbers').addEventListener('click', () => showScreen('numbers'));
   document.querySelector('#home-view-activity').addEventListener('click', () => showScreen('withdrawals'));
   // Reveal the dashboard immediately after sign-in; each section loads its own data independently.
   showScreen('home');

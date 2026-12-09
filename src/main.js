@@ -127,6 +127,12 @@ document.querySelector('#app').innerHTML = `
       </section>
     </div>
     <div class="screen" id="screen-get-number" data-screen="get-number" hidden>
+      <section class="get-number-hero">
+        <div class="get-number-hero-brand"><img src="/mrleo-logo.svg" alt=""><span>MRLEO DIGITAL</span><i>● READY</i></div>
+        <p class="eyebrow">NUMBER ORDERING CENTRE</p>
+        <h1>Get a Number</h1>
+        <p>Choose your selected range and receive verification messages in one place.</p>
+      </section>
       <section class="number-order-stats" aria-label="Number order statistics">
         <article class="number-stat-card number-stat-total"><span>Total Number</span><strong id="number-stat-total">0</strong></article>
         <article class="number-stat-card number-stat-success"><span>Success</span><strong id="number-stat-success">0</strong></article>
@@ -134,9 +140,16 @@ document.querySelector('#app').innerHTML = `
         <article class="number-stat-card number-stat-pending"><span>Pending</span><strong id="number-stat-pending">0</strong></article>
       </section>
       <section class="panel get-number-entry-panel">
-        <div class="section-heading"><div><p class="eyebrow">NUMBER ASSIGNMENT</p><h2>Get Number</h2><small>Paste the exact range ID copied from Available Numbers.</small></div></div>
-        <input id="get-number-range" class="feature-search" type="text" placeholder="Paste available number range here" autocomplete="off">
-        <button id="assign-number" class="primary-action" type="button">Get assigned number →</button>
+        <div class="section-heading"><div><p class="eyebrow">YOUR SELECTION</p><h2>Selected range</h2><small>Your range is filled automatically when you choose it from Available Numbers.</small></div><button type="button" class="change-range-link" id="change-selected-range">Change</button></div>
+        <div class="selected-range-preview" id="selected-range-preview" hidden>
+          <span class="selected-range-app-icon" id="selected-range-icon">▦</span>
+          <span class="selected-range-details"><strong id="selected-range-app">Choose an app</strong><small id="selected-range-country">Choose a country</small></span>
+          <span class="selected-range-check">✓</span>
+        </div>
+        <label class="range-input-label" for="get-number-range">PROVIDER RANGE ID</label>
+        <input id="get-number-range" class="feature-search" type="text" placeholder="Select a range from Available Numbers" autocomplete="off" spellcheck="false">
+        <p class="range-input-hint">The original provider range is kept unchanged.</p>
+        <button id="assign-number" class="primary-action get-number-submit" type="button">Get assigned number <span>→</span></button>
         <small id="get-number-status" aria-live="polite"></small>
       </section>
       <section class="panel order-tracker-panel">
@@ -718,6 +731,28 @@ function applyAvailableCountrySearch() {
   const query = (document.querySelector('#available-country-search')?.value || '').trim().toLowerCase();
   document.querySelectorAll('.country-directory-card').forEach(card => { card.hidden = !!query && !card.textContent.toLowerCase().includes(query); });
 }
+async function selectRangeForOrdering(item, serviceName = '') {
+  const range = String(item?.range || '').trim();
+  if (!range) return;
+  const service = getServiceLabel(serviceName || getServiceKey(item));
+  const country = getCountryFromRange(item);
+  const input = document.querySelector('#get-number-range');
+  const preview = document.querySelector('#selected-range-preview');
+  if (input) { input.value = range; input.dataset.selectedRange = range; }
+  const appNode = document.querySelector('#selected-range-app');
+  const countryNode = document.querySelector('#selected-range-country');
+  const rangeIcon = document.querySelector('#selected-range-icon');
+  if (appNode) appNode.textContent = service;
+  if (countryNode) countryNode.textContent = (country.flag || '🌐') + ' ' + (country.name || 'Available country') + ' · ' + range;
+  if (rangeIcon) rangeIcon.innerHTML = getServiceIcon(service) ? '<img src="' + escapeHTML(getServiceIcon(service)) + '" alt="">' : '▦';
+  if (preview) preview.hidden = false;
+  const status = document.querySelector('#get-number-status');
+  let copied = false;
+  try { await navigator.clipboard.writeText(range); copied = true; } catch { /* Clipboard permissions vary by browser. */ }
+  if (status) status.textContent = copied ? 'Range selected and copied. Your number is ready to request.' : 'Range selected. Your number is ready to request.';
+  showScreen('get-number');
+}
+
 function showCountryRanges(countryKey) {
   const groups = new Map();
   allRanges.forEach(item => {
@@ -735,12 +770,10 @@ function showCountryRanges(countryKey) {
   const container = document.querySelector('#country-range-list');
   container.innerHTML = [...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([service,items]) => `
     <section class="country-range-group"><div class="country-range-heading"><strong>${escapeHTML(service)}</strong><small>${items.length} range${items.length === 1 ? '' : 's'}</small></div>
-    ${items.map(item => `<article class="range-item"><div class="range-info"><strong>${escapeHTML(item.range || '')}</strong>${getProviderRangeLabel(item) ? `<small class="provider-range-label">${escapeHTML(getProviderRangeLabel(item))}</small>` : ''}<small>${Number(item.hits || 0)} uses</small></div><button class="select-number copy-range" data-range="${escapeHTML(item.range || '')}">Copy range</button></article>`).join('')}</section>`).join('') || '<div class="empty-state">No ranges are available for this country.</div>';
+    ${items.map(item => `<article class="range-item"><div class="range-info"><strong>${escapeHTML(item.range || '')}</strong>${getProviderRangeLabel(item) ? `<small class="provider-range-label">${escapeHTML(getProviderRangeLabel(item))}</small>` : ''}<small>${Number(item.hits || 0)} uses</small></div><button class="select-number copy-range" data-range="${escapeHTML(item.range || '')}" data-service="${escapeHTML(service)}">Select range</button></article>`).join('')}</section>`).join('') || '<div class="empty-state">No ranges are available for this country.</div>';
   container.querySelectorAll('.select-number').forEach(button => button.addEventListener('click', async () => {
-    const input = document.querySelector('#get-number-range');
-    if (input) input.value = button.dataset.range;
-    try { await navigator.clipboard.writeText(button.dataset.range); button.textContent = 'Copied'; }
-    catch { button.textContent = 'Range selected'; }
+    const item = allRanges.find(entry => String(entry.range || '') === button.dataset.range && getServiceLabel(getServiceKey(entry)) === button.dataset.service);
+    await selectRangeForOrdering(item || { range: button.dataset.range, service: button.dataset.service }, button.dataset.service);
   }));
 }
 function backToCountryDirectory() {
@@ -782,7 +815,7 @@ function showServiceRanges(serviceKey) {
         ${group.ranges.map(item => `
           <article class="range-item">
             <div class="range-info"><strong>${escapeHTML(item.range || '')}</strong>${getProviderRangeLabel(item) ? `<small class="provider-range-label">${escapeHTML(getProviderRangeLabel(item))}</small>` : ''}<small>${Number(item.hits || 0)} uses</small></div>
-            <button class="select-number copy-range" data-range="${escapeHTML(item.range || '')}">Copy range</button>
+            <button class="select-number copy-range" data-range="${escapeHTML(item.range || '')}" data-service="${escapeHTML(label)}">Select range</button>
           </article>
         `).join('')}
       </section>
@@ -790,9 +823,8 @@ function showServiceRanges(serviceKey) {
 
   container.querySelectorAll('.select-number').forEach(button => {
     button.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(button.dataset.range); button.textContent = 'Copied';
-        const input = document.querySelector('#get-number-range'); if (input) input.value = button.dataset.range;
-      } catch { const input = document.querySelector('#get-number-range'); if (input) { input.value = button.dataset.range; input.focus(); } button.textContent = 'Range selected'; }
+      const item = allRanges.find(entry => String(entry.range || '') === button.dataset.range && getServiceLabel(getServiceKey(entry)) === button.dataset.service);
+      await selectRangeForOrdering(item || { range: button.dataset.range, service: button.dataset.service }, button.dataset.service);
     });
   });
   applyCountrySearch();
@@ -1570,6 +1602,15 @@ async function initializeDashboard(user = null) {
   document.querySelector('#refresh-wallet').addEventListener('click', loadWallet);
   document.querySelector('#refresh-ranges').addEventListener('click', loadRanges);
   document.querySelector('#refresh-orders').addEventListener('click', loadNumberOrders);
+  document.querySelector('#change-selected-range').addEventListener('click', () => showScreen('numbers'));
+  document.querySelector('#get-number-range').addEventListener('input', event => {
+    const input = event.currentTarget;
+    if (input.dataset.selectedRange && input.value.trim() !== input.dataset.selectedRange) {
+      input.dataset.selectedRange = '';
+      const preview = document.querySelector('#selected-range-preview');
+      if (preview) preview.hidden = true;
+    }
+  });
   document.querySelector('#assign-number').addEventListener('click', async () => {
     const input = document.querySelector('#get-number-range');
     const status = document.querySelector('#get-number-status');

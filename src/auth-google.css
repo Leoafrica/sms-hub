@@ -73,3 +73,42 @@
   .web-auth-mode .auth-card{padding:27px 21px;border-radius:21px}
   .web-auth-mode .auth-brand{margin-bottom:25px}
 }
+
+
+/* MRLEO DIGITAL — align customer authentication with the main website */
+.web-auth-mode{
+  background:radial-gradient(ellipse at 10% 5%,rgba(56,189,248,.13),transparent 32rem),
+    radial-gradient(ellipse at 95% 95%,rgba(18,108,174,.12),transparent 28rem),#071a33!important;
+  color:#eaf5ff!important;
+}
+.web-auth-mode .auth-card{
+  border:1px solid rgba(125,197,235,.24)!important;border-radius:24px!important;
+  background:rgba(12,34,58,.97)!important;
+  box-shadow:0 24px 75px rgba(0,0,0,.28),0 3px 12px rgba(0,0,0,.12)!important;
+}
+.web-auth-mode .auth-card:before{background:linear-gradient(90deg,#0b1f3a,#168bd0,#38bdf8)!important}
+.web-auth-mode .auth-brand-logo{border-color:#285779!important;background:#102b49!important}
+.web-auth-mode .auth-brand strong,.web-auth-mode .auth-card h1{color:#f1f9ff!important}
+.web-auth-mode .auth-brand small,.web-auth-mode .auth-subtitle,.web-auth-mode .auth-switch,
+.web-auth-mode .auth-footnote,.web-auth-mode .auth-hint{color:#a7bfd2!important}
+.web-auth-mode .auth-card .eyebrow{color:#38bdf8!important}
+.web-auth-mode .auth-form label{color:#d5e9f8!important}
+.web-auth-mode .auth-form input,.web-auth-mode .auth-form select{
+  border-color:#294761!important;background:#0b1d32!important;color:#eaf5ff!important;
+}
+.web-auth-mode .auth-form input::placeholder{color:#7898b2!important}
+.web-auth-mode .auth-form input:focus,.web-auth-mode .auth-form select:focus{
+  border-color:#38bdf8!important;box-shadow:0 0 0 4px rgba(56,189,248,.14)!important;
+}
+.web-auth-mode .auth-submit{
+  border:1px solid #287eae!important;background:linear-gradient(115deg,#0b1f3a,#126cae 58%,#38bdf8)!important;
+  color:#fff!important;box-shadow:0 9px 20px rgba(18,108,174,.22)!important;
+}
+.web-auth-mode .auth-link{color:#8ed8ff!important}
+.web-auth-mode .auth-footnote{border-color:#294761!important}
+.web-auth-mode .auth-message.success{border-color:#245779!important;background:#102d49!important;color:#b9eaff!important}
+.web-auth-mode .auth-message.error{border-color:#75434d!important;background:#39232b!important;color:#ffc4cb!important}
+.web-auth-mode .auth-google-button{border-color:#294761!important;background:#10243a!important;color:#eaf5ff!important}
+.web-auth-mode .auth-google-button:hover{border-color:#38bdf8!important;background:#153653!important}
+.web-auth-mode .auth-divider{color:#8eaec7!important}
+.web-auth-mode .auth-divider:before,.web-auth-mode .auth-divider:after{background:#294761!important}

@@ -1783,3 +1783,8 @@ input:focus,select:focus,textarea:focus,.feature-search:focus{border-color:#38bd
 .dark-theme .mobile-bottom-nav button{color:#9eb4ca!important}
 .dark-theme .mobile-bottom-nav button.is-active{background:#153653!important;color:#b9eaff!important}
 .dark-theme #screen-radar .radar-hero,.dark-theme .developer-hero{background:linear-gradient(125deg,#071a33,#0b2c52 65%,#1265a3)!important}
+
+/* Keep radar visual accents within the brand palette (success states stay green). */
+.radar-vbar-app{background:linear-gradient(180deg,#7dd3fc,#168bd0)!important}
+.radar-leader-fill-app{background:linear-gradient(90deg,#7dd3fc,#168bd0)!important;box-shadow:0 1px 5px rgba(22,139,208,.2)!important}
+.dark-theme .radar-vbar-app,.dark-theme .radar-leader-fill-app{background:linear-gradient(90deg,#7dd3fc,#168bd0)!important}

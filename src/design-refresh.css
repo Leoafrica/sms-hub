@@ -1788,3 +1788,65 @@ input:focus,select:focus,textarea:focus,.feature-search:focus{border-color:#38bd
 .radar-vbar-app{background:linear-gradient(180deg,#7dd3fc,#168bd0)!important}
 .radar-leader-fill-app{background:linear-gradient(90deg,#7dd3fc,#168bd0)!important;box-shadow:0 1px 5px rgba(22,139,208,.2)!important}
 .dark-theme .radar-vbar-app,.dark-theme .radar-leader-fill-app{background:linear-gradient(90deg,#7dd3fc,#168bd0)!important}
+
+/* Withdrawals — cleaner customer-facing layout */
+#screen-withdrawals{width:100%;max-width:980px;min-height:calc(100vh - 100px);margin:0 auto;padding:28px 22px 125px!important;border:0!important;border-radius:0!important;background:#f3f8fc!important;color:#102b49!important}
+#screen-withdrawals .wallet-hero-panel{display:grid;gap:15px;margin:0 0 18px}
+#screen-withdrawals .wallet-page-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 2px 7px}
+#screen-withdrawals .wallet-page-heading .eyebrow{margin:0 0 7px;color:#168bd0!important;font-size:10px;letter-spacing:2px;font-weight:850}
+#screen-withdrawals .wallet-page-heading .eyebrow:before{display:none}
+#screen-withdrawals .wallet-page-heading h1{color:#102b49!important;font-size:clamp(27px,5vw,34px);letter-spacing:-1.1px;line-height:1.12}
+#screen-withdrawals .wallet-page-heading>div>p:last-child{margin:9px 0 0;max-width:520px;color:#6c8298!important;font-size:13px;line-height:1.55}
+#screen-withdrawals .wallet-page-heading .refresh{flex:0 0 42px;width:42px;height:42px;border:1px solid #d7e7f3!important;border-radius:13px;background:#fff!important;color:#126cae!important}
+#screen-withdrawals .wallet-capital-card{position:relative;overflow:hidden;padding:24px 23px 19px!important;border:1px solid #174b70!important;border-radius:23px!important;background:radial-gradient(circle at 92% 0%,rgba(91,196,246,.27),transparent 13rem),linear-gradient(125deg,#081b32 0%,#0c3154 62%,#126cae 100%)!important;box-shadow:0 16px 34px rgba(11,42,72,.16)!important;color:#f2f9ff!important}
+#screen-withdrawals .wallet-capital-top{color:#b9d8ec!important;font-size:10px;letter-spacing:1.5px}
+#screen-withdrawals .wallet-capital-top i{background:#38bdf8!important;box-shadow:0 0 0 4px rgba(56,189,248,.14)!important}
+#screen-withdrawals .wallet-capital-top b{padding:6px 11px;border:1px solid rgba(160,215,247,.28)!important;background:rgba(5,24,43,.28)!important;color:#c8eaff!important}
+#screen-withdrawals .wallet-capital-card>strong{display:block;margin:17px 0 5px;color:#fff!important;font-size:clamp(36px,8vw,48px);font-family:inherit;letter-spacing:-1.5px}
+#screen-withdrawals .wallet-capital-card>p{margin:0;color:#b5d1e5!important;font-size:12px}
+#screen-withdrawals .wallet-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:20px}
+#screen-withdrawals .wallet-summary-grid article{min-width:0;min-height:73px;padding:12px 13px;border:1px solid rgba(174,218,245,.18)!important;border-radius:14px!important;background:rgba(4,21,39,.25)!important}
+#screen-withdrawals .wallet-summary-grid small{display:block;margin:0 0 7px;color:#a9c7dc!important;font-size:9px;letter-spacing:1.1px}
+#screen-withdrawals .wallet-summary-grid strong{display:block;color:#f3faff!important;font-size:clamp(13px,3vw,17px);font-family:inherit;letter-spacing:-.2px;overflow-wrap:anywhere}
+#screen-withdrawals .wallet-payout-card,#screen-withdrawals .wallet-security-note{display:flex;align-items:center;gap:13px;padding:15px 16px!important;border:1px solid #dce9f3!important;border-radius:17px!important;background:#fff!important;color:#102b49!important;box-shadow:0 5px 16px rgba(11,31,58,.035)!important}
+#screen-withdrawals .wallet-payout-icon{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border-radius:13px;background:#e7f4fd!important;color:#126cae!important;font-size:20px}
+#screen-withdrawals .wallet-payout-card small{display:block;margin-bottom:4px;color:#71869a!important;font-size:9px;letter-spacing:1.2px}
+#screen-withdrawals .wallet-payout-card strong{display:inline-block;padding:4px 9px;border:1px solid #cbe6f7!important;border-radius:20px;background:#eef8fe!important;color:#126cae!important;font-size:10px}
+#screen-withdrawals .wallet-payout-card p{margin:5px 0 0;color:#526d85!important;font-size:12px;overflow-wrap:anywhere}
+#screen-withdrawals .wallet-security-note{align-items:flex-start}
+#screen-withdrawals .wallet-security-note>span{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:11px;background:#e7f4fd;color:#168bd0!important;font-size:18px}
+#screen-withdrawals .wallet-security-note strong{display:block;margin:1px 0 4px;color:#173b59!important;font-size:12px}
+#screen-withdrawals .wallet-security-note small{display:block;color:#71869a!important;font-size:11px;line-height:1.5}
+#screen-withdrawals .panel{margin:0 0 16px;padding:19px!important;border:1px solid #dce9f3!important;border-radius:19px!important;background:#fff!important;color:#102b49!important;box-shadow:0 7px 22px rgba(11,31,58,.045)!important}
+#screen-withdrawals .section-heading{align-items:center;margin-bottom:12px}
+#screen-withdrawals .section-heading h2{color:#102b49!important;font-size:19px;letter-spacing:-.35px}
+#screen-withdrawals .section-heading .eyebrow{margin-bottom:5px;color:#168bd0!important;font-size:9px;letter-spacing:1.5px}
+#screen-withdrawals .section-heading .refresh{border:1px solid #d7e7f3!important;background:#f5faff!important;color:#126cae!important}
+#screen-withdrawals .withdrawal-help{margin:0 0 16px;color:#6b8197!important;font-size:12px;line-height:1.6}
+#screen-withdrawals .withdrawal-settings-card{margin:0 0 16px;padding:16px;border:1px solid #dce9f3!important;border-radius:15px!important;background:#f7fbfe!important}
+#screen-withdrawals .withdrawal-settings-card .section-heading{margin-bottom:12px}
+#screen-withdrawals .withdrawal-settings-card .section-heading h3{color:#173b59!important;font-size:14px}
+#screen-withdrawals #withdrawal-settings-status{padding:5px 9px;border:1px solid #d5e8f5;border-radius:20px;background:#eaf6fd;color:#126cae;font-size:10px;font-weight:800}
+#screen-withdrawals .withdrawal-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+#screen-withdrawals .withdrawal-form label{display:grid;gap:7px;color:#34536d!important;font-size:11px;font-weight:750}
+#screen-withdrawals .withdrawal-form input{width:100%;min-width:0;min-height:46px;padding:0 13px;border:1px solid #d5e4ef!important;border-radius:11px!important;background:#fff!important;color:#102b49!important;font-size:13px}
+#screen-withdrawals .withdrawal-form input::placeholder{color:#9aabba}
+#screen-withdrawals .withdrawal-form button{grid-column:1/-1;min-height:47px;border-radius:11px!important}
+#screen-withdrawals .withdrawal-form .secondary-action{border:1px solid #cfe4f3!important;background:#edf7fd!important;color:#126cae!important}
+#screen-withdrawals #withdrawal-form{padding-top:2px}
+#screen-withdrawals #withdrawal-form .primary-action{background:linear-gradient(110deg,#0b1f3a,#126cae 62%,#38bdf8)!important}
+#screen-withdrawals .form-message{grid-column:1/-1;margin:0;font-size:11px}
+#screen-withdrawals .withdrawal-list .withdrawal-item{margin:9px 0;padding:14px;border:1px solid #dce9f3!important;border-radius:14px!important;background:#f8fbfe!important;color:#173b59!important}
+#screen-withdrawals .withdrawal-list .withdrawal-item strong{color:#173b59!important}
+#screen-withdrawals .withdrawal-list .withdrawal-item small{color:#71869a!important}
+#screen-withdrawals .empty-state{border:1px dashed #cbddeb!important;border-radius:13px;background:#f8fbfe!important;color:#71869a!important}
+@media(max-width:600px){#screen-withdrawals{padding:22px 13px calc(118px + env(safe-area-inset-bottom))!important}#screen-withdrawals .wallet-capital-card{padding:20px 16px 16px!important;border-radius:19px!important}#screen-withdrawals .wallet-summary-grid{gap:6px;margin-top:17px}#screen-withdrawals .wallet-summary-grid article{min-height:68px;padding:10px 8px}#screen-withdrawals .wallet-summary-grid small{font-size:8px;letter-spacing:.6px}#screen-withdrawals .wallet-summary-grid strong{font-size:12px}#screen-withdrawals .panel{padding:15px!important;border-radius:16px!important}#screen-withdrawals .withdrawal-form{grid-template-columns:minmax(0,1fr);gap:11px}#screen-withdrawals .withdrawal-form button,#screen-withdrawals .withdrawal-form .form-message{grid-column:auto}}
+.dark-theme #screen-withdrawals{background:#081827!important;color:#eaf5ff!important}
+.dark-theme #screen-withdrawals .wallet-page-heading h1{color:#eaf5ff!important}
+.dark-theme #screen-withdrawals .wallet-page-heading>div>p:last-child{color:#a7bfd2!important}
+.dark-theme #screen-withdrawals .wallet-payout-card,.dark-theme #screen-withdrawals .wallet-security-note,.dark-theme #screen-withdrawals .panel{background:#10243a!important;border-color:#294761!important;color:#eaf5ff!important}
+.dark-theme #screen-withdrawals .section-heading h2,.dark-theme #screen-withdrawals .wallet-payout-card p,.dark-theme #screen-withdrawals .wallet-payout-card strong,.dark-theme #screen-withdrawals .wallet-security-note strong{color:#eaf5ff!important}
+.dark-theme #screen-withdrawals .withdrawal-settings-card,.dark-theme #screen-withdrawals .withdrawal-list .withdrawal-item{background:#0d2036!important;border-color:#294761!important}
+.dark-theme #screen-withdrawals .withdrawal-settings-card h3,.dark-theme #screen-withdrawals .withdrawal-form label{color:#d5e9f8!important}
+.dark-theme #screen-withdrawals .withdrawal-form input{background:#0b1d32!important;border-color:#294761!important;color:#eaf5ff!important}
+.dark-theme #screen-withdrawals .withdrawal-help,.dark-theme #screen-withdrawals .wallet-security-note small{color:#a7bfd2!important}

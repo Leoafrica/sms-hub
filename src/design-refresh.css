@@ -1557,3 +1557,108 @@ footer strong{color:#345b7c}
 .dark-theme #screen-home .stat-card{border-color:#294761;background:linear-gradient(145deg,#173a57,#122c43)}
 .dark-theme #screen-home .stat-card span{color:#b8d2e5}
 .dark-theme #screen-home .stat-card strong{color:#d9f0ff}
+
+
+/* Brand palette enforcement: apply consistently across every dashboard screen */
+:root{
+ color-scheme:light;
+ --ml-ink:#10243b!important;
+ --ml-muted:#6f8297!important;
+ --ml-line:#dce8f3!important;
+ --ml-paper:#f4f8fc!important;
+ --ml-card:#ffffff!important;
+ --ml-green:#168bd0!important;
+ --ml-green-dark:#126cae!important;
+ --ml-green-soft:#e7f4fd!important;
+}
+html,body,#app,main,.screen{background-color:#f4f8fc!important;color:#10243b!important}
+h1,h2,h3,h4,h5,strong,.section-heading h2{color:inherit}
+.eyebrow,.section-heading .eyebrow,.welcome .eyebrow{color:#168bd0!important}
+h1 span,.welcome h1 span,.auth-card h1 span{color:#168bd0!important}
+a:not(.menu-footer-links a),.auth-link,.home-activity-heading button{color:#168bd0}
+.panel,.stat-card,.home-quick-card,.home-activity-card,.service-card,.developer-feature,
+.security-card,.notification-card,.announcement-card,.support-card,.profile-card,
+.settings-card,.number-card,.range-item,.feed-item,.message-item,.wallet-transaction,
+.profile-detail-row,.withdrawal-item{
+ background-color:#ffffff!important;border-color:#dce8f3!important;
+}
+button.primary-action,button.select-number,button.copy-button,button.auth-submit,
+button#auth-submit,.home-quick-actions button.primary-action{
+ background:linear-gradient(135deg,#168bd0,#126cae)!important;color:#fff!important;
+ border-color:#126cae!important;
+}
+button:not(.primary-action):not(.select-number):not(.copy-button):not(.auth-submit):not(.menu-signout),
+.refresh,.back-services{
+ border-color:#dce8f3;
+}
+.menu-toggle,.side-menu,.menu-brand,.menu-link{border-color:#dce8f3}
+.menu-toggle{background:#fff!important}
+.menu-toggle i{background:#123b60!important}
+.side-menu{background:#fff!important}
+.menu-link{color:#526b82!important}
+.menu-link.active{background:#e7f4fd!important;color:#126cae!important;border-color:#cfe7f7!important}
+.menu-link.active:before{background:#d5edfc!important;color:#126cae!important}
+.mobile-bottom-nav{background:rgba(255,255,255,.98)!important;border-color:#dce8f3!important}
+.mobile-bottom-nav button{color:#7890a5!important}
+.mobile-bottom-nav button.is-active{color:#126cae!important;background:#e7f4fd!important}
+.mobile-bottom-nav button.is-active .mobile-nav-icon{color:#168bd0!important;background:#dff1fc!important}
+input,select,textarea,.feature-search{
+ background:#fbfdff!important;color:#10243b!important;border-color:#d7e6f2!important;
+}
+input:focus,select:focus,textarea:focus,.feature-search:focus{
+ border-color:#58b5ed!important;outline:3px solid rgba(56,166,230,.13)!important;
+}
+.live-label,.developer-version,.notification-badge,.success-badge{
+ background:#e7f4fd!important;color:#126cae!important;
+}
+.selected-number,.wallet-balance,.account-summary,.profile-identity-card{
+ background:linear-gradient(145deg,#edf8ff,#e1f2fd)!important;border-color:#cce5f7!important;
+}
+.selected-number strong,.wallet-balance strong,.account-summary strong{color:#126cae!important}
+.home-wallet-card,.developer-hero,#screen-radar .radar-hero{
+ background:linear-gradient(135deg,#081426 0%,#123b60 58%,#168bd0 100%)!important;
+ border-color:#123b60!important;color:#fff!important;
+}
+.home-wallet-card *,.developer-hero *{color:#fff}
+#screen-withdrawals{
+ background:#08172a!important;color:#eaf5ff!important;border-color:#1b3854!important;
+}
+#screen-withdrawals .wallet-capital-card{
+ background:linear-gradient(118deg,#081426 0%,#123b60 58%,#126cae 100%)!important;
+}
+#screen-withdrawals .wallet-summary-grid article,
+#screen-withdrawals .wallet-payout-card,
+#screen-withdrawals .wallet-security-note{
+ background:#10243a!important;border-color:#294761!important;
+}
+#screen-withdrawals .wallet-capital-card>strong,
+#screen-withdrawals .wallet-payout-card strong,
+#screen-withdrawals .wallet-page-heading .eyebrow{color:#8ed8ff!important}
+#screen-withdrawals .wallet-request-panel .primary-action{
+ background:linear-gradient(135deg,#168bd0,#126cae)!important;
+}
+.status>span{background:#38bdf8!important;box-shadow:0 0 0 4px #e7f4fd!important}
+/* Keep the selected navy wallet surface and any explicitly enabled dark mode dark. */
+#screen-withdrawals .wallet-capital-card,
+#screen-withdrawals .wallet-summary-grid article,
+#screen-withdrawals .wallet-payout-card,
+#screen-withdrawals .wallet-security-note{color:#eaf5ff!important}
+.dark-theme{
+ color-scheme:dark;
+ --ml-ink:#eaf5ff!important;--ml-muted:#a7bfd2!important;--ml-line:#294761!important;
+ --ml-paper:#081827!important;--ml-card:#10243a!important;
+}
+.dark-theme html,.dark-theme body,.dark-theme #app,.dark-theme main,.dark-theme .screen{
+ background-color:#081827!important;color:#eaf5ff!important;
+}
+.dark-theme .panel,.dark-theme .stat-card,.dark-theme .home-quick-card,.dark-theme .home-activity-card,
+.dark-theme .service-card,.dark-theme .developer-feature,.dark-theme .security-card,
+.dark-theme .notification-card,.dark-theme .announcement-card,.dark-theme .support-card,
+.dark-theme .profile-card,.dark-theme .settings-card,.dark-theme .number-card{
+ background:#10243a!important;border-color:#294761!important;
+}
+.dark-theme .side-menu,.dark-theme .topbar{background:#10243a!important;border-color:#294761!important}
+.dark-theme .mobile-bottom-nav{background:#0b1d30!important;border-color:#294761!important}
+.dark-theme input,.dark-theme select,.dark-theme textarea,.dark-theme .feature-search{
+ background:#0d2033!important;color:#eaf5ff!important;border-color:#294761!important;
+}

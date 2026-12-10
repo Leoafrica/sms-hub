@@ -53,7 +53,7 @@ document.querySelector('#app').innerHTML = `
     <button type="button" data-mobile-go="home" class="is-active"><span class="mobile-nav-icon">⌂</span><small>Home</small></button>
     <button type="button" data-mobile-go="numbers"><span class="mobile-nav-icon">▦</span><small>Numbers</small></button>
     <button type="button" data-mobile-go="radar"><span class="mobile-nav-icon">⌁</span><small>Radar</small></button>
-    <button type="button" data-mobile-go="wallet"><span class="mobile-nav-icon">▣</span><small>Wallet</small></button>
+    <button type="button" data-mobile-go="wallet"><span class="mobile-nav-icon">▣</span><small>Withdraw</small></button>
     <button type="button" data-mobile-go="more"><span class="mobile-nav-icon">☰</span><small>More</small></button>
   </nav>
   <main>

@@ -1365,9 +1365,20 @@ async function ensureProfileContent() {
   }
 }
 
+const screenRoutes = {
+  home: '/', numbers: '/numbers', country: '/country', 'get-number': '/getnumber',
+  radar: '/radar', 'top-users': '/top-users', announcements: '/announcements',
+  notifications: '/notifications', 'developer-api': '/developer-api', help: '/help',
+  profile: '/account', settings: '/settings', security: '/security',
+  admin: '/admin', withdrawals: '/withdraw'
+};
+const screenFromPath = pathname => {
+  const path = pathname.replace(/\\/+$/, '') || '/';
+  return Object.keys(screenRoutes).find(screen => screenRoutes[screen] === path) || 'home';
+};
 function showScreen(name, { updateUrl = true } = {}) {
   if (updateUrl) {
-    const nextPath = name === 'get-number' ? '/getnumber' : '/';
+    const nextPath = screenRoutes[name] || '/';
     if (window.location.pathname !== nextPath) {
       window.history.pushState({ mrleoScreen: name }, '', nextPath);
     } else {

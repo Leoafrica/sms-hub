@@ -2113,3 +2113,77 @@ footer{color:#927d60!important}
 .dark-theme .radar-metrics strong{color:#d9efff}
 .dark-theme .radar-event-time,.dark-theme .radar-event-app>span:last-child small{color:#9fb2c8}
 @media(max-width:360px){.radar-metrics{gap:6px}.radar-metrics article{padding:10px 8px}.radar-metrics strong{font-size:18px}.radar-metrics small{font-size:6px}}
+
+
+/* MRLEO DIGITAL — cohesive navy and sky-blue withdrawal experience */
+#screen-withdrawals {
+  --withdraw-panel: #10223a; --withdraw-sky: #38bdf8;
+  --withdraw-text: #edf7ff; --withdraw-muted: #9bb2c9;
+  --withdraw-line: rgba(56,189,248,.24);
+  color: var(--withdraw-text) !important;
+}
+#screen-withdrawals .welcome h1,
+#screen-withdrawals .welcome h1 span { color: var(--withdraw-text) !important; }
+#screen-withdrawals .welcome h1 span { color: var(--withdraw-sky) !important; }
+#screen-withdrawals .welcome p:not(.eyebrow) { color: var(--withdraw-muted) !important; }
+#screen-withdrawals .eyebrow { color: var(--withdraw-sky) !important; }
+#screen-withdrawals .panel,
+#screen-withdrawals .wallet-balance,
+#screen-withdrawals .wallet-payout-card,
+#screen-withdrawals .wallet-security-note,
+#screen-withdrawals .withdrawal-settings-card,
+#screen-withdrawals .withdrawal-item {
+  color: var(--withdraw-text) !important;
+  background: linear-gradient(145deg,#142b46 0%,#0d1d32 100%) !important;
+  border: 1px solid var(--withdraw-line) !important;
+  box-shadow: 0 14px 34px rgba(0,8,22,.22),inset 0 1px 0 rgba(255,255,255,.035) !important;
+}
+#screen-withdrawals .wallet-balance {
+  background: radial-gradient(circle at 90% 0%,rgba(56,189,248,.19),transparent 13rem),linear-gradient(135deg,#102d4b,#081426) !important;
+  border-color: rgba(56,189,248,.42) !important;
+}
+#screen-withdrawals .wallet-balance small,
+#screen-withdrawals .wallet-balance span,
+#screen-withdrawals .wallet-payout-card small,
+#screen-withdrawals .wallet-security-note small,
+#screen-withdrawals .withdrawal-help,
+#screen-withdrawals .withdrawal-item small { color: var(--withdraw-muted) !important; }
+#screen-withdrawals .wallet-balance strong,
+#screen-withdrawals .wallet-payout-card strong,
+#screen-withdrawals .wallet-security-note strong,
+#screen-withdrawals .withdrawal-item-top>strong,
+#screen-withdrawals h2,#screen-withdrawals h3 { color: var(--withdraw-text) !important; }
+#screen-withdrawals .wallet-payout-icon,
+#screen-withdrawals .wallet-security-note>span {
+  color: var(--withdraw-sky) !important;background: rgba(56,189,248,.12) !important;
+  border: 1px solid rgba(56,189,248,.25) !important;
+}
+#screen-withdrawals .withdrawal-form label { color:#d9edfb !important; }
+#screen-withdrawals .withdrawal-form input,
+#screen-withdrawals .withdrawal-form select {
+  color:#f2f9ff !important;background:#09182b !important;
+  border:1px solid rgba(119,178,218,.32) !important;border-radius:11px !important;
+}
+#screen-withdrawals .withdrawal-form input::placeholder { color:#7893ad !important; }
+#screen-withdrawals .withdrawal-form input:focus {
+  border-color:var(--withdraw-sky) !important;box-shadow:0 0 0 3px rgba(56,189,248,.14) !important;
+}
+#screen-withdrawals .primary-action,
+#screen-withdrawals .secondary-action {
+  min-height:47px !important;border:1px solid rgba(125,219,255,.35) !important;
+  border-radius:11px !important;background:linear-gradient(135deg,#38bdf8,#1686c5) !important;
+  color:#041426 !important;font-weight:850 !important;box-shadow:0 8px 20px rgba(14,145,204,.2) !important;
+}
+#screen-withdrawals .primary-action:hover,
+#screen-withdrawals .secondary-action:hover { filter:brightness(1.08); }
+#screen-withdrawals .refresh {
+  color:var(--withdraw-sky) !important;background:#0b1c31 !important;border:1px solid var(--withdraw-line) !important;
+}
+#screen-withdrawals .form-message { color:#7ee0b2 !important; }
+#screen-withdrawals .form-message.error-text { color:#ff9eaa !important; }
+#screen-withdrawals .withdrawal-status { background:#1c3853 !important;color:#c8e6fa !important; }
+#screen-withdrawals .status-pending { background:#49391d !important;color:#ffdb8a !important; }
+#screen-withdrawals .status-approved { background:#153d5a !important;color:#8bd8ff !important; }
+#screen-withdrawals .status-paid { background:#153d32 !important;color:#8be0b5 !important; }
+#screen-withdrawals .status-rejected { background:#48252e !important;color:#ffabb5 !important; }
+#screen-withdrawals .empty-state,#screen-withdrawals .loading { color:var(--withdraw-muted) !important; }

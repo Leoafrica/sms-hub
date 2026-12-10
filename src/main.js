@@ -314,16 +314,21 @@ x-api-key: YOUR_MRLEO_API_KEY</code></pre>
       </div>
       <div class="wallet-security-note"><span>◈</span><div><strong>Secure withdrawals</strong><small>Your payout address is partially hidden here. Requests are reviewed before payment.</small></div></div>
     </section>
-    <section class="panel wallet-panel">
-      <div class="reward-history-toolbar"><div><div class="wallet-history-heading">OTP reward history</div><small id="reward-total">Tracking your eligible OTP rewards.</small></div><select id="wallet-history-filter" aria-label="Filter wallet history"><option value="all">All wallet activity</option><option value="rewards">OTP rewards only</option></select></div>
-      <div id="wallet-history" class="wallet-history"><div class="loading">Loading wallet...</div></div>
-    </section>
     <section class="panel wallet-request-panel">
       <div class="section-heading"><div><p class="eyebrow">PAYOUT REQUEST</p><h2>Request withdrawal</h2></div><button class="refresh" id="refresh-withdrawals" type="button">Refresh</button></div>
       <p class="withdrawal-help">Withdrawals are paid in USDT (BEP20). Minimum request is the USD equivalent of ₦5,000 at the current exchange rate. Your wallet balance is reserved when you submit; rejected requests are refunded.</p>
+      <section class="withdrawal-settings-card">
+        <div class="section-heading"><div><p class="eyebrow">PAYOUT SECURITY</p><h3>Binance withdrawal details</h3></div><span id="withdrawal-settings-status">Not set</span></div>
+        <form id="withdrawal-settings-form" class="withdrawal-form">
+          <label>Binance ID<input id="binance-id" type="text" minlength="3" maxlength="80" placeholder="Enter your Binance ID" autocomplete="off" required></label>
+          <label>Create 4-digit withdrawal PIN<input id="withdrawal-pin-setup" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" placeholder="••••" autocomplete="new-password" required></label>
+          <button class="secondary-action" type="submit" id="save-withdrawal-settings">Save Binance ID and PIN</button>
+          <p id="withdrawal-settings-message" class="form-message" role="status"></p>
+        </form>
+      </section>
       <form id="withdrawal-form" class="withdrawal-form">
         <label>Amount (USD)<input id="withdrawal-amount" type="number" min="4.17" step="0.01" placeholder="4.17" required></label>
-        <div id="binance-fields"><label>USDT BEP20 wallet address<input id="binance-address" type="text" placeholder="0x..." autocomplete="off" required></label></div>
+        <label>4-digit withdrawal PIN<input id="withdrawal-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" placeholder="Enter your PIN" autocomplete="current-password" required></label>
         <button class="primary-action" type="submit" id="withdrawal-submit">Submit withdrawal request <span>→</span></button>
         <p id="withdrawal-message" class="form-message" role="status"></p>
       </form>
@@ -397,42 +402,17 @@ function escapeHTML(value = '') {
 
 async function loadWallet() {
   const balanceElement = document.querySelector('#wallet-balance');
-  const historyElement = document.querySelector('#wallet-history');
-  if (!balanceElement || !historyElement) return;
+  if (!balanceElement) return;
   try {
-    const [wallet, history] = await Promise.all([
-      callEndpoint('getWallet'),
-      callEndpoint('getWalletHistory')
-    ]);
+    const wallet = await callEndpoint('getWallet');
     currentNgnPerUsd = Number(wallet.exchange_rate) > 0 ? Number(wallet.exchange_rate) : currentNgnPerUsd;
     balanceElement.textContent = formatUsdFromNgn(wallet.balance);
     const minimumNode = document.querySelector('#wallet-minimum-payout');
     if (minimumNode) minimumNode.textContent = formatUsdFromNgn(5000);
     const captionNode = document.querySelector('#wallet-available-caption');
-    if (captionNode) captionNode.textContent = 'Ready for withdrawal · Minimum payout ' + formatUsdFromNgn(5000);
-    const rows = Array.isArray(history) ? history : [];
-    const rewards = rows.filter(item => item.reason === 'OTP received');
-    const rewardAmount = rewards.reduce((sum, item) => sum + Number(item.amount || 0), 0);
-    const summary = document.querySelector('#reward-total');
-    if (summary) summary.textContent = rewards.length.toLocaleString() + ' OTP rewards · ' + formatUsdFromNgn(rewardAmount) + ' earned';
-    const filter = document.querySelector('#wallet-history-filter')?.value || 'all';
-    const visible = (filter === 'rewards' ? rewards : rows).slice(0, 30);
-    if (!visible.length) {
-      historyElement.innerHTML = '<div class="empty-state">' + (filter === 'rewards' ? 'No OTP rewards recorded yet.' : 'No wallet activity yet.') + '</div>';
-      return;
-    }
-    historyElement.innerHTML = visible.map(item => {
-      const amount = Number(item.amount || 0);
-      const dateValue = item.created_at || (item.createdAt ? new Date(Number(item.createdAt) * 1000).toISOString() : null);
-      const date = dateValue ? new Date(dateValue).toLocaleString() : '';
-      return `
-        <article class="wallet-transaction">
-          <div><strong>${escapeHTML(item.reason || 'Wallet activity')}</strong><small>${escapeHTML(date)}${item.number ? ' · ' + escapeHTML(item.number) : ''}</small></div>
-          <strong class="${amount >= 0 ? 'wallet-credit' : 'wallet-debit'}">${amount >= 0 ? '+' : '−'}${formatUsdFromNgn(Math.abs(amount))}</strong>
-        </article>`;
-    }).join('');
+    if (captionNode) captionNode.textContent = 'Available for withdrawal · Minimum payout ' + formatUsdFromNgn(5000);
   } catch {
-    historyElement.innerHTML = '<div class="empty-state">Wallet temporarily unavailable. Try refreshing.</div>';
+    balanceElement.textContent = 'Unavailable';
   }
 }
 
@@ -441,41 +421,25 @@ async function loadHomeDashboard() {
   const activityNode = document.querySelector('#home-recent-activity');
   if (!activityNode) return;
 
-  const [historyResult, withdrawalsResult] = await Promise.allSettled([
-    callEndpoint('getWalletHistory'),
-    callEndpoint('getWithdrawals')
-  ]);
-
-  const history = historyResult.status === 'fulfilled' && Array.isArray(historyResult.value)
-    ? historyResult.value : [];
-  const withdrawals = withdrawalsResult.status === 'fulfilled' && Array.isArray(withdrawalsResult.value)
-    ? withdrawalsResult.value : [];
-
-  const rewardRows = history.map(item => ({
-    kind: 'reward',
-    amount: Number(item.amount || 0),
-    label: item.reason || 'OTP reward',
-    created_at: item.created_at || (item.createdAt ? new Date(Number(item.createdAt) * 1000).toISOString() : null)
-  }));
-  const withdrawalRows = withdrawals.map(item => ({
+  const withdrawalsResult = await Promise.allSettled([callEndpoint('getWithdrawals')]);
+  const withdrawals = withdrawalsResult[0].status === 'fulfilled' && Array.isArray(withdrawalsResult[0].value)
+    ? withdrawalsResult[0].value : [];
+  const recent = withdrawals.map(item => ({
     kind: 'withdrawal',
     amount: Number(item.amount || 0),
     label: 'Withdrawal · ' + String(item.status || 'pending').replace(/_/g, ' '),
     created_at: item.created_at
-  }));
-  const recent = [...rewardRows, ...withdrawalRows]
+  }))
     .sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime())
     .slice(0, 4);
 
   if (!recent.length) {
-    activityNode.innerHTML = '<div class="empty-state">No OTP rewards or withdrawal activity yet.</div>';
+    activityNode.innerHTML = '<div class="empty-state">No withdrawal activity yet.</div>';
     return;
   }
   activityNode.innerHTML = recent.map(item => {
     const date = item.created_at ? new Date(item.created_at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
-    const isReward = item.kind === 'reward';
-    const amountText = (isReward ? '+' : '') + formatUsdFromNgn(item.amount);
-    return '<article class="home-activity-row"><span class="home-activity-symbol ' + (isReward ? 'credit' : 'debit') + '">' + (isReward ? '✓' : '↗') + '</span><div><strong>' + escapeHTML(item.label) + '</strong><small>' + escapeHTML(date) + '</small></div><b class="' + (isReward ? 'wallet-credit' : 'wallet-debit') + '">' + amountText + '</b></article>';
+    return '<article class="home-activity-row"><span class="home-activity-symbol debit">↗</span><div><strong>' + escapeHTML(item.label) + '</strong><small>' + escapeHTML(date) + '</small></div><b class="wallet-debit">' + formatUsdFromNgn(item.amount) + '</b></article>';
   }).join('');
 }
 
@@ -554,34 +518,49 @@ function renderAdminWithdrawals(rows) {
     catch (error) { alert(error.message || 'Unable to update withdrawal.'); button.disabled = false; }
   }));
 }
+async function loadWithdrawalSettings() {
+  const status = document.querySelector('#withdrawal-settings-status');
+  if (!status) return;
+  try {
+    const settings = await callEndpoint('getWithdrawalSettings');
+    status.textContent = settings.configured ? 'Saved · ' + settings.masked_binance_id : 'Not set';
+    const idInput = document.querySelector('#binance-id');
+    if (idInput && settings.configured) idInput.placeholder = 'Saved Binance ID: ' + settings.masked_binance_id;
+  } catch { status.textContent = 'Unable to load'; }
+}
+async function saveWithdrawalSettings(event) {
+  event.preventDefault();
+  const binanceId = document.querySelector('#binance-id').value.trim();
+  const pin = document.querySelector('#withdrawal-pin-setup').value;
+  const button = document.querySelector('#save-withdrawal-settings');
+  const message = document.querySelector('#withdrawal-settings-message');
+  if (!/^[0-9]{4}$/.test(pin)) { message.textContent = 'PIN must contain exactly 4 digits.'; message.classList.add('error-text'); return; }
+  button.disabled = true; message.textContent = 'Saving securely...'; message.classList.remove('error-text');
+  try {
+    const result = await callEndpoint('saveWithdrawalSettings', { binance_id: binanceId, pin });
+    message.textContent = 'Binance ID and 4-digit PIN saved securely.';
+    document.querySelector('#withdrawal-settings-form').reset();
+    document.querySelector('#withdrawal-settings-status').textContent = 'Saved · ' + result.masked_binance_id;
+  } catch (error) { message.textContent = error.message || 'Unable to save settings.'; message.classList.add('error-text'); }
+  finally { button.disabled = false; }
+}
 async function submitWithdrawal(event) {
   event.preventDefault();
   const amountUsd = Number(document.querySelector('#withdrawal-amount').value);
-  const walletAddress = document.querySelector('#binance-address').value.trim();
-  const method = 'binance_bep20';
+  const pin = document.querySelector('#withdrawal-pin').value;
   if (!Number.isFinite(amountUsd) || amountUsd <= 0 || Math.round(amountUsd * currentNgnPerUsd) < 5000) {
     setWithdrawalMessage('Minimum withdrawal is the USD equivalent of ₦5,000 at the current exchange rate.', true); return;
   }
-  if (!/^0x[a-fA-F0-9]{40}$/.test(walletAddress)) {
-    setWithdrawalMessage('Enter a valid USDT BEP20 wallet address (0x followed by 40 hexadecimal characters).', true); return;
-  }
+  if (!/^[0-9]{4}$/.test(pin)) { setWithdrawalMessage('Enter your 4-digit withdrawal PIN.', true); return; }
   const button = document.querySelector('#withdrawal-submit');
-  button.disabled = true; setWithdrawalMessage('Submitting your USDT BEP20 request...');
+  button.disabled = true; setWithdrawalMessage('Verifying PIN and submitting your withdrawal...');
   try {
-    await callEndpoint('createWithdrawal', { amount_usd: Number(amountUsd.toFixed(2)), method, payout_details: { wallet_address: walletAddress } });
+    await callEndpoint('createWithdrawal', { amount_usd: Number(amountUsd.toFixed(2)), pin });
     document.querySelector('#withdrawal-form').reset();
-    setWithdrawalMessage('USDT BEP20 request submitted. Your USD-equivalent wallet balance has been reserved.');
+    setWithdrawalMessage('Withdrawal request submitted. Your balance has been reserved.');
     await Promise.all([loadWallet(), loadWithdrawals()]);
   } catch (error) { setWithdrawalMessage(error.message || 'Unable to submit request.', true); }
   finally { button.disabled = false; }
-}
-function updateWithdrawalMethodFields() {
-  const bank = document.querySelector('#bank-fields');
-  if (bank) bank.hidden = true;
-  const method = document.querySelector('#withdrawal-method');
-  if (method) method.value = 'binance_bep20';
-  const fields = document.querySelector('#binance-fields');
-  if (fields) fields.hidden = false;
 }
 
 function getServiceKey(item) {
@@ -1716,8 +1695,8 @@ async function initializeDashboard(user = null) {
   
   if(localStorage.getItem('mrleo-theme')==='dark'){document.body.classList.add('dark-theme');}
   document.querySelector('#withdrawal-form').addEventListener('submit', submitWithdrawal);
-  document.querySelector('#withdrawal-method')?.addEventListener('change', updateWithdrawalMethodFields);
-  updateWithdrawalMethodFields();
+  document.querySelector('#withdrawal-settings-form')?.addEventListener('submit', saveWithdrawalSettings);
+  loadWithdrawalSettings();
   document.querySelector('#home-open-radar').addEventListener('click', () => showScreen('radar'));
   document.querySelector('#home-open-get-number').addEventListener('click', () => showScreen('get-number'));
   document.querySelector('#home-open-numbers').addEventListener('click', () => showScreen('numbers'));

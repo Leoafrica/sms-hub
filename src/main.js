@@ -310,13 +310,13 @@ x-api-key: YOUR_MRLEO_API_KEY</code></pre>
       </div>
       <div class="wallet-payout-card">
         <span class="wallet-payout-icon">▣</span>
-        <div><small>PAYOUT METHOD</small><strong>USDT · BEP20</strong><p id="wallet-payout-address">Add your BEP20 wallet address when requesting a withdrawal.</p></div>
+        <div><small>PAYOUT METHOD</small><strong>Binance ID</strong><p id="wallet-payout-address">Save your Binance ID in withdrawal settings.</p></div>
       </div>
-      <div class="wallet-security-note"><span>◈</span><div><strong>Secure withdrawals</strong><small>Your payout address is partially hidden here. Requests are reviewed before payment.</small></div></div>
+      <div class="wallet-security-note"><span>◈</span><div><strong>Secure withdrawals</strong><small>Your Binance ID and withdrawal PIN are protected. Requests are reviewed before payment.</small></div></div>
     </section>
     <section class="panel wallet-request-panel">
       <div class="section-heading"><div><p class="eyebrow">PAYOUT REQUEST</p><h2>Request withdrawal</h2></div><button class="refresh" id="refresh-withdrawals" type="button">Refresh</button></div>
-      <p class="withdrawal-help">Withdrawals are paid in USDT (BEP20). Minimum request is the USD equivalent of ₦5,000 at the current exchange rate. Your wallet balance is reserved when you submit; rejected requests are refunded.</p>
+      <p class="withdrawal-help">Withdrawals are sent using your saved Binance ID. Minimum request is the USD equivalent of ₦5,000 at the current exchange rate. Your wallet balance is reserved when you submit; rejected requests are refunded.</p>
       <section class="withdrawal-settings-card">
         <div class="section-heading"><div><p class="eyebrow">PAYOUT SECURITY</p><h3>Binance withdrawal details</h3></div><span id="withdrawal-settings-status">Not set</span></div>
         <form id="withdrawal-settings-form" class="withdrawal-form">

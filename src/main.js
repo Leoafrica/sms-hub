@@ -1365,7 +1365,15 @@ async function ensureProfileContent() {
   }
 }
 
-function showScreen(name) {
+function showScreen(name, { updateUrl = true } = {}) {
+  if (updateUrl) {
+    const nextPath = name === 'get-number' ? '/getnumber' : '/';
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({ mrleoScreen: name }, '', nextPath);
+    } else {
+      window.history.replaceState({ mrleoScreen: name }, '', nextPath);
+    }
+  }
   if (name === 'profile') ensureProfileContent();
   const requestedScreen = name;
   localStorage.setItem('mrleo-last-screen', name);
@@ -1617,6 +1625,10 @@ async function initializeDashboard(user = null) {
     }
   }
 
+  window.addEventListener('popstate', event => {
+    const routeScreen = event.state?.mrleoScreen || (window.location.pathname.replace(/\\/+$/, '') === '/getnumber' ? 'get-number' : 'home');
+    showScreen(routeScreen, { updateUrl: false });
+  });
   document.querySelector('#menu-toggle').addEventListener('click', openMenu);
   document.querySelector('#menu-close').addEventListener('click', closeMenu);
   document.querySelector('#menu-backdrop').addEventListener('click', closeMenu);
@@ -1710,7 +1722,9 @@ async function initializeDashboard(user = null) {
   });
   document.querySelector('#home-view-activity').addEventListener('click', () => showScreen('withdrawals'));
   // Reveal the dashboard immediately after sign-in; each section loads its own data independently.
-  showScreen('home');
+  const initialScreen = window.location.pathname.replace(/\\/+$/, '') === '/getnumber' ? 'get-number' : 'home';
+  showScreen(initialScreen, { updateUrl: false });
+  window.history.replaceState({ mrleoScreen: initialScreen }, '', initialScreen === 'get-number' ? '/getnumber' : '/');
   loadNotifications();
   if (notificationTimer) clearInterval(notificationTimer);
   notificationTimer = setInterval(() => { if (!document.hidden) loadNotifications(); }, 30000);

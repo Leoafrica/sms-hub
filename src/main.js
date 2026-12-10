@@ -273,7 +273,7 @@ x-api-key: YOUR_MRLEO_API_KEY</code></pre>
         <div id="admin-developer-request-list" class="developer-admin-list"><div class="loading">Loading requests...</div></div>
       </section>
     </div>
-<div class="screen" id="screen-help" data-screen="help" hidden><section class="panel"><div class="section-heading"><div><p class="eyebrow">SUPPORT</p><h2>Help Centre</h2></div></div><div class="help-list"><details><summary>How do I get a number?</summary><p>Open Get Number, choose an app, select a country and range, then tap Get number.</p></details><details><summary>Where can I see incoming SMS?</summary><p>After selecting a number, incoming messages appear in Your Inbox. Keep the page open while waiting.</p></details><details><summary>How do withdrawals work?</summary><p>Open Withdrawals. The minimum request is ₦5,000. Requests are reviewed manually; rejected requests are refunded.</p></details><details><summary>Why is an app unavailable?</summary><p>Availability depends on the live provider catalogue. Refresh the number list and check again later.</p></details><details><summary>How do I contact support?</summary><p>Use the official MRLEO DIGITAL support channel. Contact owner <a href="https://t.me/MRLEODIGITAL" target="_blank" rel="noopener noreferrer">@MRLEODIGITAL</a>.</p></details></div></section></div>
+<div class="screen" id="screen-help" data-screen="help" hidden><section class="panel"><div class="section-heading"><div><p class="eyebrow">SUPPORT</p><h2>Help Centre</h2></div></div><div class="help-list"><details><summary>How do I get a number?</summary><p>Open Get Number, choose an app, select a country and range, then tap Get number.</p></details><details><summary>Where can I see incoming SMS?</summary><p>After selecting a number, incoming messages appear in Your Inbox. Keep the page open while waiting.</p></details><details><summary>How do withdrawals work?</summary><p>Open Withdrawals. The minimum request is $2.00. Requests are reviewed manually; rejected requests are refunded.</p></details><details><summary>Why is an app unavailable?</summary><p>Availability depends on the live provider catalogue. Refresh the number list and check again later.</p></details><details><summary>How do I contact support?</summary><p>Use the official MRLEO DIGITAL support channel. Contact owner <a href="https://t.me/MRLEODIGITAL" target="_blank" rel="noopener noreferrer">@MRLEODIGITAL</a>.</p></details></div></section></div>
     <div class="screen" id="screen-profile" data-screen="profile" hidden><section class="panel"><div class="section-heading"><div><p class="eyebrow">ACCOUNT</p><h2>My Profile</h2></div></div><div id="profile-details" class="profile-details"></div></section></div><div class="screen" id="screen-settings" data-screen="settings" hidden><section class="panel settings-panel"><div class="section-heading"><div><p class="eyebrow">PREFERENCES</p><h2>Settings</h2></div></div><p class="settings-intro">Personalise how MRLEO DIGITAL looks and feels on this device.</p><div class="settings-option"><div><strong>Appearance</strong><small>Choose light or dark mode.</small></div><button type="button" class="primary-action" id="settings-theme-toggle">Switch to dark mode</button></div><div class="settings-option"><div><strong>App language</strong><small>Choose your preferred language.</small></div><select id="settings-language"><option value="en">English</option><option value="pidgin">Nigerian Pidgin</option><option value="bn">বাংলা (Bangla)</option><option value="id">Bahasa Indonesia</option><option value="hi">हिन्दी (Hindi)</option><option value="ur">اردو (Urdu)</option></select></div><div class="settings-option"><div><strong>Account details</strong><small>Manage your name, email and country.</small></div><button type="button" class="secondary-action" id="settings-account-link">Open My Account</button></div></section></div>
     <div class="screen" id="screen-security" data-screen="security" hidden>
 <section class="panel security-hero"><div class="section-heading"><div><p class="eyebrow">ACCOUNT PROTECTION</p><h2>Security Centre</h2></div><span class="security-status">PROTECTED</span></div><p class="settings-intro">Review your sign-in sessions, protect your password and secure your account.</p></section>
@@ -316,7 +316,7 @@ x-api-key: YOUR_MRLEO_API_KEY</code></pre>
     </section>
     <section class="panel wallet-request-panel">
       <div class="section-heading"><div><p class="eyebrow">PAYOUT REQUEST</p><h2>Request withdrawal</h2></div><button class="refresh" id="refresh-withdrawals" type="button">Refresh</button></div>
-      <p class="withdrawal-help">Withdrawals are sent using your saved Binance ID. Minimum request is the USD equivalent of ₦5,000 at the current exchange rate. Your wallet balance is reserved when you submit; rejected requests are refunded.</p>
+      <p class="withdrawal-help">Withdrawals are sent using your saved Binance ID. Minimum withdrawal is $2.00 USD. Your wallet balance is reserved when you submit; rejected requests are refunded.</p>
       <section class="withdrawal-settings-card">
         <div class="section-heading"><div><p class="eyebrow">PAYOUT SECURITY</p><h3>Binance withdrawal details</h3></div><span id="withdrawal-settings-status">Not set</span></div>
         <form id="withdrawal-settings-form" class="withdrawal-form">
@@ -327,7 +327,7 @@ x-api-key: YOUR_MRLEO_API_KEY</code></pre>
         </form>
       </section>
       <form id="withdrawal-form" class="withdrawal-form">
-        <label>Amount (USD)<input id="withdrawal-amount" type="number" min="4.17" step="0.01" placeholder="4.17" required></label>
+        <label>Amount (USD)<input id="withdrawal-amount" type="number" min="2.00" step="0.01" placeholder="2.00" required></label>
         <label>4-digit withdrawal PIN<input id="withdrawal-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" placeholder="Enter your PIN" autocomplete="current-password" required></label>
         <button class="primary-action" type="submit" id="withdrawal-submit">Submit withdrawal request <span>→</span></button>
         <p id="withdrawal-message" class="form-message" role="status"></p>
@@ -408,9 +408,9 @@ async function loadWallet() {
     currentNgnPerUsd = Number(wallet.exchange_rate) > 0 ? Number(wallet.exchange_rate) : currentNgnPerUsd;
     balanceElement.textContent = formatUsdFromNgn(wallet.balance);
     const minimumNode = document.querySelector('#wallet-minimum-payout');
-    if (minimumNode) minimumNode.textContent = formatUsdFromNgn(5000);
+    if (minimumNode) minimumNode.textContent = "$2.00";
     const captionNode = document.querySelector('#wallet-available-caption');
-    if (captionNode) captionNode.textContent = 'Available for withdrawal · Minimum payout ' + formatUsdFromNgn(5000);
+    if (captionNode) captionNode.textContent = 'Available for withdrawal · Minimum payout $2.00';
   } catch {
     balanceElement.textContent = 'Unavailable';
   }
@@ -544,8 +544,8 @@ async function submitWithdrawal(event) {
   event.preventDefault();
   const amountUsd = Number(document.querySelector('#withdrawal-amount').value);
   const pin = document.querySelector('#withdrawal-pin').value;
-  if (!Number.isFinite(amountUsd) || amountUsd <= 0 || Math.round(amountUsd * currentNgnPerUsd) < 5000) {
-    setWithdrawalMessage('Minimum withdrawal is the USD equivalent of ₦5,000 at the current exchange rate.', true); return;
+  if (!Number.isFinite(amountUsd) || amountUsd <= 0 || amountUsd < 2) {
+    setWithdrawalMessage('Minimum withdrawal is $2.00 USD.', true); return;
   }
   if (!/^[0-9]{4}$/.test(pin)) { setWithdrawalMessage('Enter your 4-digit withdrawal PIN.', true); return; }
   const button = document.querySelector('#withdrawal-submit');

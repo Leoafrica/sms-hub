@@ -1662,3 +1662,47 @@ input:focus,select:focus,textarea:focus,.feature-search:focus{
 .dark-theme input,.dark-theme select,.dark-theme textarea,.dark-theme .feature-search{
  background:#0d2033!important;color:#eaf5ff!important;border-color:#294761!important;
 }
+
+
+/* MRLEO DIGITAL — restore the navy and sky-blue main navigation */
+#side-menu.side-menu{
+  color:#eaf6ff!important;
+  background:linear-gradient(165deg,#102b49 0%,#0a1d33 58%,#071426 100%)!important;
+  border:1px solid rgba(56,189,248,.22)!important;
+  box-shadow:18px 0 50px rgba(0,8,22,.38)!important;
+}
+#side-menu .menu-brand{border-color:rgba(151,204,239,.18)!important}
+#side-menu .menu-brand img{background:rgba(255,255,255,.08)!important;border-color:rgba(125,197,235,.25)!important}
+#side-menu .menu-brand strong{color:#f2f9ff!important}
+#side-menu .menu-brand small{color:#9bbbd3!important}
+#side-menu .menu-heading{color:#7fcdf4!important}
+#side-menu .menu-heading button{color:#c6eaff!important}
+#side-menu .menu-link{
+  color:#c5d8e8!important;
+  border-color:transparent!important;
+  background:transparent!important;
+}
+#side-menu .menu-link:before{
+  color:#8bd8ff!important;
+  background:rgba(56,189,248,.11)!important;
+}
+#side-menu .menu-link.active{
+  color:#f3fbff!important;
+  background:linear-gradient(100deg,rgba(56,189,248,.23),rgba(56,189,248,.08))!important;
+  border-color:rgba(56,189,248,.28)!important;
+  box-shadow:inset 3px 0 0 #38bdf8!important;
+}
+#side-menu .menu-link.active:before{color:#071426!important;background:#38bdf8!important}
+#side-menu .menu-link:hover{color:#fff!important;background:rgba(56,189,248,.12)!important;border-color:rgba(56,189,248,.18)!important}
+#side-menu .menu-signout{color:#ffb8bf!important;background:rgba(239,68,68,.1)!important;border-color:rgba(248,113,113,.2)!important}
+#side-menu .menu-signout:before{color:#ffb8bf!important;background:rgba(239,68,68,.13)!important}
+#side-menu .menu-divider{background:rgba(151,204,239,.16)!important}
+#side-menu .menu-footer-links a{color:#9bbbd3!important}
+#side-menu .menu-footer-support{color:#071426!important;background:linear-gradient(135deg,#38bdf8,#159bd7)!important}
+#side-menu .menu-footer small{color:#7898b2!important}
+#menu-toggle.menu-toggle{
+  background:#102b49!important;border-color:rgba(56,189,248,.3)!important;
+}
+#menu-toggle.menu-toggle i{background:#dff5ff!important}
+#menu-backdrop{background:rgba(2,10,22,.62)!important;backdrop-filter:blur(3px)}
+.dark-theme #side-menu.side-menu{background:linear-gradient(165deg,#102b49 0%,#0a1d33 58%,#071426 100%)!important}

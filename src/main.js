@@ -52,8 +52,9 @@ document.querySelector('#app').innerHTML = `
   <nav class="mobile-bottom-nav" aria-label="Primary navigation">
     <button type="button" data-mobile-go="home" class="is-active"><span class="mobile-nav-icon">⌂</span><small>Home</small></button>
     <button type="button" data-mobile-go="numbers"><span class="mobile-nav-icon">▦</span><small>Numbers</small></button>
-    <button type="button" data-mobile-go="radar"><span class="mobile-nav-icon">◉</span><small>Live Radar</small></button>
-    <button type="button" data-mobile-go="profile"><span class="mobile-nav-icon">◎</span><small>Account</small></button>
+    <button type="button" data-mobile-go="radar"><span class="mobile-nav-icon">⌁</span><small>Radar</small></button>
+    <button type="button" data-mobile-go="wallet"><span class="mobile-nav-icon">▣</span><small>Wallet</small></button>
+    <button type="button" data-mobile-go="more"><span class="mobile-nav-icon">☰</span><small>More</small></button>
   </nav>
   <main>
     <div class="screen active" id="screen-home" data-screen="home">
@@ -70,7 +71,6 @@ document.querySelector('#app').innerHTML = `
           <button type="button" id="home-open-get-number"><span>＋</span><strong>Get Number</strong><small>Request a verification number</small></button>
           <button type="button" id="home-open-numbers"><span>▦</span><strong>Available Numbers</strong><small>Browse services and countries</small></button>
           <button type="button" id="home-open-radar"><span>◉</span><strong>Live Radar</strong><small>View public SMS activity</small></button>
-          <button type="button" id="home-open-wallet"><span>$</span><strong>Wallet</strong><small>Balance: <b id="home-wallet-balance">Loading…</b> · Manage withdrawals</small></button>
         </div>
       </article>
       <article class="home-activity-card">
@@ -293,35 +293,42 @@ x-api-key: YOUR_MRLEO_API_KEY</code></pre>
       <div class="analytics-range-panel"><div><p class="eyebrow">SERVICE PERFORMANCE</p><h3>Most requested number ranges</h3></div><div id="analytics-range-performance" class="analytics-range-list"><div class="loading">Loading performance…</div></div></div>
       <small class="analytics-updated" id="analytics-updated">Analytics not loaded yet.</small><small class="analytics-note">OTP reward totals are based on recorded reward transactions. Order outcomes are estimated from OTP rewards and the 20-minute order expiry.</small></section><section class="panel" id="withdrawal-admin-panel" hidden><div class="section-heading"><div><p class="eyebrow">ADMIN</p><h2>Withdrawal requests</h2></div><button class="refresh" id="refresh-admin-withdrawals">Refresh</button></div><div id="admin-withdrawal-list" class="withdrawal-list"></div></section><section class="panel admin-users-panel" id="admin-users-panel" hidden><div class="section-heading"><div><p class="eyebrow">ACCOUNT DIRECTORY</p><h2>User management</h2></div><button class="refresh" id="refresh-admin-users" type="button">Refresh</button></div><input id="admin-user-search" class="feature-search" type="search" placeholder="Search by name or email…"><div id="admin-users-list" class="admin-users-list"><div class="loading">Load users to begin.</div></div><div id="admin-user-details" class="admin-user-details" hidden></div></section></div>
     <div class="screen" id="screen-withdrawals" data-screen="withdrawals" hidden>
-    <section class="panel wallet-panel">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">MY WALLET</p>
-          <h2>Wallet balance</h2>
-        </div>
-        <button class="refresh" id="refresh-wallet">Refresh</button>
+    <section class="wallet-hero-panel">
+      <div class="wallet-page-heading">
+        <div><p class="eyebrow">MRLEO DIGITAL — WALLET</p><h1>Wallet &amp; Withdrawals</h1><p>Your balance, payout method and withdrawal requests — all in one place.</p></div>
+        <button class="refresh" id="refresh-wallet" type="button" aria-label="Refresh wallet">↻</button>
       </div>
-      <div class="wallet-balance">
-        <small>AVAILABLE BALANCE</small>
+      <div class="wallet-capital-card">
+        <div class="wallet-capital-top"><span><i></i> AVAILABLE CAPITAL</span><b>USD</b></div>
         <strong id="wallet-balance">$0.00</strong>
-        <span>Earn the USD equivalent of ₦7 for each eligible OTP received on your number.</span>
+        <p id="wallet-available-caption">Ready for withdrawal · Subject to the minimum payout</p>
+        <div class="wallet-summary-grid">
+          <article><small>WAITING</small><strong id="wallet-waiting">$0.00</strong></article>
+          <article><small>PAID OUT</small><strong id="wallet-paid-out">$0.00</strong></article>
+          <article><small>MIN. PAYOUT</small><strong id="wallet-minimum-payout">Loading…</strong></article>
+        </div>
       </div>
-      <div class="reward-history-toolbar"><div><div class="wallet-history-heading">OTP reward history</div><small id="reward-total">Tracking your eligible OTP rewards.</small></div><select id="wallet-history-filter" aria-label="Filter wallet history"><option value="all">All wallet activity</option><option value="rewards">OTP rewards only</option></select></div>
-      <div id="wallet-history" class="wallet-history">
-        <div class="loading">Loading wallet...</div>
+      <div class="wallet-payout-card">
+        <span class="wallet-payout-icon">▣</span>
+        <div><small>PAYOUT METHOD</small><strong>USDT · BEP20</strong><p id="wallet-payout-address">Add your BEP20 wallet address when requesting a withdrawal.</p></div>
       </div>
+      <div class="wallet-security-note"><span>◈</span><div><strong>Secure withdrawals</strong><small>Your payout address is partially hidden here. Requests are reviewed before payment.</small></div></div>
     </section>
-      <section class="panel">
-        <div class="section-heading"><div><p class="eyebrow">WALLET</p><h2>Request withdrawal</h2></div><button class="refresh" id="refresh-withdrawals">Refresh</button></div>
-        <p class="withdrawal-help">Customer withdrawals are paid in USDT (BEP20). Minimum request is the USD equivalent of ₦5,000 at the current exchange rate. Your wallet balance is reserved when you submit; rejected requests are refunded.</p>
-        <form id="withdrawal-form" class="withdrawal-form">
-          <label>Amount (USD)<input id="withdrawal-amount" type="number" min="4.17" step="0.01" placeholder="4.17" required></label>
-          <div id="binance-fields"><label>USDT BEP20 wallet address<input id="binance-address" type="text" placeholder="0x..." autocomplete="off" required></label></div>
-          <button class="primary-action" type="submit" id="withdrawal-submit">Submit withdrawal request</button>
-          <p id="withdrawal-message" class="form-message" role="status"></p>
-        </form>
-      </section>
-      <section class="panel"><div class="section-heading"><div><p class="eyebrow">ACTIVITY</p><h2>Withdrawal history</h2></div></div><div id="withdrawal-history" class="withdrawal-list"><div class="loading">Loading withdrawal history...</div></div></section>
+    <section class="panel wallet-panel">
+      <div class="reward-history-toolbar"><div><div class="wallet-history-heading">OTP reward history</div><small id="reward-total">Tracking your eligible OTP rewards.</small></div><select id="wallet-history-filter" aria-label="Filter wallet history"><option value="all">All wallet activity</option><option value="rewards">OTP rewards only</option></select></div>
+      <div id="wallet-history" class="wallet-history"><div class="loading">Loading wallet...</div></div>
+    </section>
+    <section class="panel wallet-request-panel">
+      <div class="section-heading"><div><p class="eyebrow">PAYOUT REQUEST</p><h2>Request withdrawal</h2></div><button class="refresh" id="refresh-withdrawals" type="button">Refresh</button></div>
+      <p class="withdrawal-help">Withdrawals are paid in USDT (BEP20). Minimum request is the USD equivalent of ₦5,000 at the current exchange rate. Your wallet balance is reserved when you submit; rejected requests are refunded.</p>
+      <form id="withdrawal-form" class="withdrawal-form">
+        <label>Amount (USD)<input id="withdrawal-amount" type="number" min="4.17" step="0.01" placeholder="4.17" required></label>
+        <div id="binance-fields"><label>USDT BEP20 wallet address<input id="binance-address" type="text" placeholder="0x..." autocomplete="off" required></label></div>
+        <button class="primary-action" type="submit" id="withdrawal-submit">Submit withdrawal request <span>→</span></button>
+        <p id="withdrawal-message" class="form-message" role="status"></p>
+      </form>
+    </section>
+    <section class="panel"><div class="section-heading"><div><p class="eyebrow">PAYOUT ACTIVITY</p><h2>Withdrawal history</h2></div></div><div id="withdrawal-history" class="withdrawal-list"><div class="loading">Loading withdrawal history...</div></div></section>
     </div>
 
   </main>
@@ -399,6 +406,10 @@ async function loadWallet() {
     ]);
     currentNgnPerUsd = Number(wallet.exchange_rate) > 0 ? Number(wallet.exchange_rate) : currentNgnPerUsd;
     balanceElement.textContent = formatUsdFromNgn(wallet.balance);
+    const minimumNode = document.querySelector('#wallet-minimum-payout');
+    if (minimumNode) minimumNode.textContent = formatUsdFromNgn(5000);
+    const captionNode = document.querySelector('#wallet-available-caption');
+    if (captionNode) captionNode.textContent = 'Ready for withdrawal · Minimum payout ' + formatUsdFromNgn(5000);
     const rows = Array.isArray(history) ? history : [];
     const rewards = rows.filter(item => item.reason === 'OTP received');
     const rewardAmount = rewards.reduce((sum, item) => sum + Number(item.amount || 0), 0);
@@ -427,24 +438,13 @@ async function loadWallet() {
 
 
 async function loadHomeDashboard() {
-  const balanceNode = document.querySelector('#home-wallet-balance');
   const activityNode = document.querySelector('#home-recent-activity');
-  if (!balanceNode || !activityNode) return;
+  if (!activityNode) return;
 
-  // Keep the balance independent from activity feeds. A history or withdrawal
-  // request failing must not make a successfully loaded wallet look unavailable.
-  const [walletResult, historyResult, withdrawalsResult] = await Promise.allSettled([
-    callEndpoint('getWallet'),
+  const [historyResult, withdrawalsResult] = await Promise.allSettled([
     callEndpoint('getWalletHistory'),
     callEndpoint('getWithdrawals')
   ]);
-
-  if (walletResult.status === 'fulfilled' && walletResult.value && walletResult.value.balance !== undefined) {
-    currentNgnPerUsd = Number(walletResult.value.exchange_rate) > 0 ? Number(walletResult.value.exchange_rate) : currentNgnPerUsd;
-    balanceNode.textContent = formatUsdFromNgn(walletResult.value.balance);
-  } else {
-    balanceNode.textContent = 'Unavailable';
-  }
 
   const history = historyResult.status === 'fulfilled' && Array.isArray(historyResult.value)
     ? historyResult.value : [];
@@ -507,8 +507,22 @@ async function loadWithdrawals() {
   if (!list) return;
   try {
     const rows = await callEndpoint('getWithdrawals');
-    if (!Array.isArray(rows) || !rows.length) list.innerHTML = '<div class="empty-state">You have not made any withdrawal requests.</div>';
-    else list.innerHTML = rows.map(row => {
+    const withdrawalRows = Array.isArray(rows) ? rows : [];
+    const amountUsd = row => Number(row.payout_details?.amount_usd || (Number(row.amount || 0) / (Number(row.payout_details?.exchange_rate) || currentNgnPerUsd)));
+    const waitingUsd = withdrawalRows.filter(row => ['pending','approved'].includes(row.status)).reduce((sum,row) => sum + amountUsd(row),0);
+    const paidUsd = withdrawalRows.filter(row => row.status === 'paid').reduce((sum,row) => sum + amountUsd(row),0);
+    const waitingNode = document.querySelector('#wallet-waiting');
+    const paidNode = document.querySelector('#wallet-paid-out');
+    if (waitingNode) waitingNode.textContent = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:4}).format(waitingUsd);
+    if (paidNode) paidNode.textContent = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:4}).format(paidUsd);
+    const lastPayout = withdrawalRows.find(row => row.method === 'binance_bep20' && row.payout_details?.wallet_address);
+    const payoutNode = document.querySelector('#wallet-payout-address');
+    if (payoutNode && lastPayout) {
+      const address = String(lastPayout.payout_details.wallet_address);
+      payoutNode.textContent = 'Last used · ' + (address.length > 12 ? address.slice(0,6) + '••••••' + address.slice(-4) : 'Address saved');
+    }
+    if (!withdrawalRows.length) list.innerHTML = '<div class="empty-state">You have not made any withdrawal requests.</div>';
+    else list.innerHTML = withdrawalRows.map(row => {
       const method = row.method === 'binance_bep20' ? 'USDT · BEP20' : 'Legacy bank withdrawal';
       const usdAmount = Number(row.payout_details?.amount_usd || (Number(row.amount || 0) / (Number(row.payout_details?.exchange_rate) || currentNgnPerUsd)));
       const details = row.method === 'binance_bep20' ? 'Wallet: ' + String(row.payout_details?.wallet_address || '') : String(row.payout_details?.bank_name || '') + ' · ' + String(row.payout_details?.account_number || '');
@@ -1382,7 +1396,8 @@ function showScreen(name) {
   localStorage.setItem('mrleo-last-screen', name);
   document.querySelectorAll('[data-screen]').forEach(screen => { const isActive = screen.dataset.screen === name; screen.hidden = !isActive; screen.style.display = isActive ? 'block' : 'none'; screen.classList.toggle('active', isActive); });
   document.querySelectorAll('.menu-link[data-go]').forEach(link => link.classList.toggle('active', link.dataset.go === name));
-  document.querySelectorAll('[data-mobile-go]').forEach(link => link.classList.toggle('is-active', link.dataset.mobileGo === name));
+  const mobileActiveName = name === 'withdrawals' ? 'wallet' : name;
+  document.querySelectorAll('[data-mobile-go]').forEach(link => link.classList.toggle('is-active', link.dataset.mobileGo === mobileActiveName));
   closeMenu();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -1631,7 +1646,10 @@ async function initializeDashboard(user = null) {
   document.querySelector('#menu-close').addEventListener('click', closeMenu);
   document.querySelector('#menu-backdrop').addEventListener('click', closeMenu);
   document.querySelectorAll('.menu-link[data-go]').forEach(link => link.addEventListener('click', () => showScreen(link.dataset.go)));
-  document.querySelectorAll('[data-mobile-go]').forEach(link => link.addEventListener('click', () => showScreen(link.dataset.mobileGo)));
+  document.querySelectorAll('[data-mobile-go]').forEach(link => link.addEventListener('click', () => {
+    if (link.dataset.mobileGo === 'more') openMenu();
+    else showScreen(link.dataset.mobileGo === 'wallet' ? 'withdrawals' : link.dataset.mobileGo);
+  }));
   document.querySelectorAll('[data-admin-go]').forEach(button => button.addEventListener('click', () => { if (button.dataset.adminGo === 'users') { document.querySelector('#admin-users-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); loadAdminUsers(); } else showScreen(button.dataset.adminGo); }));
   document.querySelector('#menu-signout').addEventListener('click', signOutUser);
   document.querySelector('#refresh-developer-analytics').addEventListener('click',loadDeveloperAnalytics);
@@ -1700,7 +1718,6 @@ async function initializeDashboard(user = null) {
   document.querySelector('#withdrawal-form').addEventListener('submit', submitWithdrawal);
   document.querySelector('#withdrawal-method')?.addEventListener('change', updateWithdrawalMethodFields);
   updateWithdrawalMethodFields();
-  document.querySelector('#home-open-wallet').addEventListener('click', () => showScreen('withdrawals'));
   document.querySelector('#home-open-radar').addEventListener('click', () => showScreen('radar'));
   document.querySelector('#home-open-get-number').addEventListener('click', () => showScreen('get-number'));
   document.querySelector('#home-open-numbers').addEventListener('click', () => showScreen('numbers'));

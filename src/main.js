@@ -479,17 +479,13 @@ async function loadWithdrawals() {
     const paidNode = document.querySelector('#wallet-paid-out');
     if (waitingNode) waitingNode.textContent = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:4}).format(waitingUsd);
     if (paidNode) paidNode.textContent = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:4}).format(paidUsd);
-    const lastPayout = withdrawalRows.find(row => row.method === 'binance_bep20' && row.payout_details?.wallet_address);
     const payoutNode = document.querySelector('#wallet-payout-address');
-    if (payoutNode && lastPayout) {
-      const address = String(lastPayout.payout_details.wallet_address);
-      payoutNode.textContent = 'Last used · ' + (address.length > 12 ? address.slice(0,6) + '••••••' + address.slice(-4) : 'Address saved');
-    }
+    if (payoutNode) payoutNode.textContent = 'Your saved Binance ID is used for withdrawal requests.';
     if (!withdrawalRows.length) list.innerHTML = '<div class="empty-state">You have not made any withdrawal requests.</div>';
     else list.innerHTML = withdrawalRows.map(row => {
-      const method = row.method === 'binance_bep20' ? 'USDT · BEP20' : 'Legacy bank withdrawal';
+      const method = row.method === 'binance_id' ? 'Binance ID · USDT' : row.method === 'binance_bep20' ? 'Legacy USDT · BEP20' : 'Legacy bank withdrawal';
       const usdAmount = Number(row.payout_details?.amount_usd || (Number(row.amount || 0) / (Number(row.payout_details?.exchange_rate) || currentNgnPerUsd)));
-      const details = row.method === 'binance_bep20' ? 'Wallet: ' + String(row.payout_details?.wallet_address || '') : String(row.payout_details?.bank_name || '') + ' · ' + String(row.payout_details?.account_number || '');
+      const details = row.method === 'binance_id' ? 'Binance ID: ' + String(row.payout_details?.binance_id || '') : row.method === 'binance_bep20' ? 'Legacy wallet: ' + String(row.payout_details?.wallet_address || '') : String(row.payout_details?.bank_name || '') + ' · ' + String(row.payout_details?.account_number || '');
       return '<article class="withdrawal-item"><div class="withdrawal-item-top"><strong>' + new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2}).format(usdAmount) + '</strong><span class="withdrawal-status status-' + escapeHTML(row.status) + '">' + escapeHTML(row.status.toUpperCase()) + '</span></div>' + withdrawalProgress(row.status) + '<small>' + escapeHTML(method) + '</small><small class="withdrawal-detail">' + escapeHTML(details) + '</small><small>' + escapeHTML(new Date(row.created_at).toLocaleString()) + '</small>' + (row.admin_note ? '<small>Admin note: ' + escapeHTML(row.admin_note) + '</small>' : '') + '</article>';
     }).join('');
     const adminPanel = document.querySelector('#withdrawal-admin-panel');
@@ -505,7 +501,7 @@ function renderAdminWithdrawals(rows) {
   if (!list) return;
   if (!Array.isArray(rows) || !rows.length) { list.innerHTML = '<div class="empty-state">No requests waiting for review.</div>'; return; }
   list.innerHTML = rows.map(row => {
-    const details = row.method === 'binance_bep20' ? 'USDT BEP20: ' + String(row.payout_details?.address || '') : [row.payout_details?.bank_name, row.payout_details?.account_number, row.payout_details?.account_name].filter(Boolean).join(' · ');
+    const details = row.method === 'binance_id' ? 'Binance ID: ' + String(row.payout_details?.binance_id || '') : row.method === 'binance_bep20' ? 'Legacy USDT BEP20: ' + String(row.payout_details?.wallet_address || row.payout_details?.address || '') : [row.payout_details?.bank_name, row.payout_details?.account_number, row.payout_details?.account_name].filter(Boolean).join(' · ');
     return '<article class="withdrawal-item"><div class="withdrawal-item-top"><strong>' + formatNaira(row.amount) + '</strong><span class="withdrawal-status status-' + escapeHTML(row.status) + '">' + escapeHTML(row.status.toUpperCase()) + '</span></div><small>User: ' + escapeHTML(row.user_id) + '</small><small>' + escapeHTML(details) + '</small><small>' + escapeHTML(new Date(row.created_at).toLocaleString()) + '</small><div class="withdrawal-actions">' + (row.status === 'pending' ? '<button data-review="approve" data-id="' + escapeHTML(row.id) + '">Approve</button>' : '') + '<button data-review="reject" data-id="' + escapeHTML(row.id) + '">Reject & refund</button>' + (row.status === 'approved' ? '<button data-review="paid" data-id="' + escapeHTML(row.id) + '">Mark paid</button>' : '') + '</div></article>';
   }).join('');
   list.querySelectorAll('[data-review]').forEach(button => button.addEventListener('click', async () => {

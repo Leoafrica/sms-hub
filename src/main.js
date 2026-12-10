@@ -1693,9 +1693,21 @@ async function initializeDashboard(user = null) {
   document.querySelector('#withdrawal-form').addEventListener('submit', submitWithdrawal);
   document.querySelector('#withdrawal-settings-form')?.addEventListener('submit', saveWithdrawalSettings);
   loadWithdrawalSettings();
-  document.querySelector('#home-open-radar').addEventListener('click', () => showScreen('radar'));
-  document.querySelector('#home-open-get-number').addEventListener('click', () => showScreen('get-number'));
-  document.querySelector('#home-open-numbers').addEventListener('click', () => showScreen('numbers'));
+  // Delegate Home quick-access clicks so the full card area remains responsive.
+  document.addEventListener('click', event => {
+    const quickAccess = event.target.closest('.home-quick-actions button');
+    if (!quickAccess) return;
+    const destinations = {
+      'home-open-get-number': 'get-number',
+      'home-open-numbers': 'numbers',
+      'home-open-radar': 'radar'
+    };
+    const destination = destinations[quickAccess.id];
+    if (destination) {
+      event.preventDefault();
+      showScreen(destination);
+    }
+  });
   document.querySelector('#home-view-activity').addEventListener('click', () => showScreen('withdrawals'));
   // Reveal the dashboard immediately after sign-in; each section loads its own data independently.
   showScreen('home');

@@ -2265,3 +2265,10 @@ footer{color:#927d60!important}
  #screen-withdrawals .wallet-page-heading { align-items:center !important; }
  #screen-withdrawals .wallet-payout-card,#screen-withdrawals .wallet-security-note { align-items:flex-start !important; }
 }
+
+
+/* Keep all three Home quick-access actions clickable above decorative layers */
+.home-quick-card,.home-quick-actions{position:relative;pointer-events:auto}
+.home-quick-actions{z-index:2}
+.home-quick-actions button{position:relative;z-index:3;pointer-events:auto;cursor:pointer;touch-action:manipulation}
+.home-quick-actions button>*{pointer-events:none}

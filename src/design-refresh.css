@@ -1706,3 +1706,80 @@ input:focus,select:focus,textarea:focus,.feature-search:focus{
 #menu-toggle.menu-toggle i{background:#dff5ff!important}
 #menu-backdrop{background:rgba(2,10,22,.62)!important;backdrop-filter:blur(3px)}
 .dark-theme #side-menu.side-menu{background:linear-gradient(165deg,#102b49 0%,#0a1d33 58%,#071426 100%)!important}
+
+
+/* MRLEO DIGITAL — unified navy / sky-blue visual system */
+:root{
+  --ml-ink:#102b49!important;
+  --ml-muted:#647b91!important;
+  --ml-line:#dce9f3!important;
+  --ml-paper:#f3f8fc!important;
+  --ml-card:#ffffff!important;
+  --ml-green:#168bd0!important;
+  --ml-green-dark:#0d5f91!important;
+  --ml-green-soft:#e7f4fd!important;
+  --ml-shadow:0 10px 30px rgba(11,31,58,.065)!important;
+}
+html,body,#app{background:#f3f8fc!important;color:#102b49}
+.eyebrow{color:#168bd0!important}
+h1,h2,h3,h4,.section-heading h2{color:#102b49}
+.topbar{background:rgba(248,252,255,.96)!important;border-color:#dce9f3!important}
+.topbar:after{color:#102b49!important}
+.menu-toggle{background:#102b49!important;border-color:#245579!important}
+.menu-toggle i{background:#eaf7ff!important}
+.status{color:#58738c!important}
+.status>span{background:#38bdf8!important;box-shadow:0 0 0 4px #e4f5fd!important}
+.panel,.stat-card,.home-quick-card,.home-activity-card{border-color:#dce9f3!important;box-shadow:0 10px 30px rgba(11,31,58,.055)!important}
+.primary-action,.select-number,.copy-button,.auth-submit,
+#screen-get-number .get-number-submit{
+  background:linear-gradient(115deg,#0b1f3a 0%,#126cae 58%,#38bdf8 100%)!important;
+  box-shadow:0 8px 20px rgba(18,108,174,.18)!important;
+}
+.refresh,.back-services{border-color:#cfe4f3!important;background:#f1f8fd!important;color:#126cae!important}
+input,select,textarea,.feature-search{border-color:#d7e6f2!important;background:#fbfdff!important;color:#102b49!important}
+input:focus,select:focus,textarea:focus,.feature-search:focus{border-color:#38bdf8!important;outline:3px solid rgba(56,189,248,.14)!important}
+.home-wallet-card{background:linear-gradient(135deg,#0b1d34,#123b60 58%,#168bd0)!important;border-color:#245579!important}
+.home-quick-actions button{background:linear-gradient(120deg,#fff,#f4faff)!important;border-color:#dce9f3!important}
+.home-quick-actions button>span,.country-directory-flag,.site-feed-event-icon{background:#e7f4fd!important;color:#168bd0!important}
+.home-activity-heading button,.home-owner-contact a{color:#168bd0!important}
+#screen-radar .radar-hero,.developer-hero{
+  background:radial-gradient(circle at 92% 5%,rgba(85,184,245,.24),transparent 12rem),linear-gradient(125deg,#071a33,#0b2c52 65%,#1265a3)!important;
+  box-shadow:0 14px 30px rgba(7,26,51,.16)!important;
+}
+#screen-radar .radar-event-code strong,.radar-vbar-app,.radar-leader-fill-app{color:#126cae!important}
+#screen-radar .radar-event-code{background:#eaf8fe!important;border-color:#c5e9f8!important}
+.developer-version,.live-label{background:#e7f4fd!important;color:#126cae!important}
+.profile-identity-card{background:linear-gradient(135deg,#f0f9ff,#e4f5fd)!important;border-color:#c5e9f8!important}
+.number-stat-total{background:#edf7fd!important;border-color:#cfe4f3!important;color:#126cae!important}
+#screen-withdrawals{background:#08172a!important;color:#eaf5ff!important;border-color:#1b3854!important}
+#screen-withdrawals .wallet-capital-card{background:radial-gradient(circle at 92% 0%,rgba(56,189,248,.24),transparent 12rem),linear-gradient(118deg,#0b2038,#123b60 58%,#126cae)!important}
+#screen-withdrawals .wallet-payout-icon{color:#38bdf8!important;background:#153653!important}
+#screen-withdrawals .wallet-payout-card strong{color:#8ed8ff!important;background:#102d49!important;border-color:#285779!important}
+#screen-withdrawals .wallet-request-panel .primary-action{background:linear-gradient(120deg,#126cae,#38a9e8)!important}
+.mobile-bottom-nav{border-color:#dce9f3!important}
+.mobile-bottom-nav button.is-active{background:#e7f4fd!important;color:#075985!important}
+.mobile-bottom-nav button.is-active .mobile-nav-icon{color:#8ed8ff!important;background:#153653!important}
+.empty-state{border-color:#cbddeb!important;background:#f8fcff!important}
+@media(max-width:700px){
+  main{width:min(100% - 24px,1120px);padding-top:22px;padding-bottom:112px}
+  .home-command-grid{grid-template-columns:minmax(0,1fr)}
+  .home-activity-card{grid-column:auto}
+  .section-heading{align-items:flex-start}
+}
+.dark-theme{
+  --ml-ink:#eaf5ff!important;--ml-muted:#a7bfd2!important;--ml-line:#294761!important;
+  --ml-paper:#081827!important;--ml-card:#10243a!important;
+  --ml-green:#38bdf8!important;--ml-green-dark:#8ed8ff!important;--ml-green-soft:#153653!important;
+}
+.dark-theme html,.dark-theme body,.dark-theme #app,.dark-theme main,.dark-theme .screen{background:#081827!important;color:#eaf5ff!important}
+.dark-theme .topbar,.dark-theme .panel,.dark-theme .stat-card,.dark-theme .home-quick-card,.dark-theme .home-activity-card,
+.dark-theme .developer-feature,.dark-theme .profile-section,.dark-theme .settings-option,.dark-theme .security-session,
+.dark-theme .security-event,.dark-theme .announcement-card,.dark-theme .notification-card{background:#10243a!important;border-color:#294761!important}
+.dark-theme .topbar:after,.dark-theme h1,.dark-theme h2,.dark-theme h3,.dark-theme h4,.dark-theme .section-heading h2{color:#eaf5ff!important}
+.dark-theme .home-quick-actions button,.dark-theme .range-item,.dark-theme .feed-item,.dark-theme .message-item,
+.dark-theme .wallet-transaction,.dark-theme .profile-detail-row,.dark-theme .site-feed-event{background:#0d2036!important;border-color:#294761!important}
+.dark-theme input,.dark-theme select,.dark-theme textarea,.dark-theme .feature-search{background:#0b1d32!important;color:#eaf5ff!important;border-color:#294761!important}
+.dark-theme .mobile-bottom-nav{background:rgba(16,36,59,.97)!important;border-color:#294761!important}
+.dark-theme .mobile-bottom-nav button{color:#9eb4ca!important}
+.dark-theme .mobile-bottom-nav button.is-active{background:#153653!important;color:#b9eaff!important}
+.dark-theme #screen-radar .radar-hero,.dark-theme .developer-hero{background:linear-gradient(125deg,#071a33,#0b2c52 65%,#1265a3)!important}

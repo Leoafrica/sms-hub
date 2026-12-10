@@ -1373,7 +1373,7 @@ const screenRoutes = {
   admin: '/admin', withdrawals: '/withdraw'
 };
 const screenFromPath = pathname => {
-  const path = pathname.replace(/\\/+$/, '') || '/';
+  const path = pathname.replace(/\/+$/, '') || '/';
   return Object.keys(screenRoutes).find(screen => screenRoutes[screen] === path) || 'home';
 };
 function showScreen(name, { updateUrl = true } = {}) {

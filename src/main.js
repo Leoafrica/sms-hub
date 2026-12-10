@@ -295,7 +295,7 @@ x-api-key: YOUR_MRLEO_API_KEY</code></pre>
     <div class="screen" id="screen-withdrawals" data-screen="withdrawals" hidden>
     <section class="wallet-hero-panel">
       <div class="wallet-page-heading">
-        <div><p class="eyebrow">MRLEO DIGITAL — WALLET</p><h1>Wallet &amp; Withdrawals</h1><p>Your balance, payout method and withdrawal requests — all in one place.</p></div>
+        <div><p class="eyebrow">MRLEO DIGITAL — WALLET</p><h1>Wallet &amp; Withdrawals</h1><p>Your balance, payout method and withdrawal requests — every request is reviewed before payment.</p></div>
         <button class="refresh" id="refresh-wallet" type="button" aria-label="Refresh wallet">↻</button>
       </div>
       <div class="wallet-capital-card">

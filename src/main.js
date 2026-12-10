@@ -1775,7 +1775,7 @@ async function initializeDashboard(user = null) {
           <div class="profile-detail-row"><small>USERNAME</small><strong>${username ? '@' + escapeHTML(username) : 'Not claimed'}</strong><small>${username ? 'Permanent username · cannot be changed' : 'Claim a unique username below'}</small></div>
           <div class="profile-detail-row"><small>EMAIL ADDRESS</small><strong>${escapeHTML(user.email || '')}</strong></div>
           <div class="profile-detail-row"><small>PHONE NUMBER</small><strong>${escapeHTML(phoneNumber || 'Not added')}</strong></div>
-          <div class="profile-detail-row"><small>ACCOUNT STATUS</small><strong><span class="profile-verified-dot"></span> Verified account</strong></div>
+          <div class="profile-detail-row"><small>ACCOUNT STATUS</small><strong><span class="profile-verified-dot"></span> ${user.email_confirmed_at ? "Email verified" : "Email not verified"}</strong></div>
         </div>
       </section>
       <section class="profile-section profile-edit-section">

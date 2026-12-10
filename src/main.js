@@ -1626,7 +1626,7 @@ async function initializeDashboard(user = null) {
   }
 
   window.addEventListener('popstate', event => {
-    const routeScreen = event.state?.mrleoScreen || (window.location.pathname.replace(/\\/+$/, '') === '/getnumber' ? 'get-number' : 'home');
+    const routeScreen = event.state?.mrleoScreen || (window.location.pathname.replace(/\/+$/, '') === '/getnumber' ? 'get-number' : 'home');
     showScreen(routeScreen, { updateUrl: false });
   });
   document.querySelector('#menu-toggle').addEventListener('click', openMenu);
@@ -1722,7 +1722,7 @@ async function initializeDashboard(user = null) {
   });
   document.querySelector('#home-view-activity').addEventListener('click', () => showScreen('withdrawals'));
   // Reveal the dashboard immediately after sign-in; each section loads its own data independently.
-  const initialScreen = window.location.pathname.replace(/\\/+$/, '') === '/getnumber' ? 'get-number' : 'home';
+  const initialScreen = window.location.pathname.replace(/\/+$/, '') === '/getnumber' ? 'get-number' : 'home';
   showScreen(initialScreen, { updateUrl: false });
   window.history.replaceState({ mrleoScreen: initialScreen }, '', initialScreen === 'get-number' ? '/getnumber' : '/');
   loadNotifications();
@@ -1890,7 +1890,7 @@ async function initializeDashboard(user = null) {
   // Restore the last open screen after a page reload.
   const savedScreen = localStorage.getItem('mrleo-last-screen');
   const validScreen = savedScreen && document.querySelector(`[data-screen="${savedScreen}"]`) && savedScreen !== 'admin';
-  showScreen(window.location.pathname.replace(/\\/+$/, '') === '/getnumber' ? 'get-number' : (validScreen ? savedScreen : 'home'));
+  showScreen(window.location.pathname.replace(/\/+$/, '') === '/getnumber' ? 'get-number' : (validScreen ? savedScreen : 'home'));
 
   // Load data only when its screen is opened, instead of hitting every service at startup.
   setInterval(updateOrderCountdowns, 1000);

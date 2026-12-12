@@ -22,14 +22,9 @@ document.querySelector('#app').innerHTML = `
   <nav id="side-menu" class="side-menu" aria-hidden="true">
     <div class="menu-brand"><img src="/mrleo-logo.svg" alt="MRLEO DIGITAL"><div><strong>MRLEO DIGITAL</strong><small>Connect · Access · Grow</small></div></div>
     <div class="menu-heading"><strong>MAIN</strong><button id="menu-close" aria-label="Close menu">×</button></div>
-    <button class="menu-link active" data-go="home" data-icon="home">Home</button>
-    <button class="menu-link" data-go="numbers" data-icon="numbers">Available Numbers</button>
-    <button class="menu-link" data-go="get-number" data-icon="numbers">Get Number</button>
     <div class="menu-heading"><strong>ACCOUNT</strong></div>
     <button class="menu-link" data-go="profile" data-icon="user">My Account</button>
     <button class="menu-link" data-go="developer-api" data-icon="code">Developer API</button>
-    <button class="menu-link" data-go="radar" data-icon="radar">Live Radar</button>
-    <button class="menu-link" data-go="withdrawals" data-icon="withdraw">Withdraw</button>
     <button class="menu-link" data-go="notifications" data-icon="bell">Notifications<span id="notification-dot" class="notification-dot" hidden aria-label="Unread notifications"></span></button>
     <div class="menu-heading"><strong>MORE</strong></div>
     <a class="menu-link" href="https://t.me/LEOOTPNUMBER" target="_blank" rel="noopener noreferrer" data-icon="support">Support</a>

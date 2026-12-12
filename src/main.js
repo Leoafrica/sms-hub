@@ -306,7 +306,15 @@ const dashboardMarkup = document.querySelector('#app').innerHTML;
 
 let selectedNumber = '';
 let lastAutoCopiedOtp = '';
-let allRanges = [];
+const RANGES_CACHE_KEY = 'mrleo-ranges-cache-v1';
+let allRanges = (() => {
+  try {
+    const cached = JSON.parse(localStorage.getItem(RANGES_CACHE_KEY) || 'null');
+    return Array.isArray(cached?.ranges) ? cached.ranges : [];
+  } catch { return []; }
+})();
+let rangesRequest = null;
+let lastRangesFetchAt = 0;
 let selectedService = '';
 let rangesTimer;
 let feedTimer;
@@ -870,25 +878,46 @@ function renderHomeRangeOptions() {
   }).join('');
   containers.forEach(container => { container.innerHTML = markup; });
 }
+function renderRangesCatalogue() {
+  const updated = document.querySelector('#available-last-updated');
+  if (updated) updated.textContent = lastRangesFetchAt
+    ? 'Updated ' + new Date(lastRangesFetchAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    : 'Showing saved catalogue';
+  const rangeCountNode = document.querySelector('#range-count');
+  if (rangeCountNode) rangeCountNode.textContent = allRanges.length;
+  renderServicePicker();
+  renderCountryDirectory();
+  renderHomeRangeOptions();
+  if (selectedService && allRanges.some(item => getServiceLabel(getServiceKey(item)) === selectedService)) showServiceRanges(selectedService);
+  else showAllServices();
+}
+
 async function loadRanges() {
   const picker = document.querySelector('#service-picker');
-  try {
-    const ranges = await callEndpoint('getRanges');
-    allRanges = Array.isArray(ranges) ? ranges : [];
-    const updated = document.querySelector('#available-last-updated');
-    if (updated) updated.textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    const rangeCountNode = document.querySelector('#range-count');
-    if (rangeCountNode) rangeCountNode.textContent = allRanges.length;
-    renderServicePicker();
-    renderCountryDirectory();
-    renderHomeRangeOptions();
-    if (selectedService && allRanges.some(item => getServiceLabel(getServiceKey(item)) === selectedService)) showServiceRanges(selectedService);
-    else showAllServices();
-  } catch (error) {
-    const message = escapeHTML(error.message || 'Unable to load available ranges. Please try again.');
-    if (picker) picker.innerHTML = `<div class="error">${message}</div>`;
-    document.querySelectorAll('#home-range-options, #get-number-range-options').forEach(homePicker => { homePicker.innerHTML = `<div class="error home-range-error">Unable to load live ranges. ${message}</div>`; });
-  }
+  // Paint the last saved catalogue immediately; refresh live availability in the background.
+  if (allRanges.length) renderRangesCatalogue();
+  if (rangesRequest) return rangesRequest;
+  // Avoid repeating the same catalogue request while navigating between pages.
+  if (lastRangesFetchAt && Date.now() - lastRangesFetchAt < 20000) return;
+  rangesRequest = (async () => {
+    try {
+      const ranges = await callEndpoint('getRanges');
+      allRanges = Array.isArray(ranges) ? ranges : [];
+      lastRangesFetchAt = Date.now();
+      try { localStorage.setItem(RANGES_CACHE_KEY, JSON.stringify({ savedAt: lastRangesFetchAt, ranges: allRanges })); } catch { /* Storage may be full or unavailable. */ }
+      renderRangesCatalogue();
+    } catch (error) {
+      // Keep the saved catalogue visible when the provider is temporarily slow or offline.
+      if (!allRanges.length) {
+        const message = escapeHTML(error.message || 'Unable to load available ranges. Please try again.');
+        if (picker) picker.innerHTML = `<div class="error">${message}</div>`;
+        document.querySelectorAll('#home-range-options, #get-number-range-options').forEach(homePicker => { homePicker.innerHTML = `<div class="error home-range-error">Unable to load live ranges. ${message}</div>`; });
+      }
+    } finally {
+      rangesRequest = null;
+    }
+  })();
+  return rangesRequest;
 }
 
 async function provisionNumber(range, button) {

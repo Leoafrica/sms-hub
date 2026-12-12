@@ -961,6 +961,8 @@ async function clearNumberOrders() {
   }
 }
 
+let activeOrderFilter = 'all';
+
 async function loadNumberOrders() {
   const container = document.querySelector('#number-orders');
   if (!container || ordersLoading) return;
@@ -981,11 +983,15 @@ async function loadNumberOrders() {
     if (successNode) successNode.textContent = counts.success;
     if (failedNode) failedNode.textContent = counts.failed;
     if (pendingNode) pendingNode.textContent = counts.pending;
+    const winRateNode = document.querySelector('#number-stat-win-rate');
+    if (winRateNode) winRateNode.textContent = (safeOrders.length ? Math.round(counts.success / safeOrders.length * 100) : 0) + '%';
     if (!safeOrders.length) {
       container.innerHTML = '<div class="empty-state">No number orders yet. Your purchased numbers will appear here.</div>';
       return;
     }
-    container.innerHTML = safeOrders.map(order => {
+    const visibleOrders = activeOrderFilter === 'all' ? safeOrders : safeOrders.filter(order => (['pending','success','failed'].includes(order.status) ? order.status : 'pending') === activeOrderFilter);
+    if (!visibleOrders.length) { container.innerHTML = '<div class="empty-state">No ' + (activeOrderFilter === 'success' ? 'completed' : activeOrderFilter) + ' requests yet.</div>'; return; }
+    container.innerHTML = visibleOrders.map(order => {
       const status = ['pending', 'success', 'failed'].includes(order.status) ? order.status : 'pending';
       const label = status === 'success' ? 'Success' : status === 'failed' ? 'Failed' : 'Pending';
       const details = status === 'pending'
@@ -1725,6 +1731,13 @@ async function initializeDashboard(user = null) {
       const preview = document.querySelector('#selected-range-preview');
       if (preview) preview.hidden = true;
     }
+  });
+  document.querySelector('.home-history-filters').addEventListener('click', event => {
+    const button = event.target.closest('[data-order-filter]');
+    if (!button) return;
+    activeOrderFilter = button.dataset.orderFilter;
+    document.querySelectorAll('[data-order-filter]').forEach(item => item.classList.toggle('active', item === button));
+    loadNumberOrders();
   });
   document.querySelector('#home-range-options').addEventListener('click', event => {
     const button = event.target.closest('[data-home-range]');

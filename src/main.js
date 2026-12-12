@@ -1,5 +1,6 @@
 import './style.css';
 import './design-refresh.css';
+import './polish.css';
 import { startWebAuth } from './web-auth.js';
 import { supabase } from './supabase.js';
 
@@ -22,6 +23,10 @@ document.querySelector('#app').innerHTML = `
   <nav id="side-menu" class="side-menu" aria-hidden="true">
     <div class="menu-brand"><img src="/mrleo-logo.svg" alt="MRLEO DIGITAL"><div><strong>MRLEO DIGITAL</strong><small>Connect · Access · Grow</small></div></div>
     <div class="menu-heading"><strong>MAIN</strong><button id="menu-close" aria-label="Close menu">×</button></div>
+    <button class="menu-link" data-go="home" data-icon="home">Home</button>
+    <button class="menu-link" data-go="numbers" data-icon="numbers">Available Numbers</button>
+    <button class="menu-link" data-go="radar" data-icon="radar">Live Radar</button>
+    <button class="menu-link" data-go="withdrawals" data-icon="withdraw">Withdraw</button>
     <div class="menu-heading"><strong>ACCOUNT</strong></div>
     <button class="menu-link" data-go="profile" data-icon="user">My Account</button>
     <button class="menu-link" data-go="developer-api" data-icon="code">Developer API</button>
@@ -1721,7 +1726,7 @@ async function initializeDashboard(user = null) {
   }
 
   window.addEventListener('popstate', event => {
-    const routeScreen = event.state?.mrleoScreen || (window.location.pathname.replace(/\/+$/, '') === '/getnumber' ? 'get-number' : 'home');
+    const routeScreen = event.state?.mrleoScreen || screenFromPath(window.location.pathname);
     showScreen(routeScreen, { updateUrl: false });
   });
   document.querySelector('#menu-toggle').addEventListener('click', openMenu);
@@ -1839,7 +1844,7 @@ async function initializeDashboard(user = null) {
   });
   document.querySelector('#home-view-activity').addEventListener('click', () => showScreen('withdrawals'));
   // Reveal the dashboard immediately after sign-in; each section loads its own data independently.
-  const initialScreen = window.location.pathname.replace(/\/+$/, '') === '/getnumber' ? 'get-number' : 'home';
+  const initialScreen = screenFromPath(window.location.pathname);
   showScreen(initialScreen, { updateUrl: false });
   window.history.replaceState({ mrleoScreen: initialScreen }, '', initialScreen === 'get-number' ? '/getnumber' : '/');
   loadNotifications();

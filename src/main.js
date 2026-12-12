@@ -533,19 +533,24 @@ function getServiceLabel(key) {
   return value.replace(/[_-]+/g, ' ').replace(/\b\w/g, char => char.toUpperCase());
 }
 function getServiceIcon(label) {
-  const name = label.toLowerCase();
+  const name = String(label || '').toLowerCase().replace(/[\\s_-]+/g, '');
   const icons = {
-    facebook: 'https://cdn.simpleicons.org/facebook/0866FF',
-    whatsapp: 'https://cdn.simpleicons.org/whatsapp/25D366',
-    tiktok: 'https://cdn.simpleicons.org/tiktok/000000',
-    instagram: 'https://cdn.simpleicons.org/instagram/E4405F',
-    telegram: 'https://cdn.simpleicons.org/telegram/26A5E4',
-    wechat: 'https://cdn.simpleicons.org/wechat/07C160',
-    imo: 'https://api.iconify.design/token/imo.svg?color=%2333A9FF',
-    x: 'https://cdn.simpleicons.org/x/000000'
+    facebook: '0866FF', whatsapp: '25D366', tiktok: '000000',
+    instagram: 'E4405F', telegram: '26A5E4', wechat: '07C160',
+    x: '000000', snapchat: 'FFFC00', discord: '5865F2',
+    linkedin: '0A66C2', reddit: 'FF4500', pinterest: 'BD081C',
+    yahoo: '6001D2', spotify: '1DB954', netflix: 'E50914',
+    amazon: 'FF9900', paypal: '003087', uber: '000000',
+    airbnb: 'FF5A5F', steam: '000000', signal: '3A76F0',
+    viber: '7360F2', line: '00C300', kakaotalk: 'FFCD00',
+    binance: 'F0B90B', google: '4285F4', microsoft: '5E5E5E',
+    apple: '000000', gmail: 'EA4335', outlook: '0078D4',
+    alipay: '1677FF', weibo: 'E6162D', tencent: '00A4FF'
   };
-  const key = Object.keys(icons).find(app => name.includes(app));
-  return key ? icons[key] : '';
+  const aliases = { twitter: 'x', xcom: 'x', fb: 'facebook', wa: 'whatsapp', tg: 'telegram', ig: 'instagram', tt: 'tiktok', wx: 'wechat', kakaotalk: 'kakaotalk' };
+  const key = aliases[name] || Object.keys(icons).find(app => name === app || name.includes(app));
+  if (key === 'imo') return 'https://api.iconify.design/token/imo.svg?color=%2333A9FF';
+  return key ? 'https://cdn.simpleicons.org/' + key + '/' + icons[key] : '';
 }
 
 function getFeedServiceLabel(item) {

@@ -1209,12 +1209,12 @@ async function loadFeed() {
     const carrierLegend = document.querySelector('#radar-carrier-legend');
     const rangesList = document.querySelector('#radar-top-ranges');
     const renderAppChart = entries => {
-      if (!entries.length) return '<span class="radar-ranking-empty">Waiting for activity…</span>';
+      if (!entries.length) return '<span class="radar-ranking-empty">Waiting for app activity…</span>';
       const maxCount = Math.max(1, ...entries.map(([, data]) => data.count));
-      return '<div class="radar-vbar-chart">' + entries.map(([name, data], index) => {
-        const height = Math.max(5, Math.round(data.count / maxCount * 100));
+      return '<div class="radar-leaderboard">' + entries.map(([name, data], index) => {
+        const width = Math.max(2, Math.round(data.count / maxCount * 100));
         const symbol = data.icon ? '<img src="' + escapeHTML(data.icon) + '" alt="" loading="lazy">' : escapeHTML(name.charAt(0).toUpperCase());
-        return '<div class="radar-vbar-column" title="' + escapeHTML(name) + ': ' + data.count + ' events"><strong class="radar-vbar-count">' + data.count.toLocaleString() + '</strong><div class="radar-vbar-track"><i class="radar-vbar-fill radar-vbar-app" style="height:' + height + '%"></i></div><span class="radar-vbar-symbol">' + symbol + '</span><span class="radar-vbar-name">' + escapeHTML(name) + '</span></div>';
+        return '<div class="radar-leader-row"><span class="radar-leader-rank">' + (index + 1) + '</span><span class="radar-leader-symbol">' + symbol + '</span><div class="radar-leader-info"><div class="radar-leader-heading"><strong>' + escapeHTML(name) + '</strong><span>' + data.count.toLocaleString() + '</span></div><div class="radar-leader-track"><i class="radar-leader-fill radar-leader-fill-app" style="width:' + width + '%"></i></div><small>OTP EVENTS</small></div></div>';
       }).join('') + '</div>';
     };
     if (appChart) appChart.innerHTML = renderAppChart(topApps);

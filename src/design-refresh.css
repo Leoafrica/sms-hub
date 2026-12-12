@@ -1942,3 +1942,15 @@ input:focus,select:focus,textarea:focus,.feature-search:focus{border-color:#38bd
 #menu-toggle.menu-logo-toggle img{display:block;width:100%;height:100%;object-fit:contain}
 #menu-toggle.menu-logo-toggle i{display:none}
 @media(max-width:600px){#menu-toggle.menu-logo-toggle{width:44px;height:44px}}
+
+
+/* Signed-in account identity and logout controls in the top bar. */
+#topbar-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0}
+#topbar-actions .profile-open{display:flex;align-items:center;gap:8px;min-width:0;padding:5px 9px;border:1px solid #d8e7f3;border-radius:12px;background:#fff;color:#102b49;text-align:left}
+#topbar-actions .profile-avatar{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:50%;background:#dff2ff;color:#123b60;font-weight:800}
+#topbar-actions .profile-top-details{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+#topbar-actions .profile-top-details strong{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+#topbar-actions .profile-top-details small{font-size:9px;color:#668098}
+#topbar-actions .topbar-signout{padding:9px 12px;border:1px solid #d8e7f3;border-radius:10px;background:#fff;color:#b42332;font-size:11px;font-weight:800}
+@media(max-width:480px){#topbar-actions{gap:5px}#topbar-actions .profile-open{gap:5px;padding:4px 6px}#topbar-actions .profile-top-details strong{max-width:86px;font-size:10px}#topbar-actions .profile-top-details small{display:none}#topbar-actions .profile-avatar{flex-basis:28px;width:28px;height:28px}#topbar-actions .topbar-signout{padding:8px 7px;font-size:10px}}
+.dark-theme #topbar-actions .profile-open,.dark-theme #topbar-actions .topbar-signout{background:#153653;border-color:#294761;color:#eaf5ff}

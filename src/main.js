@@ -848,7 +848,8 @@ async function loadRanges() {
     allRanges = Array.isArray(ranges) ? ranges : [];
     const updated = document.querySelector('#available-last-updated');
     if (updated) updated.textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    document.querySelector('#range-count').textContent = allRanges.length;
+    const rangeCountNode = document.querySelector('#range-count');
+    if (rangeCountNode) rangeCountNode.textContent = allRanges.length;
     renderServicePicker();
     renderCountryDirectory();
     renderHomeRangeOptions();

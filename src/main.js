@@ -830,10 +830,15 @@ function renderHomeRangeOptions() {
   const container = document.querySelector('#home-range-options');
   if (!container) return;
   if (!allRanges.length) { container.innerHTML = '<span class="radar-ranking-empty">No live ranges are available right now.</span>'; return; }
-  container.innerHTML = allRanges.slice(0, 12).map(item => {
+  container.innerHTML = allRanges.slice(0, 5).map(item => {
     const country = getCountryFromRange(item);
     const service = getServiceLabel(getServiceKey(item));
-    return '<button type="button" class="home-range-chip" data-home-range="' + escapeHTML(item.range || '') + '" data-home-service="' + escapeHTML(service) + '" data-home-country="' + escapeHTML((country.flag || '🌐') + ' ' + (country.name || 'Available country')) + '">' + escapeHTML(item.range || '') + '</button>';
+    const icon = getServiceIcon(service);
+    const iconMarkup = icon
+      ? '<img src="' + escapeHTML(icon) + '" alt="" loading="lazy">'
+      : '<span>' + escapeHTML(service.charAt(0).toUpperCase()) + '</span>';
+    const countryLabel = (country.flag || '🌐') + ' ' + (country.name || 'Available country');
+    return '<button type="button" class="home-range-chip" data-home-range="' + escapeHTML(item.range || '') + '" data-home-service="' + escapeHTML(service) + '" data-home-country="' + escapeHTML(countryLabel) + '" data-home-icon="' + escapeHTML(icon) + '"><span class="home-range-chip-icon">' + iconMarkup + '</span><span class="home-range-chip-copy"><strong>' + escapeHTML(service) + '</strong><small>' + escapeHTML(countryLabel) + '</small></span><span class="home-range-chip-arrow">›</span></button>';
   }).join('');
 }
 async function loadRanges() {
@@ -1723,6 +1728,8 @@ async function initializeDashboard(user = null) {
     input.dataset.selectedRange = button.dataset.homeRange;
     document.querySelectorAll('.home-range-chip').forEach(chip => chip.classList.toggle('active', chip === button));
     document.querySelector('#selected-range-app').textContent = button.dataset.homeService;
+    const selectedIcon = document.querySelector('#selected-range-icon');
+    if (selectedIcon) selectedIcon.innerHTML = button.dataset.homeIcon ? '<img src="' + escapeHTML(button.dataset.homeIcon) + '" alt="">' : escapeHTML(button.dataset.homeService.charAt(0).toUpperCase());
     document.querySelector('#selected-range-country').textContent = button.dataset.homeCountry + ' · ' + button.dataset.homeRange;
     document.querySelector('#selected-range-preview').hidden = false;
     document.querySelector('#get-number-status').textContent = 'Range selected. Your number is ready to request.';

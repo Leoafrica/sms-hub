@@ -87,9 +87,6 @@ document.querySelector('#app').innerHTML = `
       <div id="number-orders" class="number-order-list"><div class="loading">Loading your orders...</div></div>
       <button class="clear-orders-button" id="clear-orders" type="button">Clear numbers</button>
     </section>
-    <section class="panel inbox-panel home-inbox-panel"><div class="section-heading"><div><p class="eyebrow">YOUR INBOX</p><h2>Received messages</h2></div><span class="live-label">LIVE</span></div>
-      <div id="inbox" class="empty-state"><div class="empty-icon">✉</div><strong>No number selected</strong><p>After you get a number, incoming messages will appear here.</p></div>
-    </section>
     </div>
     <div class="screen" id="screen-numbers" data-screen="numbers" hidden>
       <section class="available-number-hero">

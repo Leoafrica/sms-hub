@@ -611,6 +611,31 @@ function getServiceIcon(label) {
   return key ? icons[key] : '';
 }
 
+function getFeedServiceLabel(item) {
+  const candidates = [
+    item?.service, item?.app, item?.application, item?.platform,
+    item?.service_name, item?.app_name, item?.application_name,
+    item?.product, item?.sender
+  ];
+  for (const candidate of candidates) {
+    const value = candidate && typeof candidate === 'object'
+      ? (candidate.name || candidate.label || candidate.title || candidate.key || candidate.code || '')
+      : candidate;
+    const label = String(value || '').trim();
+    if (label && !/^(sms|message|unknown|other|null|undefined)$/i.test(label)) return getServiceLabel(label);
+  }
+  const message = [item?.message, item?.sms, item?.body, item?.text, item?.content]
+    .filter(value => typeof value === 'string').join(' ');
+  const knownApps = [
+    ['WhatsApp', /whats\s?app/i], ['Facebook', /facebook/i], ['TikTok', /tiktok/i],
+    ['Instagram', /instagram/i], ['Telegram', /telegram/i], ['WeChat', /wechat/i],
+    ['imo', /\bimo\b/i], ['X', /(?:\btwitter\b|\bx\.com\b)/i],
+    ['AuthMSG', /auth\s?msg/i], ['Alipay', /alipay/i], ['Didi', /\bdidi\b/i]
+  ];
+  const match = knownApps.find(([, pattern]) => pattern.test(message));
+  return match ? match[0] : 'Other';
+}
+
 function getFavouriteApps(){try{return JSON.parse(localStorage.getItem('mrleo-favourite-apps')||'[]')}catch{return []}}
 function renderServicePicker() {
   const picker = document.querySelector('#service-picker');
@@ -1137,7 +1162,7 @@ async function loadFeed() {
       return !Number.isNaN(date.getTime()) && date.getTime() >= thirtyMinutesAgo;
     });
     feed.forEach(item => {
-      const serviceName = getServiceLabel(item.service || 'SMS');
+      const serviceName = getFeedServiceLabel(item);
       const countryInfo = getCountryFromRange({ country: item.country || '', range: item.number || '' });
       const countryName = countryInfo.name || item.country || 'Unknown country';
       services.add(serviceName);
@@ -1177,7 +1202,7 @@ async function loadFeed() {
     if (metricApps) metricApps.textContent = services.size.toLocaleString();
     if (metricCountries) metricCountries.textContent = countries.size.toLocaleString();
     const topCountries = [...countryCounts.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 3);
-    const topApps = [...appCounts.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 8);
+    const topApps = [...appCounts.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 10);
     const countryList = document.querySelector('#radar-top-countries');
     const appChart = document.querySelector('#radar-top-apps-chart');
     const carrierChart = document.querySelector('#radar-carrier-chart');
@@ -1216,7 +1241,7 @@ async function loadFeed() {
       rangesList.innerHTML = entries.length ? entries.map(([prefix,count]) => '<div class="radar-hit-range"><span class="radar-range-bullet"></span><strong>' + escapeHTML(prefix) + 'XXX</strong><b>' + count.toLocaleString() + ' Hits</b></div>').join('') : '<span class="radar-ranking-empty">No hits in the last 30 minutes</span>';
     }
     container.innerHTML = feed.slice(0, 50).map(item => {
-      const service = getServiceLabel(item.service || 'SMS');
+      const service = getFeedServiceLabel(item);
       const icon = getServiceIcon(service);
       const country = getCountryFromRange({ country: item.country || '', range: item.number || '' });
       const countryName = country.name || item.country || 'Unknown country';

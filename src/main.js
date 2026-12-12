@@ -71,15 +71,9 @@ document.querySelector('#app').innerHTML = `
       <strong id="number-stat-failed" hidden>0</strong>
     </section>
     <section class="panel get-number-entry-panel home-number-entry">
-      <div class="section-heading"><div><p class="eyebrow">QUICK ORDER</p><h2>Take a number</h2><small>Choose a live range below, then request your number.</small></div></div>
+      <div class="section-heading"><div><p class="eyebrow">QUICK ORDER</p><h2>Take a number</h2><small>Tap the exact live range you want. We’ll open Get Number and request it automatically.</small></div></div>
       <div class="home-range-label">TARGET RANGE / CODE</div>
       <div id="home-range-options" class="home-range-options"><span class="loading">Loading available ranges…</span></div>
-      <div class="selected-range-preview selected-range-code-preview" id="selected-range-preview" hidden><strong id="selected-range-code"></strong><span class="selected-range-check">✓</span></div>
-      <label class="range-input-label" for="get-number-range">SELECTED RANGE</label>
-      <input id="get-number-range" class="feature-search" type="text" placeholder="Tap a range above or browse Available Numbers" autocomplete="off" spellcheck="false">
-      <p class="range-input-hint">Choose from live provider ranges. Your selected range is kept unchanged.</p>
-      <button id="assign-number" class="primary-action get-number-submit" type="button">＋ Take 1 number</button>
-      <small id="get-number-status" aria-live="polite"></small>
     </section>
     <section class="panel order-tracker-panel home-order-history">
       <div class="section-heading"><div><p class="eyebrow">YOUR ACTIVITY</p><h2>Transaction history</h2><small class="order-tracker-note">Your recent number requests and their status.</small></div><div class="home-order-actions"><button class="refresh" id="refresh-orders" type="button">Refresh</button></div></div>
@@ -103,7 +97,20 @@ document.querySelector('#app').innerHTML = `
         <div id="range-browser" hidden></div>
       </section>
     </div>
-    <div class="screen" id="screen-get-number" data-screen="get-number" hidden><section class="panel"><h2>Number ordering has moved to Home</h2><p>Choose a range and request a number from your Home dashboard.</p><button class="primary-action" type="button" onclick="window.location.href='/'">Go to Home</button></section></div>
+    <div class="screen" id="screen-get-number" data-screen="get-number" hidden>
+      <section class="panel get-number-entry-panel get-number-active-panel">
+      <div class="section-heading"><div><p class="eyebrow">QUICK ORDER</p><h2>Take a number</h2><small>Choose a live range below, then request your number.</small></div></div>
+      <div class="home-range-label">TARGET RANGE / CODE</div>
+      <div id="home-range-options" class="home-range-options"><span class="loading">Loading available ranges…</span></div>
+      <div class="selected-range-preview selected-range-code-preview" id="selected-range-preview" hidden><strong id="selected-range-code"></strong><span class="selected-range-check">✓</span></div>
+      <label class="range-input-label" for="get-number-range">SELECTED RANGE</label>
+      <input id="get-number-range" class="feature-search" type="text" placeholder="Tap a range above or browse Available Numbers" autocomplete="off" spellcheck="false">
+      <p class="range-input-hint">Choose from live provider ranges. Your selected range is kept unchanged.</p>
+      <button id="assign-number" class="primary-action get-number-submit" type="button">＋ Take 1 number</button>
+      <small id="get-number-status" aria-live="polite"></small>
+    </section>
+      <section class="panel get-number-inbox-panel"><div class="section-heading"><div><p class="eyebrow">NUMBER & OTP</p><h2>Your number</h2><small>Your assigned number will appear here and be copied automatically.</small></div></div><div id="inbox" class="empty-state">Choose a range to request your number.</div></section>
+    </div>
     <div class="screen" id="screen-radar" data-screen="radar" hidden>
     <section class="radar-page">
       <div class="radar-hero">
@@ -1744,15 +1751,21 @@ async function initializeDashboard(user = null) {
     loadNumberOrders();
   });
   document.querySelector('#home-range-options').addEventListener('click', event => {
-    const button = event.target.closest('[data-home-range]');
-    if (!button) return;
+    const chip = event.target.closest('[data-home-range]');
+    if (!chip) return;
+    const exactRange = String(chip.dataset.homeRange || '').trim();
+    if (!exactRange) return;
     const input = document.querySelector('#get-number-range');
-    input.value = button.dataset.homeRange;
-    input.dataset.selectedRange = button.dataset.homeRange;
-    document.querySelectorAll('.home-range-chip').forEach(chip => chip.classList.toggle('active', chip === button));
-    document.querySelector('#selected-range-code').textContent = button.dataset.homeRange;
-    document.querySelector('#selected-range-preview').hidden = false;
-    document.querySelector('#get-number-status').textContent = 'Range selected. Your number is ready to request.';
+    input.value = exactRange;
+    input.dataset.selectedRange = exactRange;
+    document.querySelectorAll('.home-range-chip').forEach(item => item.classList.toggle('active', item === chip));
+    const selectedCode = document.querySelector('#selected-range-code');
+    if (selectedCode) selectedCode.textContent = exactRange;
+    const preview = document.querySelector('#selected-range-preview');
+    if (preview) preview.hidden = false;
+    showScreen('get-number');
+    document.querySelector('#get-number-status').textContent = 'Selected range: ' + exactRange + '. Requesting your number…';
+    document.querySelector('#assign-number').click();
   });
   document.querySelector('#assign-number').addEventListener('click', async () => {
     const input = document.querySelector('#get-number-range');

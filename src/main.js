@@ -82,7 +82,7 @@ document.querySelector('#app').innerHTML = `
       <small id="get-number-status" aria-live="polite"></small>
     </section>
     <section class="panel order-tracker-panel home-order-history">
-      <div class="section-heading"><div><p class="eyebrow">YOUR ACTIVITY</p><h2>Transaction history</h2><small class="order-tracker-note">Your recent number requests and their status.</small></div><button class="refresh" id="refresh-orders" type="button">Refresh</button></div>
+      <div class="section-heading"><div><p class="eyebrow">YOUR ACTIVITY</p><h2>Transaction history</h2><small class="order-tracker-note">Your recent number requests and their status.</small></div><div class="home-order-actions"><button class="refresh" id="refresh-orders" type="button">Refresh</button></div></div>
       <div class="home-history-filters" role="group" aria-label="Filter transaction history"><button type="button" class="active" data-order-filter="all">All</button><button type="button" data-order-filter="success">Done</button><button type="button" data-order-filter="pending">Waiting</button><button type="button" data-order-filter="failed">Failed</button></div>
       <div id="number-orders" class="number-order-list"><div class="loading">Loading your orders...</div></div>
       <button class="clear-orders-button" id="clear-orders" type="button">Clear numbers</button>

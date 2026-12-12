@@ -257,8 +257,8 @@ input::placeholder,textarea::placeholder{color:#91a5b8}
 .mobile-bottom-nav button.is-active .mobile-nav-wallet-icon svg{stroke-width:2}
 
 
-/* Three compact live-range choices per row on both Get Number pickers. */
-.home-range-options{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;align-items:stretch}
-.home-range-options .home-range-chip{width:100%!important;min-width:0!important;min-height:54px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;padding:11px 10px!important;border-radius:12px!important;text-align:left!important}
-.home-range-options .home-range-chip strong{min-width:0;overflow-wrap:anywhere;font-size:13px}
-@media(max-width:380px){.home-range-options{gap:7px!important}.home-range-options .home-range-chip{padding:9px 7px!important}.home-range-options .home-range-chip strong{font-size:12px}}
+/* Three smaller live-range choices per row on both Get Number pickers. */
+.home-range-options{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;align-items:stretch}
+.home-range-options .home-range-chip{width:100%!important;min-width:0!important;min-height:44px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:5px!important;padding:8px 8px!important;border-radius:10px!important;text-align:left!important}
+.home-range-options .home-range-chip strong{min-width:0;overflow-wrap:anywhere;font-size:12px}
+@media(max-width:380px){.home-range-options{gap:6px!important}.home-range-options .home-range-chip{min-height:40px!important;padding:7px 6px!important}.home-range-options .home-range-chip strong{font-size:11px}}

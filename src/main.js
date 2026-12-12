@@ -16,7 +16,7 @@ if (tg) {
 document.querySelector('#app').innerHTML = `
   <header class="topbar">
     <button id="menu-toggle" class="menu-toggle menu-logo-toggle" aria-label="Open menu" aria-expanded="false"><img src="/mrleo-logo.svg" alt="MRLEO DIGITAL"></button>
-    <div class="topbar-actions"><div class="status"><span></span> System online</div></div>
+    <div class="topbar-actions" id="topbar-actions"></div>
   </header>
 
   <nav id="side-menu" class="side-menu" aria-hidden="true">
@@ -1832,7 +1832,7 @@ async function initializeDashboard(user = null) {
     announcementUserKey = 'mrleo-announcements-seen-' + user.id;
     document.querySelector('#admin-menu-link').hidden = true;
     document.querySelector('#announcement-admin').hidden = true;
-    const status = document.querySelector('.status');
+    const topbarActions = document.querySelector('#topbar-actions');
     let fullName = user.user_metadata?.full_name || '';
     let savedFullName = '';
     let countryCode = '';
@@ -1863,14 +1863,16 @@ async function initializeDashboard(user = null) {
     const displayName = fullName.trim() || 'Your profile';
     const accountUsername = username ? '@' + username : 'Username not claimed';
     const initial = escapeHTML((username || displayName).charAt(0).toUpperCase() || 'U');
-    status.innerHTML = `
-      <button id="profile-open" class="profile-open">
+    topbarActions.innerHTML = `
+      <button id="profile-open" class="profile-open" type="button">
         <span class="profile-avatar">${initial}</span>
         <span class="profile-top-details"><strong>${escapeHTML(accountUsername)}</strong><small>MRLEO DIGITAL account</small></span>
       </button>
+      <button id="topbar-signout" class="topbar-signout" type="button">Log out</button>
     `;
 
     document.querySelector('#profile-open').addEventListener('click', () => showScreen('profile'));
+    document.querySelector('#topbar-signout').addEventListener('click', signOutUser);
     document.querySelector('#profile-details').innerHTML = `
       <section class="profile-identity-card">
         <div class="profile-identity-avatar">${initial}</div>

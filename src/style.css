@@ -2272,3 +2272,52 @@ footer{color:#927d60!important}
 .home-quick-actions{z-index:2}
 .home-quick-actions button{position:relative;z-index:3;pointer-events:auto;cursor:pointer;touch-action:manipulation}
 .home-quick-actions button>*{pointer-events:none}
+
+
+/* MRLEO DIGITAL — Zenex-inspired live radar analytics */
+#screen-radar .radar-analytics-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:13px}
+#screen-radar .radar-analytics-card{min-width:0;padding:17px;border:1px solid #dce7f3;border-radius:16px;background:#fff;box-shadow:0 7px 22px rgba(34,67,112,.045)}
+#screen-radar .radar-analytics-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+#screen-radar .radar-analytics-heading small{display:block;margin-bottom:4px;color:#7e91aa;font-size:8px;font-weight:850;letter-spacing:1px}
+#screen-radar .radar-analytics-heading h3{margin:0;color:#1c3150;font-size:16px;letter-spacing:-.3px}
+#screen-radar .radar-live-mini,#screen-radar .radar-period-pill{flex:0 0 auto;padding:5px 8px;border:1px solid #e0e9f4;border-radius:20px;background:#f5f9fe;color:#7188a4;font-size:7px;font-weight:850;letter-spacing:.6px}
+#screen-radar .radar-live-mini{border-color:#d1efe0;background:#f0faf4;color:#16945b}
+#screen-radar .radar-app-chart{min-height:175px;display:flex;align-items:flex-end}
+#screen-radar .radar-vbar-chart{min-height:170px;padding:0;gap:7px}
+#screen-radar .radar-vbar-column{height:166px;max-width:none;gap:5px}
+#screen-radar .radar-vbar-track{height:104px;width:min(100%,32px);background:#edf3fa}
+#screen-radar .radar-vbar-count{color:#334b68;font-size:9px}
+#screen-radar .radar-vbar-name{color:#526b87;font-size:8px}
+#screen-radar .radar-vbar-symbol{background:#f1f6fc}
+#screen-radar .radar-carrier-chart{display:grid;place-items:center;min-height:150px}
+#screen-radar .radar-donut{display:grid;place-items:center;width:132px;height:132px;border-radius:50%;position:relative}
+#screen-radar .radar-donut:before{content:"";position:absolute;inset:14px;border-radius:50%;background:#fff}
+#screen-radar .radar-donut>div{position:relative;display:grid;gap:3px;text-align:center}
+#screen-radar .radar-donut strong{color:#233e5d;font-size:20px}
+#screen-radar .radar-donut small{color:#8497ad;font-size:7px;font-weight:850;letter-spacing:1px}
+#screen-radar .radar-donut-empty{color:#8798ac;font-size:10px;text-align:center}
+#screen-radar .radar-carrier-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+#screen-radar .radar-carrier-legend>span{display:inline-flex;align-items:center;gap:5px;padding:5px 7px;border:1px solid #e6edf5;border-radius:8px;background:#f8fbfe;color:#536a84;font-size:8px}
+#screen-radar .radar-carrier-legend i{width:7px;height:7px;border-radius:50%}
+#screen-radar .radar-carrier-legend b{color:#253d5b}
+#screen-radar .radar-hit-ranges{display:grid;gap:8px}
+#screen-radar .radar-hit-range{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px;border:1px solid #e2eaf3;border-radius:10px;background:#f8fbfe}
+#screen-radar .radar-range-bullet{width:6px;height:6px;border-radius:50%;background:#3984ef;box-shadow:0 0 0 3px #e5f0ff}
+#screen-radar .radar-hit-range strong{color:#2c405b;font-size:11px;font-variant-numeric:tabular-nums}
+#screen-radar .radar-hit-range b{padding:4px 7px;border:1px solid #cfeee3;border-radius:7px;background:#effaf5;color:#159269;font-size:8px;white-space:nowrap}
+#screen-radar .radar-country-rankings{display:grid;gap:9px}
+#screen-radar .radar-country-rank{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:8px}
+#screen-radar .radar-country-rank>span{font-size:17px}
+#screen-radar .radar-country-rank strong{color:#334b68;font-size:10px}
+#screen-radar .radar-country-rank b{color:#168bd0;font-size:10px}
+.dark-theme #screen-radar .radar-analytics-card{background:#10243a;border-color:#294761}
+.dark-theme #screen-radar .radar-analytics-heading h3,.dark-theme #screen-radar .radar-donut strong{color:#eaf5ff}
+.dark-theme #screen-radar .radar-vbar-count,.dark-theme #screen-radar .radar-vbar-name,.dark-theme #screen-radar .radar-country-rank strong{color:#d4e7f7}
+.dark-theme #screen-radar .radar-vbar-track{background:#293d55}
+.dark-theme #screen-radar .radar-vbar-symbol{background:#18314b}
+.dark-theme #screen-radar .radar-donut:before{background:#10243a}
+.dark-theme #screen-radar .radar-hit-range{background:#0d2036;border-color:#294761}
+.dark-theme #screen-radar .radar-hit-range strong{color:#eaf5ff}
+.dark-theme #screen-radar .radar-carrier-legend>span{background:#0d2036;border-color:#294761;color:#c3d8e9}
+.dark-theme #screen-radar .radar-carrier-legend b{color:#eaf5ff}
+@media(max-width:600px){#screen-radar .radar-analytics-grid{grid-template-columns:minmax(0,1fr)}#screen-radar .radar-analytics-card{padding:14px}#screen-radar .radar-app-chart{min-height:164px}#screen-radar .radar-vbar-chart{min-height:158px;gap:4px}#screen-radar .radar-vbar-column{height:154px}#screen-radar .radar-vbar-track{height:92px;width:min(100%,29px)}}

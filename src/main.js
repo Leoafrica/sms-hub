@@ -103,7 +103,10 @@ document.querySelector('#app').innerHTML = `
         <div class="available-section-heading"><div><p class="eyebrow">CHOOSE A SERVICE</p><h2>Popular services</h2><small>Select an app to view its available countries.</small></div><span class="available-total" id="available-total-ranges">— ranges</span></div>
         <div class="available-filter-row" role="group" aria-label="Filter services"><button type="button" class="available-filter active" data-service-filter="all">All services</button><button type="button" class="available-filter" data-service-filter="available">In stock</button><label class="available-sort-label">Sort countries<select id="available-sort" aria-label="Sort countries"><option value="name">Country A–Z</option><option value="ranges">Most ranges</option><option value="apps">Most apps</option></select></label></div>
         <div id="service-picker" class="service-grid"><div class="loading">Loading available apps...</div></div>
-        <div id="range-browser" hid    <div class="screen" id="screen-get-number" data-screen="get-number" hidden><section class="panel"><h2>Number ordering has moved to Home</h2><p>Choose a range and request a number from your Home dashboard.</p><button class="primary-action" type="button" onclick="window.location.href='/'">Go to Home</button></section></div>
+        <div id="range-browser" hidden></div>
+      </section>
+    </div>
+    <div class="screen" id="screen-get-number" data-screen="get-number" hidden><section class="panel"><h2>Number ordering has moved to Home</h2><p>Choose a range and request a number from your Home dashboard.</p><button class="primary-action" type="button" onclick="window.location.href='/'">Go to Home</button></section></div>
     <div class="screen" id="screen-radar" data-screen="radar" hidden>
     <section class="radar-page">
       <div class="radar-hero">

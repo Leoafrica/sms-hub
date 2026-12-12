@@ -17,6 +17,7 @@ if (tg) {
 document.querySelector('#app').innerHTML = `
   <header class="topbar">
     <button id="menu-toggle" class="menu-toggle menu-logo-toggle" aria-label="Open menu" aria-expanded="false"><img src="/mrleo-logo.svg" alt="MRLEO DIGITAL"></button>
+    <button id="topbar-notifications" class="topbar-notification-button" type="button" aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="topbar-notification-count" class="topbar-notification-count" hidden></span></button>
     <div class="topbar-actions" id="topbar-actions"></div>
   </header>
 
@@ -1307,6 +1308,16 @@ async function loadNotifications() {
     const unread = items.filter(item => !item.read_at).length;
     const dot = document.querySelector('#notification-dot');
     if (dot) dot.hidden = unread === 0;
+    const topButton = document.querySelector('#topbar-notifications');
+    const topCount = document.querySelector('#topbar-notification-count');
+    if (topButton) {
+      topButton.setAttribute('aria-label', unread ? 'Notifications, ' + unread + ' unread' : 'Notifications');
+      topButton.classList.toggle('has-unread', unread > 0);
+    }
+    if (topCount) {
+      topCount.hidden = unread === 0;
+      topCount.textContent = unread > 9 ? '9+' : String(unread);
+    }
     if (list) list.innerHTML = items.length ? items.map(item =>
       '<article class="notification-card ' + (item.read_at ? 'is-read' : 'is-unread') + '"><div class="notification-card-top"><strong>' + escapeHTML(item.title || 'Notification') + '</strong><span>' + (item.read_at ? 'READ' : 'NEW') + '</span></div><p>' + escapeHTML(item.message || '') + '</p><small>' + escapeHTML(new Date(item.created_at).toLocaleString()) + '</small></article>'
     ).join('') : '<div class="empty-state">You have no notifications yet.</div>';
@@ -1720,6 +1731,14 @@ async function initializeDashboard(user = null) {
       user = null;
     }
   }
+
+  const topNotificationButton = document.querySelector('#topbar-notifications');
+  topNotificationButton?.addEventListener('click', () => showScreen('notifications'));
+  loadNotifications();
+  if (notificationTimer) clearInterval(notificationTimer);
+  notificationTimer = setInterval(() => {
+    if (!document.hidden) loadNotifications();
+  }, 30000);
 
   window.addEventListener('popstate', event => {
     const routeScreen = event.state?.mrleoScreen || screenFromPath(window.location.pathname);

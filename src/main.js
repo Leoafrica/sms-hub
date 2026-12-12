@@ -17,7 +17,14 @@ if (tg) {
 document.querySelector('#app').innerHTML = `
   <header class="topbar">
     <button id="menu-toggle" class="menu-toggle menu-logo-toggle" aria-label="Open menu" aria-expanded="false"><img src="/mrleo-logo.svg" alt="MRLEO DIGITAL"></button>
-    <button id="topbar-notifications" class="topbar-notification-button" type="button" aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="topbar-notification-count" class="topbar-notification-count" hidden></span></button>
+    <div class="topbar-notification-wrap">
+      <button id="topbar-notifications" class="topbar-notification-button" type="button" aria-label="Notifications" title="Notifications" aria-expanded="false" aria-controls="topbar-notification-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="topbar-notification-count" class="topbar-notification-count" hidden></span></button>
+      <section id="topbar-notification-panel" class="topbar-notification-panel" hidden aria-label="Recent notifications">
+        <div class="topbar-notification-heading"><strong>Notifications</strong><button id="topbar-notification-close" type="button" aria-label="Close notifications">×</button></div>
+        <div id="topbar-notification-items" class="topbar-notification-items"><div class="loading">Loading notifications…</div></div>
+        <button id="topbar-notification-view-all" class="topbar-notification-view-all" type="button">View all notifications</button>
+      </section>
+    </div>
     <div class="topbar-actions" id="topbar-actions"></div>
   </header>
 
@@ -1318,11 +1325,18 @@ async function loadNotifications() {
       topCount.hidden = unread === 0;
       topCount.textContent = unread > 9 ? '9+' : String(unread);
     }
+    const notificationMarkup = items.length ? items.slice(0, 8).map(item =>
+      '<article class="notification-card ' + (item.read_at ? 'is-read' : 'is-unread') + '"><div class="notification-card-top"><strong>' + escapeHTML(item.title || 'Notification') + '</strong><span>' + (item.read_at ? 'READ' : 'NEW') + '</span></div><p>' + escapeHTML(item.message || '') + '</p><small>' + escapeHTML(new Date(item.created_at).toLocaleString()) + '</small></article>'
+    ).join('') : '<div class="empty-state">You have no notifications yet.</div>';
     if (list) list.innerHTML = items.length ? items.map(item =>
       '<article class="notification-card ' + (item.read_at ? 'is-read' : 'is-unread') + '"><div class="notification-card-top"><strong>' + escapeHTML(item.title || 'Notification') + '</strong><span>' + (item.read_at ? 'READ' : 'NEW') + '</span></div><p>' + escapeHTML(item.message || '') + '</p><small>' + escapeHTML(new Date(item.created_at).toLocaleString()) + '</small></article>'
     ).join('') : '<div class="empty-state">You have no notifications yet.</div>';
+    const popupItems = document.querySelector('#topbar-notification-items');
+    if (popupItems) popupItems.innerHTML = notificationMarkup;
   } catch {
     if (list) list.innerHTML = '<div class="empty-state">Notifications are temporarily unavailable. Please refresh.</div>';
+    const popupItems = document.querySelector('#topbar-notification-items');
+    if (popupItems) popupItems.innerHTML = '<div class="empty-state">Notifications are temporarily unavailable.</div>';
   } finally {
     notificationLoading = false;
   }
@@ -1733,7 +1747,28 @@ async function initializeDashboard(user = null) {
   }
 
   const topNotificationButton = document.querySelector('#topbar-notifications');
-  topNotificationButton?.addEventListener('click', () => showScreen('notifications'));
+  const topNotificationPanel = document.querySelector('#topbar-notification-panel');
+  const closeTopNotificationPanel = () => {
+    if (topNotificationPanel) topNotificationPanel.hidden = true;
+    topNotificationButton?.setAttribute('aria-expanded', 'false');
+  };
+  topNotificationButton?.addEventListener('click', () => {
+    const willOpen = topNotificationPanel?.hidden;
+    if (topNotificationPanel) topNotificationPanel.hidden = !willOpen;
+    topNotificationButton.setAttribute('aria-expanded', String(Boolean(willOpen)));
+    if (willOpen) loadNotifications();
+  });
+  document.querySelector('#topbar-notification-close')?.addEventListener('click', closeTopNotificationPanel);
+  document.querySelector('#topbar-notification-view-all')?.addEventListener('click', () => {
+    closeTopNotificationPanel();
+    showScreen('notifications');
+  });
+  document.addEventListener('click', event => {
+    if (!event.target.closest('.topbar-notification-wrap')) closeTopNotificationPanel();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeTopNotificationPanel();
+  });
   loadNotifications();
   if (notificationTimer) clearInterval(notificationTimer);
   notificationTimer = setInterval(() => {

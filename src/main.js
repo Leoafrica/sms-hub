@@ -855,7 +855,10 @@ async function loadRanges() {
     if (selectedService && allRanges.some(item => getServiceLabel(getServiceKey(item)) === selectedService)) showServiceRanges(selectedService);
     else showAllServices();
   } catch (error) {
-    picker.innerHTML = `<div class="error">${escapeHTML(error.message || 'Unable to load available apps.')}</div>`;
+    const message = escapeHTML(error.message || 'Unable to load available ranges. Please try again.');
+    if (picker) picker.innerHTML = `<div class="error">${message}</div>`;
+    const homePicker = document.querySelector('#home-range-options');
+    if (homePicker) homePicker.innerHTML = `<div class="error home-range-error">Unable to load live ranges. ${message}</div>`;
   }
 }
 

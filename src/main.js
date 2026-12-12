@@ -548,8 +548,8 @@ function getServiceIcon(label) {
     alipay: '1677FF', weibo: 'E6162D', tencent: '00A4FF'
   };
   const aliases = { twitter: 'x', xcom: 'x', fb: 'facebook', wa: 'whatsapp', tg: 'telegram', ig: 'instagram', tt: 'tiktok', wx: 'wechat', kakaotalk: 'kakaotalk' };
+  if (name === 'imo') return 'https://api.iconify.design/token/imo.svg?color=%2333A9FF';
   const key = aliases[name] || Object.keys(icons).find(app => name === app || name.includes(app));
-  if (key === 'imo') return 'https://api.iconify.design/token/imo.svg?color=%2333A9FF';
   return key ? 'https://cdn.simpleicons.org/' + key + '/' + icons[key] : '';
 }
 

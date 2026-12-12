@@ -559,7 +559,7 @@ function getServiceIcon(label) {
     tg: 'telegram', ig: 'instagram', tt: 'tiktok', wx: 'wechat',
     kakaotalk: 'kakaotalk',
     ding: 'dingtalk', dingtalkapp: 'dingtalk',
-    teams: 'microsoftteams', ms teams: 'microsoftteams',
+    teams: 'microsoftteams', 'msteams': 'microsoftteams',
     playstationnetwork: 'playstation', epic: 'epicgames',
     riot: 'riotgames'
   };

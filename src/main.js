@@ -24,7 +24,6 @@ document.querySelector('#app').innerHTML = `
     <div class="menu-heading"><strong>MAIN</strong><button id="menu-close" aria-label="Close menu">×</button></div>
     <button class="menu-link active" data-go="home" data-icon="home">Home</button>
     <button class="menu-link" data-go="numbers" data-icon="numbers">Available Numbers</button>
-    <button class="menu-link" data-go="country" data-icon="country">Country</button>
     <button class="menu-link" data-go="get-number" data-icon="numbers">Get Number</button>
     <div class="menu-heading"><strong>ACCOUNT</strong></div>
     <button class="menu-link" data-go="profile" data-icon="user">My Account</button>
@@ -35,9 +34,7 @@ document.querySelector('#app').innerHTML = `
     <div class="menu-heading"><strong>MORE</strong></div>
     <a class="menu-link" href="https://t.me/LEOOTPNUMBER" target="_blank" rel="noopener noreferrer" data-icon="support">Support</a>
     <button class="menu-link" data-go="settings" data-icon="settings">Settings</button>
-    <button class="menu-link" data-go="security" data-icon="shield">Security Centre</button>
     <div class="menu-divider"></div>
-    <button class="menu-link" data-go="top-users" data-icon="ranking">Top Users</button>
     <button class="menu-link menu-signout" id="menu-signout" data-icon="signout">Sign Out</button>
     <div class="menu-footer" aria-label="MRLEO DIGITAL footer">
       <div class="menu-footer-brand"><img src="/mrleo-logo.svg" alt=""><strong>MRLEO DIGITAL</strong></div>
@@ -59,9 +56,8 @@ document.querySelector('#app').innerHTML = `
   <main>
     <div class="screen active" id="screen-home" data-screen="home">
     <section class="get-number-hero home-number-hero">
-      <div class="get-number-hero-brand"><img src="/mrleo-logo.svg" alt=""><span>MRLEO DIGITAL</span><i>● READY</i></div>
-      <p class="eyebrow">YOUR NUMBER DASHBOARD</p><h1>Transaction summary</h1>
-      <p>Account statistics and number history update automatically while this page is active.</p>
+      <p class="eyebrow">YOUR NUMBER DASHBOARD</p><h1>Your dashboard</h1>
+      <p>Manage your number requests, track OTP activity and choose a live range.</p>
     </section>
     <section class="number-order-stats home-order-stats" aria-label="Number order statistics">
       <article class="number-stat-card number-stat-total"><span>Total requests</span><strong id="number-stat-total">0</strong></article>
@@ -101,7 +97,7 @@ document.querySelector('#app').innerHTML = `
       <section class="panel get-number-entry-panel get-number-active-panel">
       <div class="section-heading"><div><p class="eyebrow">QUICK ORDER</p><h2>Take a number</h2><small>Choose a live range below, then request your number.</small></div></div>
       <div class="home-range-label">TARGET RANGE / CODE</div>
-      <div id="home-range-options" class="home-range-options"><span class="loading">Loading available ranges…</span></div>
+      <div id="get-number-range-options" class="home-range-options"><span class="loading">Loading available ranges…</span></div>
       <div class="selected-range-preview selected-range-code-preview" id="selected-range-preview" hidden><strong id="selected-range-code"></strong><span class="selected-range-check">✓</span></div>
       <label class="range-input-label" for="get-number-range">SELECTED RANGE</label>
       <input id="get-number-range" class="feature-search" type="text" placeholder="Tap a range above or browse Available Numbers" autocomplete="off" spellcheck="false">
@@ -585,8 +581,7 @@ function getFeedServiceLabel(item) {
 function getFavouriteApps(){try{return JSON.parse(localStorage.getItem('mrleo-favourite-apps')||'[]')}catch{return []}}
 function renderServicePicker() {
   const picker = document.querySelector('#service-picker');
-  const allowedServices = new Set(['Facebook', 'WhatsApp', 'TikTok', 'Instagram', 'Telegram', 'WeChat', 'imo', 'X']);
-  const services = ['Facebook', 'WhatsApp', 'TikTok', 'Instagram', 'Telegram', 'WeChat', 'imo', 'X'].filter(label => allowedServices.has(label));
+  const services = ['Facebook', 'WhatsApp', 'TikTok', 'Instagram', 'Telegram', 'WeChat', 'imo'];
   if (!services.length) {
     picker.innerHTML = '<div class="empty-state">No supported apps have available numbers right now.</div>';
     return;
@@ -834,13 +829,14 @@ function showAllServices() {
 }
 
 function renderHomeRangeOptions() {
-  const container = document.querySelector('#home-range-options');
-  if (!container) return;
-  if (!allRanges.length) { container.innerHTML = '<span class="radar-ranking-empty">No live ranges are available right now.</span>'; return; }
-  container.innerHTML = allRanges.slice(0, 5).map(item => {
+  const containers = [...document.querySelectorAll('#home-range-options, #get-number-range-options')];
+  if (!containers.length) return;
+  if (!allRanges.length) { containers.forEach(container => { container.innerHTML = '<span class="radar-ranking-empty">No live ranges are available right now.</span>'; }); return; }
+  const markup = allRanges.slice(0, 5).map(item => {
     const range = String(item.range || '').trim();
     return '<button type="button" class="home-range-chip home-range-code-chip" data-home-range="' + escapeHTML(range) + '"><strong>' + escapeHTML(range || 'Range unavailable') + '</strong><span class="home-range-chip-arrow">›</span></button>';
   }).join('');
+  containers.forEach(container => { container.innerHTML = markup; });
 }
 async function loadRanges() {
   const picker = document.querySelector('#service-picker');
@@ -859,8 +855,7 @@ async function loadRanges() {
   } catch (error) {
     const message = escapeHTML(error.message || 'Unable to load available ranges. Please try again.');
     if (picker) picker.innerHTML = `<div class="error">${message}</div>`;
-    const homePicker = document.querySelector('#home-range-options');
-    if (homePicker) homePicker.innerHTML = `<div class="error home-range-error">Unable to load live ranges. ${message}</div>`;
+    document.querySelectorAll('#home-range-options, #get-number-range-options').forEach(homePicker => { homePicker.innerHTML = `<div class="error home-range-error">Unable to load live ranges. ${message}</div>`; });
   }
 }
 
@@ -1748,7 +1743,7 @@ async function initializeDashboard(user = null) {
     document.querySelectorAll('[data-order-filter]').forEach(item => item.classList.toggle('active', item === button));
     loadNumberOrders();
   });
-  document.querySelector('#home-range-options').addEventListener('click', event => {
+  document.querySelectorAll('#home-range-options, #get-number-range-options').forEach(rangeContainer => rangeContainer.addEventListener('click', event => {
     const chip = event.target.closest('[data-home-range]');
     if (!chip) return;
     const exactRange = String(chip.dataset.homeRange || '').trim();
@@ -1764,7 +1759,7 @@ async function initializeDashboard(user = null) {
     showScreen('get-number');
     document.querySelector('#get-number-status').textContent = 'Selected range: ' + exactRange + '. Requesting your number…';
     document.querySelector('#assign-number').click();
-  });
+  }));
   document.querySelector('#assign-number').addEventListener('click', async () => {
     const input = document.querySelector('#get-number-range');
     const status = document.querySelector('#get-number-status');

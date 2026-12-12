@@ -1115,7 +1115,7 @@ async function loadFeed() {
       : [];
     const normalizeFeedTime = value => {
       if (value === null || value === undefined || value === '') return '';
-      if (typeof value === 'number' || /^\\d{10,13}$/.test(String(value).trim())) {
+      if (typeof value === 'number' || /^\d{10,13}$/.test(String(value).trim())) {
         const numeric = Number(value);
         return new Date(numeric < 1e12 ? numeric * 1000 : numeric).toISOString();
       }

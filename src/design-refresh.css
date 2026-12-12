@@ -1925,3 +1925,12 @@ input:focus,select:focus,textarea:focus,.feature-search:focus{border-color:#38bd
 .home-range-code-chip .home-range-chip-arrow{flex:0 0 auto;font-size:13px;line-height:1}
 @media(max-width:380px){.home-range-options{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 .dark-theme .home-range-chip.home-range-code-chip{background:#0d2036;border-color:#294761;color:#b9eaff}
+
+/* Home transaction history actions */
+.home-order-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:0 0 auto}
+.home-order-actions .clear-orders-button{margin:0!important;min-height:36px;padding:8px 11px;border:1px solid #dce9f3;border-radius:10px;background:#f7fafc;color:#60788d;font-size:11px;font-weight:750;white-space:nowrap}
+.home-order-actions .clear-orders-button:hover{background:#fff1f1;border-color:#f1caca;color:#b54747}
+.home-order-actions .refresh{min-height:36px;white-space:nowrap}
+@media(max-width:480px){.home-order-history .section-heading{align-items:flex-start;gap:10px}.home-order-actions{gap:6px}.home-order-actions .clear-orders-button{padding:7px 8px;font-size:10px}.home-order-actions .refresh{padding:7px 9px;font-size:10px}}
+.dark-theme .home-order-actions .clear-orders-button{background:#142b40;border-color:#34536d;color:#b8ccdc}
+.dark-theme .home-order-actions .clear-orders-button:hover{background:#3a252b;border-color:#75434b;color:#ffd5d9}

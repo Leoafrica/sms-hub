@@ -74,7 +74,7 @@ document.querySelector('#app').innerHTML = `
       <div class="section-heading"><div><p class="eyebrow">QUICK ORDER</p><h2>Take a number</h2><small>Choose a live range below, then request your number.</small></div></div>
       <div class="home-range-label">TARGET RANGE / CODE</div>
       <div id="home-range-options" class="home-range-options"><span class="loading">Loading available ranges…</span></div>
-      <div class="selected-range-preview" id="selected-range-preview" hidden><span class="selected-range-app-icon" id="selected-range-icon">▦</span><span class="selected-range-details"><strong id="selected-range-app">Choose an app</strong><small id="selected-range-country">Choose a country</small></span><span class="selected-range-check">✓</span></div>
+      <div class="selected-range-preview selected-range-code-preview" id="selected-range-preview" hidden><strong id="selected-range-code"></strong><span class="selected-range-check">✓</span></div>
       <label class="range-input-label" for="get-number-range">SELECTED RANGE</label>
       <input id="get-number-range" class="feature-search" type="text" placeholder="Tap a range above or browse Available Numbers" autocomplete="off" spellcheck="false">
       <p class="range-input-hint">Choose from live provider ranges. Your selected range is kept unchanged.</p>
@@ -834,14 +834,8 @@ function renderHomeRangeOptions() {
   if (!container) return;
   if (!allRanges.length) { container.innerHTML = '<span class="radar-ranking-empty">No live ranges are available right now.</span>'; return; }
   container.innerHTML = allRanges.slice(0, 5).map(item => {
-    const country = getCountryFromRange(item);
-    const service = getServiceLabel(getServiceKey(item));
-    const icon = getServiceIcon(service);
-    const iconMarkup = icon
-      ? '<img src="' + escapeHTML(icon) + '" alt="" loading="lazy">'
-      : '<span>' + escapeHTML(service.charAt(0).toUpperCase()) + '</span>';
-    const countryLabel = (country.flag || '🌐') + ' ' + (country.name || 'Available country');
-    return '<button type="button" class="home-range-chip" data-home-range="' + escapeHTML(item.range || '') + '" data-home-service="' + escapeHTML(service) + '" data-home-country="' + escapeHTML(countryLabel) + '" data-home-icon="' + escapeHTML(icon) + '"><span class="home-range-chip-icon">' + iconMarkup + '</span><span class="home-range-chip-copy"><strong>' + escapeHTML(service) + '</strong><small>' + escapeHTML(countryLabel) + '</small></span><span class="home-range-chip-arrow">›</span></button>';
+    const range = String(item.range || '').trim();
+    return '<button type="button" class="home-range-chip home-range-code-chip" data-home-range="' + escapeHTML(range) + '"><strong>' + escapeHTML(range || 'Range unavailable') + '</strong><span class="home-range-chip-arrow">›</span></button>';
   }).join('');
 }
 async function loadRanges() {
@@ -1759,10 +1753,7 @@ async function initializeDashboard(user = null) {
     input.value = button.dataset.homeRange;
     input.dataset.selectedRange = button.dataset.homeRange;
     document.querySelectorAll('.home-range-chip').forEach(chip => chip.classList.toggle('active', chip === button));
-    document.querySelector('#selected-range-app').textContent = button.dataset.homeService;
-    const selectedIcon = document.querySelector('#selected-range-icon');
-    if (selectedIcon) selectedIcon.innerHTML = button.dataset.homeIcon ? '<img src="' + escapeHTML(button.dataset.homeIcon) + '" alt="">' : escapeHTML(button.dataset.homeService.charAt(0).toUpperCase());
-    document.querySelector('#selected-range-country').textContent = button.dataset.homeCountry + ' · ' + button.dataset.homeRange;
+    document.querySelector('#selected-range-code').textContent = button.dataset.homeRange;
     document.querySelector('#selected-range-preview').hidden = false;
     document.querySelector('#get-number-status').textContent = 'Range selected. Your number is ready to request.';
   });

@@ -54,7 +54,7 @@ document.querySelector('#app').innerHTML = `
     <button type="button" data-mobile-go="home" class="is-active"><span class="mobile-nav-icon">⌂</span><small>Get Number</small></button>
     <button type="button" data-mobile-go="numbers"><span class="mobile-nav-icon">▦</span><small>Numbers</small></button>
     <button type="button" data-mobile-go="radar"><span class="mobile-nav-icon">⌁</span><small>Radar</small></button>
-    <button type="button" data-mobile-go="wallet"><span class="mobile-nav-icon">▣</span><small>Withdraw</small></button>
+    <button type="button" data-mobile-go="wallet" aria-label="Withdraw"><span class="mobile-nav-icon mobile-nav-wallet-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="15" rx="2.5"/><path d="M3 9h18M16 14h.01M7 6V4.8A1.8 1.8 0 0 1 8.8 3H19"/></svg></span><small>Withdraw</small></button>
     <button type="button" data-mobile-go="more"><span class="mobile-nav-icon">☰</span><small>More</small></button>
   </nav>
   <main>

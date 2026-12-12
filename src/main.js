@@ -533,7 +533,7 @@ function getServiceLabel(key) {
   return value.replace(/[_-]+/g, ' ').replace(/\b\w/g, char => char.toUpperCase());
 }
 function getServiceIcon(label) {
-  const name = String(label || '').toLowerCase().replace(/[\\s_-]+/g, '');
+  const name = String(label || '').toLowerCase().replace(/[\s_-]+/g, '');
   const icons = {
     facebook: '0866FF', whatsapp: '25D366', tiktok: '000000',
     instagram: 'E4405F', telegram: '26A5E4', wechat: '07C160',
@@ -545,14 +545,30 @@ function getServiceIcon(label) {
     viber: '7360F2', line: '00C300', kakaotalk: 'FFCD00',
     binance: 'F0B90B', google: '4285F4', microsoft: '5E5E5E',
     apple: '000000', gmail: 'EA4335', outlook: '0078D4',
-    alipay: '1677FF', weibo: 'E6162D', tencent: '00A4FF'
+    alipay: '1677FF', weibo: 'E6162D', tencent: '00A4FF',
+    dingtalk: '0089FF', skype: '00AFF0', twitch: '9146FF',
+    tumblr: '35465C', dropbox: '0061FF', notion: '000000',
+    slack: '4A154B', zoom: '2D8CFF', shopee: 'EE4D2D',
+    lazada: '0F146D', grab: '00B14F', gojek: '00AA13',
+    payoneer: 'FF4800', wise: '9FE870', revolut: '0075EB',
+    'microsoftteams': '6264A7', 'playstation': '003791',
+    'epicgames': '313131', 'riotgames': 'D32936'
   };
-  const aliases = { twitter: 'x', xcom: 'x', fb: 'facebook', wa: 'whatsapp', tg: 'telegram', ig: 'instagram', tt: 'tiktok', wx: 'wechat', kakaotalk: 'kakaotalk' };
+  const aliases = {
+    twitter: 'x', xcom: 'x', fb: 'facebook', wa: 'whatsapp',
+    tg: 'telegram', ig: 'instagram', tt: 'tiktok', wx: 'wechat',
+    kakaotalk: 'kakaotalk', didi: 'didi', didiglobal: 'didi',
+    ding: 'dingtalk', dingtalkapp: 'dingtalk',
+    teams: 'microsoftteams', ms teams: 'microsoftteams',
+    playstationnetwork: 'playstation', epic: 'epicgames',
+    riot: 'riotgames'
+  };
   if (name === 'imo') return 'https://api.iconify.design/token/imo.svg?color=%2333A9FF';
   const key = aliases[name] || Object.keys(icons).find(app => name === app || name.includes(app));
-  return key ? 'https://cdn.simpleicons.org/' + key + '/' + icons[key] : '';
+  if (key) return 'https://cdn.simpleicons.org/' + key + '/' + icons[key];
+  if (name === 'didi') return 'https://api.iconify.design/simple-icons/didi.svg';
+  return '';
 }
-
 function getFeedServiceLabel(item) {
   const candidates = [
     item?.service, item?.app, item?.application, item?.platform,

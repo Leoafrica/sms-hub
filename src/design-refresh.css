@@ -1917,3 +1917,11 @@ input:focus,select:focus,textarea:focus,.feature-search:focus{border-color:#38bd
 .dark-theme .home-range-chip-icon,.dark-theme .selected-range-app-icon{background:#173650}
 .dark-theme .home-range-chip-copy small,.dark-theme .selected-range-details small{color:#a5bfd2}
 .dark-theme .home-range-chip.active{background:#153653;border-color:#38bdf8}
+
+/* Home range codes: compact three-column layout */
+.home-range-options{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+.home-range-chip.home-range-code-chip{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:36px;padding:6px 5px;text-align:center;font-size:10px;line-height:1.15}
+.home-range-code-chip strong{min-width:0;overflow-wrap:anywhere;font-size:10px;font-weight:850;letter-spacing:0}
+.home-range-code-chip .home-range-chip-arrow{flex:0 0 auto;font-size:13px;line-height:1}
+@media(max-width:380px){.home-range-options{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+.dark-theme .home-range-chip.home-range-code-chip{background:#0d2036;border-color:#294761;color:#b9eaff}

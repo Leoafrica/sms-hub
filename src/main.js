@@ -25,7 +25,7 @@ document.querySelector('#app').innerHTML = `
     <button class="menu-link active" data-go="home" data-icon="home">Home</button>
     <button class="menu-link" data-go="numbers" data-icon="numbers">Available Numbers</button>
     <button class="menu-link" data-go="country" data-icon="country">Country</button>
-    <button class="menu-link" data-go="get-number" data-icon="numbers">Get Number</button>
+    <button class="menu-link" data-go="home" data-icon="numbers">Get Number</button>
     <div class="menu-heading"><strong>ACCOUNT</strong></div>
     <button class="menu-link" data-go="profile" data-icon="user">My Account</button>
     <button class="menu-link" data-go="developer-api" data-icon="code">Developer API</button>
@@ -58,39 +58,35 @@ document.querySelector('#app').innerHTML = `
   </nav>
   <main>
     <div class="screen active" id="screen-home" data-screen="home">
-    <section class="welcome">
-      <p class="eyebrow">WELCOME TO MRLEO DIGITAL</p>
-      <h1>Receive SMS.<br><span>Simply and securely.</span></h1>
-      <p class="intro">Choose an available number and view incoming messages in one place.</p>
+    <section class="get-number-hero home-number-hero">
+      <div class="get-number-hero-brand"><img src="/mrleo-logo.svg" alt=""><span>MRLEO DIGITAL</span><i>● READY</i></div>
+      <p class="eyebrow">YOUR NUMBER DASHBOARD</p><h1>Transaction summary</h1>
+      <p>Account statistics and number history update automatically while this page is active.</p>
     </section>
-
-    <section class="home-command-grid">
-      <article class="home-quick-card home-quick-card-full">
-        <p class="eyebrow">QUICK ACCESS</p>
-        <div class="home-quick-actions">
-          <button type="button" id="home-open-get-number"><span>＋</span><strong>Get Number</strong><small>Request a verification number</small></button>
-          <button type="button" id="home-open-numbers"><span>▦</span><strong>Available Numbers</strong><small>Browse services and countries</small></button>
-          <button type="button" id="home-open-radar"><span>◉</span><strong>Live Radar</strong><small>View public SMS activity</small></button>
-        </div>
-      </article>
-      <article class="home-activity-card">
-        <div class="home-activity-heading"><div><p class="eyebrow">YOUR ACCOUNT</p><h2>Recent activity</h2></div><button type="button" id="home-view-activity">View all</button></div>
-        <div id="home-recent-activity" class="home-recent-activity"><div class="loading">Loading recent activity…</div></div>
-      </article>
+    <section class="number-order-stats home-order-stats" aria-label="Number order statistics">
+      <article class="number-stat-card number-stat-total"><span>Total requests</span><strong id="number-stat-total">0</strong></article>
+      <article class="number-stat-card number-stat-success"><span>Success</span><strong id="number-stat-success">0</strong></article>
+      <article class="number-stat-card number-stat-pending"><span>Waiting for OTP</span><strong id="number-stat-pending">0</strong></article>
+      <article class="number-stat-card number-stat-total"><span>Win rate</span><strong id="number-stat-win-rate">0%</strong></article>
+      <strong id="number-stat-failed" hidden>0</strong>
     </section>
-    <section class="panel home-owner-contact"><div><p class="eyebrow">NEED DIRECT HELP?</p><strong>Contact owner</strong><p>Speak with the MRLEO DIGITAL owner on Telegram.</p></div><a href="https://t.me/MRLEODIGITAL" target="_blank" rel="noopener noreferrer">@MRLEODIGITAL <span aria-hidden="true">↗</span></a></section>
-    <section class="stats">
-      <article class="stat-card">
-        <span>Available ranges</span>
-        <strong id="range-count">—</strong>
-      </article>
-      <article class="stat-card">
-        <span>Live messages</span>
-        <strong id="message-count">—</strong>
-      </article>
+    <section class="panel get-number-entry-panel home-number-entry">
+      <div class="section-heading"><div><p class="eyebrow">QUICK ORDER</p><h2>Take a number</h2><small>Choose a live range below, then request your number.</small></div></div>
+      <div class="home-range-label">TARGET RANGE / CODE</div>
+      <div id="home-range-options" class="home-range-options"><span class="loading">Loading available ranges…</span></div>
+      <div class="selected-range-preview" id="selected-range-preview" hidden><span class="selected-range-app-icon" id="selected-range-icon">▦</span><span class="selected-range-details"><strong id="selected-range-app">Choose an app</strong><small id="selected-range-country">Choose a country</small></span><span class="selected-range-check">✓</span></div>
+      <label class="range-input-label" for="get-number-range">SELECTED RANGE</label>
+      <input id="get-number-range" class="feature-search" type="text" placeholder="Tap a range above or browse Available Numbers" autocomplete="off" spellcheck="false">
+      <p class="range-input-hint">Choose from live provider ranges. Your selected range is kept unchanged.</p>
+      <button id="assign-number" class="primary-action get-number-submit" type="button">＋ Take 1 number</button>
+      <small id="get-number-status" aria-live="polite"></small>
     </section>
-
-
+    <section class="panel order-tracker-panel home-order-history">
+      <div class="section-heading"><div><p class="eyebrow">YOUR ACTIVITY</p><h2>Transaction history</h2><small class="order-tracker-note">Your recent number requests and their status.</small></div><button class="refresh" id="refresh-orders" type="button">Refresh</button></div>
+      <div class="home-history-filters" role="group" aria-label="Filter transaction history"><button type="button" class="active" data-order-filter="all">All</button><button type="button" data-order-filter="success">Done</button><button type="button" data-order-filter="pending">Waiting</button><button type="button" data-order-filter="failed">Failed</button></div>
+      <div id="number-orders" class="number-order-list"><div class="loading">Loading your orders...</div></div>
+      <button class="clear-orders-button" id="clear-orders" type="button">Clear numbers</button>
+    </section>
     </div>
     <div class="screen" id="screen-numbers" data-screen="numbers" hidden>
       <section class="available-number-hero">
@@ -104,45 +100,12 @@ document.querySelector('#app').innerHTML = `
         <div class="available-section-heading"><div><p class="eyebrow">CHOOSE A SERVICE</p><h2>Popular services</h2><small>Select an app to view its available countries.</small></div><span class="available-total" id="available-total-ranges">— ranges</span></div>
         <div class="available-filter-row" role="group" aria-label="Filter services"><button type="button" class="available-filter active" data-service-filter="all">All services</button><button type="button" class="available-filter" data-service-filter="available">In stock</button><label class="available-sort-label">Sort countries<select id="available-sort" aria-label="Sort countries"><option value="name">Country A–Z</option><option value="ranges">Most ranges</option><option value="apps">Most apps</option></select></label></div>
         <div id="service-picker" class="service-grid"><div class="loading">Loading available apps...</div></div>
-        <div id="range-browser" hidden>
-          <input id="country-search" class="feature-search" type="search" placeholder="Search country or range...">
-          <button id="back-to-services" class="back-services" type="button">← All apps</button>
-          <div id="selected-service-title" class="selected-service-title"></div>
-          <div id="ranges" class="range-list"><div class="loading">Loading available numbers...</div></div>
-        </div>
+        <div id="range-browser" hid    <div class="screen" id="screen-get-number" data-screen="get-number" hidden>
+      <section class="panel inbox-panel"><div class="section-heading"><div><p class="eyebrow">YOUR INBOX</p><h2>Received messages</h2></div><span class="live-label">LIVE</span></div>
+        <div id="inbox" class="empty-state"><div class="empty-icon">✉</div><strong>No number selected</strong><p>After you get a number, incoming messages will appear here.</p></div>
       </section>
     </div>
-    <div class="screen" id="screen-country" data-screen="country" hidden>
-      <section class="panel">
-        <div class="section-heading"><div><p class="eyebrow">COUNTRY DIRECTORY</p><h2>Available Countries</h2><small>Every country with at least one live number range.</small></div><button class="refresh" id="refresh-countries" type="button">Refresh</button></div>
-        <input id="available-country-search" class="feature-search" type="search" placeholder="Search available countries..." aria-label="Search available countries">
-        <div id="country-directory-list" class="country-directory-list"><div class="loading">Loading available countries...</div></div>
-        <div id="country-range-results" hidden><button id="back-to-countries" class="back-services" type="button">← All countries</button><div id="country-range-title" class="selected-service-title"></div><div id="country-range-list" class="range-list"></div></div>
-      </section>
-    </div>
-    <div class="screen" id="screen-get-number" data-screen="get-number" hidden>
-      <section class="get-number-hero">
-        <div class="get-number-hero-brand"><img src="/mrleo-logo.svg" alt=""><span>MRLEO DIGITAL</span><i>● READY</i></div>
-        <p class="eyebrow">NUMBER ORDERING CENTRE</p>
-        <h1>Get a Number</h1>
-        <p>Choose your selected range and receive verification messages in one place.</p>
-      </section>
-      <section class="number-order-stats" aria-label="Number order statistics">
-        <article class="number-stat-card number-stat-total"><span>Total Number</span><strong id="number-stat-total">0</strong></article>
-        <article class="number-stat-card number-stat-success"><span>Success</span><strong id="number-stat-success">0</strong></article>
-        <article class="number-stat-card number-stat-failed"><span>Failed</span><strong id="number-stat-failed">0</strong></article>
-        <article class="number-stat-card number-stat-pending"><span>Pending</span><strong id="number-stat-pending">0</strong></article>
-      </section>
-      <section class="panel get-number-entry-panel">
-        <div class="section-heading"><div><p class="eyebrow">YOUR SELECTION</p><h2>Selected range</h2><small>Your range is filled automatically when you choose it from Available Numbers.</small></div><div class="selected-range-actions"><button type="button" class="change-range-link" id="change-selected-range">Change</button><button type="button" class="clear-selected-range" id="clear-selected-range">Clear</button></div></div>
-        <div class="selected-range-preview" id="selected-range-preview" hidden>
-          <span class="selected-range-app-icon" id="selected-range-icon">▦</span>
-          <span class="selected-range-details"><strong id="selected-range-app">Choose an app</strong><small id="selected-range-country">Choose a country</small></span>
-          <span class="selected-range-check">✓</span>
-        </div>
-        <label class="range-input-label" for="get-number-range">PROVIDER RANGE ID</label>
-        <input id="get-number-range" class="feature-search" type="text" placeholder="Select a range from Available Numbers" autocomplete="off" spellcheck="false">
-        <p class="range-input-hint">The original provider range is kept unchanged.</p>
+p class="range-input-hint">The original provider range is kept unchanged.</p>
         <button id="assign-number" class="primary-action get-number-submit" type="button">Get assigned number <span>→</span></button>
         <small id="get-number-status" aria-live="polite"></small>
       </section>
@@ -793,7 +756,7 @@ async function selectRangeForOrdering(item, serviceName = '') {
   let copied = false;
   try { await navigator.clipboard.writeText(range); copied = true; } catch { /* Clipboard permissions vary by browser. */ }
   if (status) status.textContent = copied ? 'Range selected and copied. Your number is ready to request.' : 'Range selected. Your number is ready to request.';
-  showScreen('get-number');
+  showScreen('home');
 }
 
 function showCountryRanges(countryKey) {
@@ -887,6 +850,16 @@ function showAllServices() {
   document.querySelector('#service-picker').hidden = false;
 }
 
+function renderHomeRangeOptions() {
+  const container = document.querySelector('#home-range-options');
+  if (!container) return;
+  if (!allRanges.length) { container.innerHTML = '<span class="radar-ranking-empty">No live ranges are available right now.</span>'; return; }
+  container.innerHTML = allRanges.slice(0, 12).map(item => {
+    const country = getCountryFromRange(item);
+    const service = getServiceLabel(getServiceKey(item));
+    return '<button type="button" class="home-range-chip" data-home-range="' + escapeHTML(item.range || '') + '" data-home-service="' + escapeHTML(service) + '" data-home-country="' + escapeHTML((country.flag || '🌐') + ' ' + (country.name || 'Available country')) + '">' + escapeHTML(item.range || '') + '</button>';
+  }).join('');
+}
 async function loadRanges() {
   const picker = document.querySelector('#service-picker');
   try {
@@ -897,6 +870,7 @@ async function loadRanges() {
     document.querySelector('#range-count').textContent = allRanges.length;
     renderServicePicker();
     renderCountryDirectory();
+    renderHomeRangeOptions();
     if (selectedService && allRanges.some(item => getServiceLabel(getServiceKey(item)) === selectedService)) showServiceRanges(selectedService);
     else showAllServices();
   } catch (error) {
@@ -1492,7 +1466,7 @@ function showScreen(name, { updateUrl = true } = {}) {
     if (selectedNumber) { loadInbox(); if (!inboxTimer) inboxTimer = setInterval(() => { if (!document.hidden) loadInbox(); }, 6000); }
   }
   if (name === 'withdrawals') { loadWallet(); loadWithdrawals(); }
-  if (name === 'home') loadHomeDashboard();
+  if (name === 'home') { loadHomeDashboard(); loadRanges(); loadNumberOrders(); ordersTimer = setInterval(() => { if (!document.hidden) loadNumberOrders(); }, 30000); }
   if (name === 'admin') loadAdminDashboard();
   if (name === 'announcements') loadAnnouncements();
   if (name === 'developer-api') { loadDeveloperAccess(); loadDeveloperAnalytics(); }
@@ -1751,6 +1725,18 @@ async function initializeDashboard(user = null) {
       const preview = document.querySelector('#selected-range-preview');
       if (preview) preview.hidden = true;
     }
+  });
+  document.querySelector('#home-range-options').addEventListener('click', event => {
+    const button = event.target.closest('[data-home-range]');
+    if (!button) return;
+    const input = document.querySelector('#get-number-range');
+    input.value = button.dataset.homeRange;
+    input.dataset.selectedRange = button.dataset.homeRange;
+    document.querySelectorAll('.home-range-chip').forEach(chip => chip.classList.toggle('active', chip === button));
+    document.querySelector('#selected-range-app').textContent = button.dataset.homeService;
+    document.querySelector('#selected-range-country').textContent = button.dataset.homeCountry + ' · ' + button.dataset.homeRange;
+    document.querySelector('#selected-range-preview').hidden = false;
+    document.querySelector('#get-number-status').textContent = 'Range selected. Your number is ready to request.';
   });
   document.querySelector('#assign-number').addEventListener('click', async () => {
     const input = document.querySelector('#get-number-range');

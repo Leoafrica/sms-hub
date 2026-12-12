@@ -249,3 +249,9 @@ input::placeholder,textarea::placeholder{color:#91a5b8}
 @media(max-width:380px){
  .topbar-notification-panel{right:10px!important;left:10px!important}
 }
+
+
+/* Consistent wallet icon for the Withdraw tab */
+.mobile-nav-wallet-icon{display:grid;place-items:center}
+.mobile-nav-wallet-icon svg{display:block;width:21px;height:21px;flex:0 0 21px}
+.mobile-bottom-nav button.is-active .mobile-nav-wallet-icon svg{stroke-width:2}

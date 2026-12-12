@@ -178,9 +178,24 @@ document.querySelector('#app').innerHTML = `
         <article><small>ACTIVE APPS</small><strong id="radar-metric-apps">—</strong><span>Services detected</span></article>
         <article><small>COUNTRIES</small><strong id="radar-metric-countries">—</strong><span>Locations detected</span></article>
       </section>
-      <section class="radar-highlights" aria-label="Top three countries and apps">
-        <article class="radar-highlight"><small class="radar-highlight-title">TOP 3 COUNTRIES</small><div class="radar-ranking-list" id="radar-top-countries"><span class="radar-ranking-empty">Waiting for activity…</span></div></article>
-        <article class="radar-highlight"><small class="radar-highlight-title">TOP 3 APPS</small><div class="radar-ranking-list" id="radar-top-apps"><span class="radar-ranking-empty">Waiting for activity…</span></div></article>
+      <section class="radar-analytics-grid" aria-label="Live network analytics">
+        <article class="radar-analytics-card radar-apps-card">
+          <div class="radar-analytics-heading"><div><small>NETWORK ACTIVITY</small><h3>Top Apps</h3></div><span class="radar-live-mini">● LIVE</span></div>
+          <div id="radar-top-apps-chart" class="radar-app-chart"><span class="radar-ranking-empty">Waiting for activity…</span></div>
+        </article>
+        <article class="radar-analytics-card radar-carrier-card">
+          <div class="radar-analytics-heading"><div><small>NETWORK BREAKDOWN</small><h3>Carrier Distribution</h3></div><span class="radar-period-pill">LIVE</span></div>
+          <div id="radar-carrier-chart" class="radar-carrier-chart"><div class="radar-donut-empty">Waiting for carrier data</div></div>
+          <div id="radar-carrier-legend" class="radar-carrier-legend"></div>
+        </article>
+        <article class="radar-analytics-card radar-ranges-card">
+          <div class="radar-analytics-heading"><div><small>BUSIEST PREFIXES</small><h3>Top Hit Ranges</h3></div><span class="radar-period-pill">LAST 30M</span></div>
+          <div id="radar-top-ranges" class="radar-hit-ranges"><span class="radar-ranking-empty">Waiting for activity…</span></div>
+        </article>
+        <article class="radar-analytics-card radar-country-card">
+          <div class="radar-analytics-heading"><div><small>COUNTRY ACTIVITY</small><h3>Top Countries</h3></div><span class="radar-period-pill">LIVE</span></div>
+          <div id="radar-top-countries" class="radar-country-rankings"><span class="radar-ranking-empty">Waiting for activity…</span></div>
+        </article>
       </section>
       <section class="panel radar-panel">
         <div class="radar-toolbar">
@@ -1110,8 +1125,17 @@ async function loadFeed() {
     }
     const countryCounts = new Map();
     const appCounts = new Map();
+    const carrierCounts = new Map();
+    const rangeCounts = new Map();
     const services = new Set();
     const countries = new Set();
+    const thirtyMinutesAgo = Date.now() - 30 * 60 * 1000;
+    const recentFeed = feed.filter(item => {
+      const value = item.created_at || item.received_at || item.timestamp || item.date || item.time || '';
+      if (!value) return false;
+      const date = new Date(typeof value === 'number' && value < 1e12 ? value * 1000 : value);
+      return !Number.isNaN(date.getTime()) && date.getTime() >= thirtyMinutesAgo;
+    });
     feed.forEach(item => {
       const serviceName = getServiceLabel(item.service || 'SMS');
       const countryInfo = getCountryFromRange({ country: item.country || '', range: item.number || '' });
@@ -1124,6 +1148,15 @@ async function loadFeed() {
       const appEntry = appCounts.get(serviceName) || { count: 0, icon: getServiceIcon(serviceName) };
       appEntry.count += 1;
       appCounts.set(serviceName, appEntry);
+      const carrier = String(item.carrier || item.network || item.operator || item.mobile_network || '').trim();
+      if (carrier) carrierCounts.set(carrier, (carrierCounts.get(carrier) || 0) + 1);
+    });
+    recentFeed.forEach(item => {
+      const digits = String(item.number || '').replace(/\\D/g, '');
+      if (digits.length >= 7) {
+        const prefix = digits.slice(0, 7);
+        rangeCounts.set(prefix, (rangeCounts.get(prefix) || 0) + 1);
+      }
     });
     const serviceSelect = document.querySelector('#radar-service-filter');
     const countrySelect = document.querySelector('#radar-country-filter');
@@ -1144,27 +1177,44 @@ async function loadFeed() {
     if (metricApps) metricApps.textContent = services.size.toLocaleString();
     if (metricCountries) metricCountries.textContent = countries.size.toLocaleString();
     const topCountries = [...countryCounts.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 3);
-    const topApps = [...appCounts.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 3);
+    const topApps = [...appCounts.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 8);
     const countryList = document.querySelector('#radar-top-countries');
-    const appList = document.querySelector('#radar-top-apps');
-    const renderVerticalLeaderboard = (entries, type) => {
+    const appChart = document.querySelector('#radar-top-apps-chart');
+    const carrierChart = document.querySelector('#radar-carrier-chart');
+    const carrierLegend = document.querySelector('#radar-carrier-legend');
+    const rangesList = document.querySelector('#radar-top-ranges');
+    const renderAppChart = entries => {
       if (!entries.length) return '<span class="radar-ranking-empty">Waiting for activity…</span>';
       const maxCount = Math.max(1, ...entries.map(([, data]) => data.count));
-      return '<div class="radar-leaderboard">' + entries.map(([name, data], index) => {
-        const share = Math.max(4, Math.round(data.count / maxCount * 100));
-        const symbol = type === 'country'
-          ? escapeHTML(data.flag || '🌐')
-          : (data.icon ? '<img src="' + escapeHTML(data.icon) + '" alt="" loading="lazy">' : escapeHTML(name.charAt(0).toUpperCase()));
-        return '<div class="radar-leader-row" title="' + escapeHTML(name) + ': ' + data.count.toLocaleString() + ' events">' +
-          '<span class="radar-leader-rank">' + String(index + 1).padStart(2, '0') + '</span>' +
-          '<span class="radar-leader-symbol radar-leader-' + type + '">' + symbol + '</span>' +
-          '<div class="radar-leader-info"><div class="radar-leader-heading"><strong>' + escapeHTML(name) + '</strong><span>' + data.count.toLocaleString() + '</span></div>' +
-          '<div class="radar-leader-track"><i class="radar-leader-fill radar-leader-fill-' + type + '" style="width:' + share + '%"></i></div>' +
-          '<small>VERIFICATION EVENTS</small></div></div>';
+      return '<div class="radar-vbar-chart">' + entries.map(([name, data], index) => {
+        const height = Math.max(5, Math.round(data.count / maxCount * 100));
+        const symbol = data.icon ? '<img src="' + escapeHTML(data.icon) + '" alt="" loading="lazy">' : escapeHTML(name.charAt(0).toUpperCase());
+        return '<div class="radar-vbar-column" title="' + escapeHTML(name) + ': ' + data.count + ' events"><strong class="radar-vbar-count">' + data.count.toLocaleString() + '</strong><div class="radar-vbar-track"><i class="radar-vbar-fill radar-vbar-app" style="height:' + height + '%"></i></div><span class="radar-vbar-symbol">' + symbol + '</span><span class="radar-vbar-name">' + escapeHTML(name) + '</span></div>';
       }).join('') + '</div>';
     };
-    if (countryList) countryList.innerHTML = renderVerticalLeaderboard(topCountries, 'country');
-    if (appList) appList.innerHTML = renderVerticalLeaderboard(topApps, 'app');
+    if (appChart) appChart.innerHTML = renderAppChart(topApps);
+    if (countryList) countryList.innerHTML = topCountries.length
+      ? topCountries.map(([name, data], index) => '<div class="radar-country-rank"><span>' + escapeHTML(data.flag || '🌍') + '</span><strong>' + escapeHTML(name) + '</strong><b>' + data.count.toLocaleString() + '</b></div>').join('')
+      : '<span class="radar-ranking-empty">Waiting for activity…</span>';
+    const carrierEntries = [...carrierCounts.entries()].sort((a,b) => b[1]-a[1]).slice(0,6);
+    if (carrierChart) {
+      if (!carrierEntries.length) carrierChart.innerHTML = '<div class="radar-donut-empty">Carrier data not supplied by feed</div>';
+      else {
+        const total = carrierEntries.reduce((sum, entry) => sum + entry[1], 0);
+        const palette = ['#397fe8','#11b5df','#20b9a7','#29a879','#7c72e8','#e0a33a'];
+        let offset = 0;
+        const segments = carrierEntries.map((entry,index) => {
+          const start = offset; offset += entry[1] / total * 100;
+          return palette[index] + ' ' + start.toFixed(2) + '% ' + offset.toFixed(2) + '%';
+        });
+        carrierChart.innerHTML = '<div class="radar-donut" style="background:conic-gradient(' + segments.join(',') + ')"><div><strong>' + total.toLocaleString() + '</strong><small>EVENTS</small></div></div>';
+        if (carrierLegend) carrierLegend.innerHTML = carrierEntries.map(([name,count],index) => '<span><i style="background:' + palette[index] + '"></i>' + escapeHTML(name) + ' <b>' + count.toLocaleString() + '</b></span>').join('');
+      }
+    }
+    if (rangesList) {
+      const entries = [...rangeCounts.entries()].sort((a,b) => b[1]-a[1]).slice(0,5);
+      rangesList.innerHTML = entries.length ? entries.map(([prefix,count]) => '<div class="radar-hit-range"><span class="radar-range-bullet"></span><strong>' + escapeHTML(prefix) + 'XXX</strong><b>' + count.toLocaleString() + ' Hits</b></div>').join('') : '<span class="radar-ranking-empty">No hits in the last 30 minutes</span>';
+    }
     container.innerHTML = feed.slice(0, 50).map(item => {
       const service = getServiceLabel(item.service || 'SMS');
       const icon = getServiceIcon(service);

@@ -15,7 +15,7 @@ if (tg) {
 
 document.querySelector('#app').innerHTML = `
   <header class="topbar">
-    <button id="menu-toggle" class="menu-toggle" aria-label="Open menu" aria-expanded="false"><i></i><i></i><i></i></button>
+    <button id="menu-toggle" class="menu-toggle menu-logo-toggle" aria-label="Open menu" aria-expanded="false"><img src="/mrleo-logo.svg" alt="MRLEO DIGITAL"></button>
     <div class="topbar-actions"><div class="status"><span></span> System online</div></div>
   </header>
 

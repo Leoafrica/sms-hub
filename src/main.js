@@ -87,6 +87,9 @@ document.querySelector('#app').innerHTML = `
       <div id="number-orders" class="number-order-list"><div class="loading">Loading your orders...</div></div>
       <button class="clear-orders-button" id="clear-orders" type="button">Clear numbers</button>
     </section>
+    <section class="panel inbox-panel home-inbox-panel"><div class="section-heading"><div><p class="eyebrow">YOUR INBOX</p><h2>Received messages</h2></div><span class="live-label">LIVE</span></div>
+      <div id="inbox" class="empty-state"><div class="empty-icon">✉</div><strong>No number selected</strong><p>After you get a number, incoming messages will appear here.</p></div>
+    </section>
     </div>
     <div class="screen" id="screen-numbers" data-screen="numbers" hidden>
       <section class="available-number-hero">
@@ -100,34 +103,7 @@ document.querySelector('#app').innerHTML = `
         <div class="available-section-heading"><div><p class="eyebrow">CHOOSE A SERVICE</p><h2>Popular services</h2><small>Select an app to view its available countries.</small></div><span class="available-total" id="available-total-ranges">— ranges</span></div>
         <div class="available-filter-row" role="group" aria-label="Filter services"><button type="button" class="available-filter active" data-service-filter="all">All services</button><button type="button" class="available-filter" data-service-filter="available">In stock</button><label class="available-sort-label">Sort countries<select id="available-sort" aria-label="Sort countries"><option value="name">Country A–Z</option><option value="ranges">Most ranges</option><option value="apps">Most apps</option></select></label></div>
         <div id="service-picker" class="service-grid"><div class="loading">Loading available apps...</div></div>
-        <div id="range-browser" hid    <div class="screen" id="screen-get-number" data-screen="get-number" hidden>
-      <section class="panel inbox-panel"><div class="section-heading"><div><p class="eyebrow">YOUR INBOX</p><h2>Received messages</h2></div><span class="live-label">LIVE</span></div>
-        <div id="inbox" class="empty-state"><div class="empty-icon">✉</div><strong>No number selected</strong><p>After you get a number, incoming messages will appear here.</p></div>
-      </section>
-    </div>
-p class="range-input-hint">The original provider range is kept unchanged.</p>
-        <button id="assign-number" class="primary-action get-number-submit" type="button">Get assigned number <span>→</span></button>
-        <small id="get-number-status" aria-live="polite"></small>
-      </section>
-      <section class="panel order-tracker-panel">
-        <div class="section-heading">
-          <div><p class="eyebrow">YOUR ACTIVITY</p><h2>Number Order Tracker</h2><small class="order-tracker-note">Numbers clear automatically every day at 12:59 AM (Nigeria time).</small></div>
-          <div class="order-tracker-actions"><button class="refresh" id="refresh-orders" type="button">Refresh</button><button class="clear-orders-button" id="clear-orders" type="button">Clear numbers</button></div>
-        </div>
-        <div id="number-orders" class="number-order-list"><div class="loading">Loading your orders...</div></div>
-      </section>
-      <section class="panel inbox-panel">
-        <div class="section-heading">
-          <div><p class="eyebrow">YOUR INBOX</p><h2>Received messages</h2></div>
-          <span class="live-label">LIVE</span>
-        </div>
-        <div id="inbox" class="empty-state">
-          <div class="empty-icon">✉</div>
-          <strong>No number selected</strong>
-          <p>After you get a number, incoming messages will appear here.</p>
-        </div>
-      </section>
-    </div>
+        <div id="range-browser" hid    <div class="screen" id="screen-get-number" data-screen="get-number" hidden><section class="panel"><h2>Number ordering has moved to Home</h2><p>Choose a range and request a number from your Home dashboard.</p><button class="primary-action" type="button" onclick="window.location.href='/'">Go to Home</button></section></div>
     <div class="screen" id="screen-radar" data-screen="radar" hidden>
     <section class="radar-page">
       <div class="radar-hero">
@@ -1472,7 +1448,7 @@ function showScreen(name, { updateUrl = true } = {}) {
     if (selectedNumber) { loadInbox(); if (!inboxTimer) inboxTimer = setInterval(() => { if (!document.hidden) loadInbox(); }, 6000); }
   }
   if (name === 'withdrawals') { loadWallet(); loadWithdrawals(); }
-  if (name === 'home') { loadHomeDashboard(); loadRanges(); loadNumberOrders(); ordersTimer = setInterval(() => { if (!document.hidden) loadNumberOrders(); }, 30000); }
+  if (name === 'home') { loadHomeDashboard(); loadRanges(); loadNumberOrders(); ordersTimer = setInterval(() => { if (!document.hidden) loadNumberOrders(); }, 30000); if (selectedNumber) { loadInbox(); if (!inboxTimer) inboxTimer = setInterval(() => { if (!document.hidden) loadInbox(); }, 6000); } }
   if (name === 'admin') loadAdminDashboard();
   if (name === 'announcements') loadAnnouncements();
   if (name === 'developer-api') { loadDeveloperAccess(); loadDeveloperAnalytics(); }

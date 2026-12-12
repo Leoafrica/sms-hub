@@ -1106,8 +1106,32 @@ async function loadFeed() {
   if (!container || feedLoading) return;
   feedLoading = true;
   try {
-    const feed = await callEndpoint('getFeed');
-    if (!Array.isArray(feed) || !feed.length) {
+    const response = await callEndpoint('getFeed');
+    const rawFeed = Array.isArray(response) ? response
+      : Array.isArray(response?.data) ? response.data
+      : Array.isArray(response?.data?.data) ? response.data.data
+      : Array.isArray(response?.messages) ? response.messages
+      : Array.isArray(response?.otps) ? response.otps
+      : [];
+    const normalizeFeedTime = value => {
+      if (value === null || value === undefined || value === '') return '';
+      if (typeof value === 'number' || /^\\d{10,13}$/.test(String(value).trim())) {
+        const numeric = Number(value);
+        return new Date(numeric < 1e12 ? numeric * 1000 : numeric).toISOString();
+      }
+      const parsed = new Date(value);
+      return Number.isNaN(parsed.getTime()) ? '' : parsed.toISOString();
+    };
+    const feed = rawFeed.filter(item => item && typeof item === 'object').map(item => ({
+      ...item,
+      number: item.number || item.phone || item.msisdn || item.mobile || '',
+      otp: item.otp || item.code || item.otp_code || item.otpCode || item.verification_code || item.verificationCode || item.pin || '',
+      service: item.service || item.app || item.application || item.platform || item.service_name || item.app_name || 'Other',
+      country: item.country || item.country_name || '',
+      operator: item.operator || item.carrier || item.network || '',
+      created_at: normalizeFeedTime(item.created_at || item.received_at || item.timestamp || item.date || item.time)
+    }));
+    if (!feed.length) {
       container.innerHTML = '<div class="empty-state"><strong>Radar is connected</strong><p>No public activity has been received yet. New events will appear automatically.</p></div>';
       ['radar-metric-events','radar-metric-apps','radar-metric-countries'].forEach(id => { const el=document.getElementById(id); if(el) el.textContent='0'; });
       if (updated) updated.textContent = 'Waiting for activity';
@@ -1239,7 +1263,8 @@ async function loadFeed() {
     }).join('');
     if (updated) updated.textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     applyRadarFilters();
-  } catch {
+  } catch (error) {
+    console.error('MRLEO Live Radar update failed:', error);
     container.innerHTML = '<div class="empty-state"><strong>Reconnecting to the network</strong><p>The radar will retry automatically on its next update.</p></div>';
     if (updated) updated.textContent = 'Connection unavailable';
   } finally {

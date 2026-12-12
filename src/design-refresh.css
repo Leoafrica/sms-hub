@@ -1850,3 +1850,46 @@ input:focus,select:focus,textarea:focus,.feature-search:focus{border-color:#38bd
 .dark-theme #screen-withdrawals .withdrawal-settings-card h3,.dark-theme #screen-withdrawals .withdrawal-form label{color:#d5e9f8!important}
 .dark-theme #screen-withdrawals .withdrawal-form input{background:#0b1d32!important;border-color:#294761!important;color:#eaf5ff!important}
 .dark-theme #screen-withdrawals .withdrawal-help,.dark-theme #screen-withdrawals .wallet-security-note small{color:#a7bfd2!important}
+
+
+/* MRLEO DIGITAL — mobile-first Home number dashboard */
+.home-number-hero{margin:0 0 18px;padding:18px 0 4px!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.home-number-hero .get-number-hero-brand{margin-bottom:23px}
+.home-number-hero h1{margin:0 0 8px;font-size:clamp(27px,6vw,36px);letter-spacing:-1px}
+.home-number-hero>p:last-child{max-width:620px;color:#6d8498!important;font-size:13px;line-height:1.65}
+.home-order-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:0 0 18px;overflow:hidden;border:1px solid #dce9f3;border-radius:18px;background:#fff;box-shadow:0 8px 24px rgba(11,31,58,.05)}
+.home-order-stats .number-stat-card{min-height:106px;padding:17px 16px;border:0;border-radius:0;box-shadow:none;background:#fff!important}
+.home-order-stats .number-stat-card:nth-child(odd){border-right:1px solid #dce9f3}
+.home-order-stats .number-stat-card:nth-child(-n+2){border-bottom:1px solid #dce9f3}
+.home-order-stats .number-stat-card span{display:block;color:#71879a;font-size:11px;font-weight:750}
+.home-order-stats .number-stat-card strong{display:block;margin-top:12px;color:#102b49!important;font-size:29px;font-weight:900}
+.home-number-entry{margin:0 0 18px!important;padding:22px!important;border:1px solid #dce9f3!important;border-top:3px solid #38bdf8!important;border-radius:19px!important;background:#fff!important;box-shadow:0 9px 27px rgba(11,31,58,.055)!important}
+.home-number-entry .section-heading{margin-bottom:17px}
+.home-number-entry .section-heading h2{font-size:22px}
+.home-range-label{margin:0 0 10px;color:#71879a;font-size:11px;font-weight:850;letter-spacing:.3px}
+.home-range-options{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 18px}
+.home-range-chip{min-height:42px;padding:0 13px;border:1px solid #cfe4f3;border-radius:12px;background:#f0f8fd;color:#126cae;font-size:12px;font-weight:850;letter-spacing:.2px}
+.home-range-chip.active{border-color:#168bd0;background:#dff2fd;color:#0b4772;box-shadow:inset 0 0 0 1px #168bd0}
+.home-number-entry #get-number-range{width:100%;min-height:55px;border:1px solid #d7e6f2!important;border-radius:13px!important;background:#f8fbfe!important;text-align:center;font-size:18px;font-weight:800;letter-spacing:.4px}
+.home-number-entry .get-number-submit{width:100%;min-height:58px;margin-top:13px;border-radius:13px!important;font-size:15px;font-weight:850}
+.home-number-entry #get-number-status{display:block;min-height:17px;margin-top:10px;color:#68839a;font-size:11px;line-height:1.5}
+.home-order-history{margin:0 0 20px!important;padding:20px!important;border:1px solid #dce9f3!important;border-radius:19px!important;background:#fff!important}
+.home-history-filters{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px;padding:2px 0 7px}
+.home-history-filters button{flex:0 0 auto;min-height:36px;padding:0 15px;border:1px solid #dce9f3;border-radius:22px;background:#f6fafe;color:#68839a;font-size:11px;font-weight:800}
+.home-history-filters button.active{border-color:#8acff0;background:#e6f6fe;color:#126cae}
+.home-order-history .number-order-card{margin:9px 0;padding:14px;border:1px solid #dce9f3;border-radius:13px;background:#f9fcff}
+.home-order-history .clear-orders-button{margin-top:12px}
+@media(max-width:600px){
+ .home-number-hero{padding-top:7px!important}
+ .home-order-stats .number-stat-card{min-height:100px;padding:15px 13px}
+ .home-order-stats .number-stat-card strong{font-size:27px}
+ .home-number-entry{padding:18px!important}
+ .home-range-chip{min-height:40px;padding:0 11px;font-size:11px}
+ .home-order-history{padding:16px!important}
+}
+.dark-theme .home-order-stats,.dark-theme .home-order-stats .number-stat-card,.dark-theme .home-number-entry,.dark-theme .home-order-history{background:#10243a!important;border-color:#294761!important}
+.dark-theme .home-order-stats .number-stat-card strong{color:#eaf5ff!important}
+.dark-theme .home-range-chip{background:#0d2a43;border-color:#285779;color:#b9eaff}
+.dark-theme .home-range-chip.active{background:#16476a;border-color:#38bdf8}
+.dark-theme .home-history-filters button{background:#0d2036;border-color:#294761;color:#a7bfd2}
+.dark-theme .home-history-filters button.active{background:#153653;border-color:#38bdf8;color:#c9efff}

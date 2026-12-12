@@ -576,13 +576,20 @@ function getFeedServiceLabel(item) {
 function getFavouriteApps(){try{return JSON.parse(localStorage.getItem('mrleo-favourite-apps')||'[]')}catch{return []}}
 function renderServicePicker() {
   const picker = document.querySelector('#service-picker');
-  const services = ['Facebook', 'WhatsApp', 'TikTok', 'Instagram', 'Telegram', 'WeChat', 'imo'];
+  const serviceCounts = new Map();
+  allRanges.forEach(item => {
+    const raw = getServiceKey(item);
+    const label = getServiceLabel(raw);
+    if (!label || /^(other|unknown|null|undefined)$/i.test(label)) return;
+    serviceCounts.set(label, (serviceCounts.get(label) || 0) + 1);
+  });
+  const services = [...serviceCounts.keys()].sort((a, b) => a.localeCompare(b));
   if (!services.length) {
-    picker.innerHTML = '<div class="empty-state">No supported apps have available numbers right now.</div>';
+    picker.innerHTML = '<div class="empty-state">No services have available number ranges right now.</div>';
     return;
   }
   picker.innerHTML = services.map(label => {
-    const count = allRanges.filter(item => getServiceLabel(getServiceKey(item)) === label).length;
+    const count = serviceCounts.get(label);
     return `
       <div class="service-card" data-service="${escapeHTML(label)}" data-count="${count}">
         <span class="service-icon">${getServiceIcon(label) ? `<img src="${getServiceIcon(label)}" alt="${escapeHTML(label)} logo" loading="lazy">` : escapeHTML(getServiceIcon(label) || '▦')}</span>

@@ -25,7 +25,7 @@ document.querySelector('#app').innerHTML = `
     <button class="menu-link active" data-go="home" data-icon="home">Home</button>
     <button class="menu-link" data-go="numbers" data-icon="numbers">Available Numbers</button>
     <button class="menu-link" data-go="country" data-icon="country">Country</button>
-    <button class="menu-link" data-go="home" data-icon="numbers">Get Number</button>
+    <button class="menu-link" data-go="get-number" data-icon="numbers">Get Number</button>
     <div class="menu-heading"><strong>ACCOUNT</strong></div>
     <button class="menu-link" data-go="profile" data-icon="user">My Account</button>
     <button class="menu-link" data-go="developer-api" data-icon="code">Developer API</button>

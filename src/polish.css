@@ -226,3 +226,26 @@ input::placeholder,textarea::placeholder{color:#91a5b8}
 .dark-theme .topbar-notification-heading button{background:#173a59;color:#eaf5ff}
 .dark-theme .topbar-notification-view-all{background:#102f4b;color:#8ed8ff;border-color:#294761}
 @media(max-width:480px){.topbar-notification-panel{right:-44px;width:min(340px,calc(100vw - 20px))}}
+
+
+/* Keep the notification popup fully inside the phone viewport */
+.topbar{position:relative;z-index:100}
+.topbar-notification-wrap{position:static}
+.topbar-notification-panel{
+ position:fixed!important;top:calc(68px + env(safe-area-inset-top))!important;
+ right:max(12px,calc((100vw - 360px)/2))!important;left:auto!important;
+ width:min(360px,calc(100vw - 24px))!important;
+ max-width:calc(100vw - 24px)!important;
+ max-height:min(68dvh,560px)!important;
+}
+@media(max-width:700px){
+ .topbar-notification-panel{
+  top:calc(62px + env(safe-area-inset-top))!important;
+  right:12px!important;left:12px!important;
+  width:auto!important;max-width:none!important;
+  max-height:min(68dvh,560px)!important;
+ }
+}
+@media(max-width:380px){
+ .topbar-notification-panel{right:10px!important;left:10px!important}
+}

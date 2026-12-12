@@ -557,16 +557,16 @@ function getServiceIcon(label) {
   const aliases = {
     twitter: 'x', xcom: 'x', fb: 'facebook', wa: 'whatsapp',
     tg: 'telegram', ig: 'instagram', tt: 'tiktok', wx: 'wechat',
-    kakaotalk: 'kakaotalk', didi: 'didi', didiglobal: 'didi',
+    kakaotalk: 'kakaotalk',
     ding: 'dingtalk', dingtalkapp: 'dingtalk',
     teams: 'microsoftteams', ms teams: 'microsoftteams',
     playstationnetwork: 'playstation', epic: 'epicgames',
     riot: 'riotgames'
   };
   if (name === 'imo') return 'https://api.iconify.design/token/imo.svg?color=%2333A9FF';
+  if (name === 'didi' || name === 'didiglobal') return 'https://api.iconify.design/simple-icons/didi.svg';
   const key = aliases[name] || Object.keys(icons).find(app => name === app || name.includes(app));
   if (key) return 'https://cdn.simpleicons.org/' + key + '/' + icons[key];
-  if (name === 'didi') return 'https://api.iconify.design/simple-icons/didi.svg';
   return '';
 }
 function getFeedServiceLabel(item) {

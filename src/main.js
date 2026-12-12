@@ -23,7 +23,7 @@ document.querySelector('#app').innerHTML = `
   <nav id="side-menu" class="side-menu" aria-hidden="true">
     <div class="menu-brand"><img src="/mrleo-logo.svg" alt="MRLEO DIGITAL"><div><strong>MRLEO DIGITAL</strong><small>Connect · Access · Grow</small></div></div>
     <div class="menu-heading"><strong>MAIN</strong><button id="menu-close" aria-label="Close menu">×</button></div>
-    <button class="menu-link" data-go="home" data-icon="home">Home</button>
+    <button class="menu-link" data-go="home" data-icon="home">Get Number</button>
     <button class="menu-link" data-go="numbers" data-icon="numbers">Available Numbers</button>
     <button class="menu-link" data-go="radar" data-icon="radar">Live Radar</button>
     <button class="menu-link" data-go="withdrawals" data-icon="withdraw">Withdraw</button>
@@ -47,7 +47,7 @@ document.querySelector('#app').innerHTML = `
     </div>
   </nav><div id="menu-backdrop" class="menu-backdrop"></div>
   <nav class="mobile-bottom-nav" aria-label="Primary navigation">
-    <button type="button" data-mobile-go="home" class="is-active"><span class="mobile-nav-icon">⌂</span><small>Home</small></button>
+    <button type="button" data-mobile-go="home" class="is-active"><span class="mobile-nav-icon">⌂</span><small>Get Number</small></button>
     <button type="button" data-mobile-go="numbers"><span class="mobile-nav-icon">▦</span><small>Numbers</small></button>
     <button type="button" data-mobile-go="radar"><span class="mobile-nav-icon">⌁</span><small>Radar</small></button>
     <button type="button" data-mobile-go="wallet"><span class="mobile-nav-icon">▣</span><small>Withdraw</small></button>

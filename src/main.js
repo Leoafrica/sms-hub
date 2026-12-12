@@ -1733,8 +1733,6 @@ async function initializeDashboard(user = null) {
   }));
   document.querySelector('#refresh-orders').addEventListener('click', loadNumberOrders);
   document.querySelector('#clear-orders').addEventListener('click', clearNumberOrders);
-  document.querySelector('#change-selected-range').addEventListener('click', () => showScreen('numbers'));
-  document.querySelector('#clear-selected-range').addEventListener('click', () => { const input = document.querySelector('#get-number-range'); if (input) { input.value = ''; input.dataset.selectedRange = ''; } const preview = document.querySelector('#selected-range-preview'); if (preview) preview.hidden = true; const status = document.querySelector('#get-number-status'); if (status) status.textContent = 'Selection cleared. Choose a new service and country.'; });
   document.querySelector('#get-number-range').addEventListener('input', event => {
     const input = event.currentTarget;
     if (input.dataset.selectedRange && input.value.trim() !== input.dataset.selectedRange) {

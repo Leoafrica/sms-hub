@@ -1934,3 +1934,11 @@ input:focus,select:focus,textarea:focus,.feature-search:focus{border-color:#38bd
 @media(max-width:480px){.home-order-history .section-heading{align-items:flex-start;gap:10px}.home-order-actions{gap:6px}.home-order-actions .clear-orders-button{padding:7px 8px;font-size:10px}.home-order-actions .refresh{padding:7px 9px;font-size:10px}}
 .dark-theme .home-order-actions .clear-orders-button{background:#142b40;border-color:#34536d;color:#b8ccdc}
 .dark-theme .home-order-actions .clear-orders-button:hover{background:#3a252b;border-color:#75434b;color:#ffd5d9}
+
+
+/* Use the original MRLEO logo as the top-left menu trigger. */
+.topbar:after{content:none!important}
+#menu-toggle.menu-logo-toggle{display:grid;place-items:center;width:48px;height:48px;padding:4px;background:transparent!important;border:0!important;border-radius:0;box-shadow:none}
+#menu-toggle.menu-logo-toggle img{display:block;width:100%;height:100%;object-fit:contain}
+#menu-toggle.menu-logo-toggle i{display:none}
+@media(max-width:600px){#menu-toggle.menu-logo-toggle{width:44px;height:44px}}

@@ -176,3 +176,28 @@ input::placeholder,textarea::placeholder{color:#91a5b8}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Persistent notification bell in the global app header */
+.topbar{display:flex;align-items:center;gap:12px}
+.topbar-notification-button{
+  position:relative;display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;
+  padding:0;border:1px solid rgba(155,207,239,.28);border-radius:13px;
+  background:#102d4d;color:#eaf7ff;cursor:pointer;
+  transition:background .18s ease,border-color .18s ease,transform .18s ease
+}
+.topbar-notification-button:hover{background:#16436a;border-color:#38bdf8}
+.topbar-notification-button:active{transform:scale(.96)}
+.topbar-notification-button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.topbar-notification-button.has-unread svg{color:#8edcff}
+.topbar-notification-count{
+  position:absolute;top:-5px;right:-5px;display:grid;place-items:center;
+  min-width:18px;height:18px;padding:0 4px;border:2px solid #071a33;border-radius:99px;
+  background:#ef4444;color:#fff;font-size:9px;font-weight:900;line-height:1
+}
+.topbar-notification-count[hidden]{display:none}
+#topbar-actions{margin-left:auto}
+@media(max-width:480px){
+  .topbar{gap:8px}
+  .topbar-notification-button{flex-basis:38px;width:38px;height:38px;border-radius:12px}
+}

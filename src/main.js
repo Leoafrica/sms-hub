@@ -92,9 +92,16 @@ document.querySelector('#app').innerHTML = `
       </section>
       <section class="available-directory-panel">
         <div class="available-section-heading"><div><p class="eyebrow">CHOOSE A SERVICE</p><h2>Popular services</h2><small>Select an app to view its available countries.</small></div><span class="available-total" id="available-total-ranges">— ranges</span></div>
-        <div class="available-filter-row" role="group" aria-label="Filter services"><button type="button" class="available-filter active" data-service-filter="all">All services</button><button type="button" class="available-filter" data-service-filter="available">In stock</button><label class="available-sort-label">Sort countries<select id="available-sort" aria-label="Sort countries"><option value="name">Country A–Z</option><option value="ranges">Most ranges</option><option value="apps">Most apps</option></select></label></div>
+        <div class="available-filter-row" role="group" aria-label="Filter services"><button type="button" class="available-filter active" data-service-filter="all">All services</button><button type="button" class="available-filter" data-service-filter="available">In stock</button><label class="available-sort-label">Sort countries<select id="available-sort" aria-label="Sort countries"><option value="name">Country A–Z</option><option value="ranges">Most ranges</option></select></label></div>
         <div id="service-picker" class="service-grid"><div class="loading">Loading available apps...</div></div>
-        <div id="range-browser" hidden></div>
+        <div id="range-browser" class="available-range-browser" hidden>
+          <div class="available-range-browser-heading">
+            <button id="back-to-services" class="available-back-button" type="button">← All services</button>
+            <div><p class="eyebrow">AVAILABLE COUNTRIES</p><h3 id="selected-service-title">Service numbers</h3></div>
+          </div>
+          <label class="available-search available-country-search"><span>⌕</span><input id="country-search" type="search" placeholder="Search countries..." aria-label="Search countries"></label>
+          <div id="ranges" class="available-country-ranges"></div>
+        </div>
       </section>
     </div>
     <div class="screen" id="screen-get-number" data-screen="get-number" hidden>
@@ -1827,7 +1834,7 @@ async function initializeDashboard(user = null) {
   document.querySelector('#settings-account-link').addEventListener('click',()=>showScreen('profile'));
   document.querySelector('#refresh-wallet').addEventListener('click', loadWallet);
   document.querySelector('#refresh-ranges').addEventListener('click', loadRanges);
-  document.querySelector('#available-search')?.addEventListener('input', () => { const countrySearch = document.querySelector('#country-search'); if (countrySearch) countrySearch.value = document.querySelector('#available-search').value; applyAvailableServiceFilters(); });
+  document.querySelector('#available-search')?.addEventListener('input', () => { const query = document.querySelector('#available-search').value; const countrySearch = document.querySelector('#country-search'); if (countrySearch) countrySearch.value = query; applyAvailableServiceFilters(); });
   document.querySelector('#available-sort')?.addEventListener('change', () => { applyAvailableCountrySearch(); applyCountrySearch(); });
   document.querySelectorAll('[data-service-filter]').forEach(button => button.addEventListener('click', () => {
     document.querySelectorAll('[data-service-filter]').forEach(item => item.classList.toggle('active', item === button));
@@ -1884,7 +1891,7 @@ async function initializeDashboard(user = null) {
     const card = event.target.closest('[data-service]');
     if (card) showServiceRanges(card.dataset.service);
   });
-  document.querySelector('#back-to-services').addEventListener('click', showAllServices);
+  document.querySelector('#back-to-services')?.addEventListener('click', showAllServices);
   document.querySelector('#refresh-withdrawals').addEventListener('click', loadWithdrawals);
   document.querySelector('#refresh-admin-withdrawals').addEventListener('click', loadWithdrawals);
   document.querySelector('#refresh-announcements').addEventListener('click',loadAnnouncements);
@@ -1899,7 +1906,7 @@ async function initializeDashboard(user = null) {
   document.querySelectorAll('[data-copy-value]').forEach(button=>button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(button.dataset.copyValue);button.textContent='Copied';setTimeout(()=>button.textContent='Copy URL',1600);}catch{button.textContent='Select URL to copy';}}));
   document.querySelector('#create-developer-key').addEventListener('click',createDeveloperKey);
   document.querySelector('#publish-announcement').addEventListener('click',publishAnnouncement);
-  document.querySelector('#country-search').addEventListener('input',applyCountrySearch);
+  document.querySelector('#country-search')?.addEventListener('input', applyCountrySearch);
   document.querySelector('#available-country-search')?.addEventListener('input',applyAvailableCountrySearch);
   
   if(localStorage.getItem('mrleo-theme')==='dark'){document.body.classList.add('dark-theme');}

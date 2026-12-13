@@ -1922,10 +1922,13 @@ async function initializeDashboard(user = null) {
     }
   });
   document.querySelector('#home-view-activity').addEventListener('click', () => showScreen('withdrawals'));
-  // Reveal the dashboard immediately after sign-in; each section loads its own data independently.
-  const initialScreen = screenFromPath(window.location.pathname);
+  // Restore the last open page on reload, while respecting a directly opened page URL.
+  const routeScreen = screenFromPath(window.location.pathname);
+  const savedScreen = localStorage.getItem('mrleo-last-screen');
+  const hasSavedScreen = savedScreen && savedScreen !== 'admin' && document.querySelector(`[data-screen="${savedScreen}"]`);
+  const initialScreen = routeScreen !== 'home' ? routeScreen : (hasSavedScreen ? savedScreen : 'home');
   showScreen(initialScreen, { updateUrl: false });
-  window.history.replaceState({ mrleoScreen: initialScreen }, '', initialScreen === 'get-number' ? '/getnumber' : '/');
+  window.history.replaceState({ mrleoScreen: initialScreen }, '', screenRoutes[initialScreen] || '/');
   loadNotifications();
   if (notificationTimer) clearInterval(notificationTimer);
   notificationTimer = setInterval(() => { if (!document.hidden) loadNotifications(); }, 30000);

@@ -1924,7 +1924,25 @@ async function initializeDashboard(user = null) {
   document.querySelector('#home-view-activity').addEventListener('click', () => showScreen('withdrawals'));
   // Restore the most recently selected screen first. This survives hosts that
   // rewrite deep links to the site root when the browser reloads.
-  const savedScreen = localStorage.getItem('mrleo-last-screen');
+  // Save the visible page both during navigation and immediately before a reload.
+  const getVisibleScreen = () => {
+    const active = document.querySelector('[data-screen].active:not([hidden])');
+    return active?.dataset.screen || localStorage.getItem('mrleo-last-screen') || 'home';
+  };
+  const persistVisibleScreen = () => {
+    const current = getVisibleScreen();
+    if (current !== 'admin' && screenRoutes[current]) {
+      localStorage.setItem('mrleo-last-screen', current);
+      sessionStorage.setItem('mrleo-last-screen', current);
+    }
+  };
+  window.addEventListener('pagehide', persistVisibleScreen);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') persistVisibleScreen();
+  });
+
+  const savedScreen = sessionStorage.getItem('mrleo-last-screen')
+    || localStorage.getItem('mrleo-last-screen');
   const hasSavedScreen = savedScreen && savedScreen !== 'admin' && document.querySelector(`[data-screen="${savedScreen}"]`);
   const routeScreen = screenFromPath(window.location.pathname);
   const initialScreen = hasSavedScreen ? savedScreen : routeScreen;

@@ -2321,3 +2321,78 @@ footer{color:#927d60!important}
 .dark-theme #screen-radar .radar-carrier-legend>span{background:#0d2036;border-color:#294761;color:#c3d8e9}
 .dark-theme #screen-radar .radar-carrier-legend b{color:#eaf5ff}
 @media(max-width:600px){#screen-radar .radar-analytics-grid{grid-template-columns:minmax(0,1fr)}#screen-radar .radar-analytics-card{padding:14px}#screen-radar .radar-app-chart{min-height:164px}#screen-radar .radar-vbar-chart{min-height:158px;gap:4px}#screen-radar .radar-vbar-column{height:154px}#screen-radar .radar-vbar-track{height:92px;width:min(100%,29px)}}
+
+
+/* MRLEO DIGITAL — refreshed Get Number experience */
+#screen-get-number .get-number-entry-panel{
+  position:relative;overflow:hidden;margin-top:12px;padding:22px 18px;
+  border:1px solid #dce9f8;border-radius:22px;
+  background:linear-gradient(145deg,#071b3b 0%,#102f5b 62%,#15558b 100%);
+  box-shadow:0 14px 34px rgba(7,27,59,.16);color:#fff
+}
+#screen-get-number .get-number-entry-panel:before{
+  content:"";position:absolute;width:190px;height:190px;right:-72px;top:-95px;
+  border:1px solid rgba(139,210,255,.22);border-radius:50%;
+  box-shadow:0 0 0 22px rgba(139,210,255,.045),0 0 0 44px rgba(139,210,255,.035);
+  pointer-events:none
+}
+#screen-get-number .get-number-entry-panel .section-heading,
+#screen-get-number .get-number-entry-panel>*{position:relative;z-index:1}
+#screen-get-number .get-number-entry-panel .eyebrow{
+  color:#78caff;font-size:10px;font-weight:800;letter-spacing:1.8px
+}
+#screen-get-number .get-number-entry-panel h2{
+  color:#fff;font-size:25px;letter-spacing:-.7px;margin:3px 0 7px
+}
+#screen-get-number .get-number-entry-panel .section-heading small{
+  display:block;max-width:290px;color:#c3d8ee;font-size:12px;line-height:1.6
+}
+#screen-get-number .get-number-entry-panel .home-range-label,
+#screen-get-number .get-number-entry-panel .range-input-label{
+  display:block;margin:19px 0 9px;color:#b8d8f4;font-size:10px;
+  font-weight:800;letter-spacing:1.1px
+}
+#screen-get-number .get-number-entry-panel .home-range-options{
+  display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px
+}
+#screen-get-number .get-number-entry-panel .home-range-options button,
+#screen-get-number .get-number-entry-panel .home-range-options [data-home-range]{
+  min-height:38px;padding:0 12px;border:1px solid rgba(160,207,245,.35);
+  border-radius:10px;background:rgba(255,255,255,.09);color:#eaf6ff;
+  font-size:11px;font-weight:700
+}
+#screen-get-number .get-number-entry-panel .home-range-options .active{
+  border-color:#79caff;background:#dff3ff;color:#09274b
+}
+#screen-get-number .get-number-entry-panel .selected-range-preview{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin:10px 0;padding:12px 13px;border:1px solid rgba(121,202,255,.48);
+  border-radius:12px;background:rgba(104,185,244,.13);color:#fff
+}
+#screen-get-number .get-number-entry-panel #get-number-range{
+  width:100%;min-height:52px;margin:0;padding:0 15px;border:1.5px solid #9bcdf1;
+  border-radius:13px;background:#fff;color:#102b4b;font-size:15px;font-weight:650;
+  outline:none;box-shadow:0 4px 15px rgba(0,0,0,.1)
+}
+#screen-get-number .get-number-entry-panel #get-number-range:focus{
+  border-color:#56bdff;box-shadow:0 0 0 3px rgba(86,189,255,.2)
+}
+#screen-get-number .get-number-entry-panel .range-input-hint{
+  margin:9px 0 16px;color:#c3d8ee;font-size:11px;line-height:1.55
+}
+#screen-get-number .get-number-entry-panel .get-number-submit{
+  width:100%;min-height:52px;border:0;border-radius:13px;
+  background:linear-gradient(100deg,#69caff,#a3e0ff);color:#06264a;
+  font-size:14px;font-weight:850;letter-spacing:.1px;
+  box-shadow:0 8px 20px rgba(0,0,0,.16)
+}
+#screen-get-number .get-number-entry-panel #get-number-status{
+  display:block;min-height:18px;margin-top:12px;color:#d6ecff;font-size:11px
+}
+#screen-get-number .get-number-inbox-panel{
+  margin-top:14px;border:1px solid #e2ebf6;border-radius:18px
+}
+@media(max-width:480px){
+  #screen-get-number .get-number-entry-panel{padding:20px 15px;border-radius:19px}
+  #screen-get-number .get-number-entry-panel h2{font-size:23px}
+}

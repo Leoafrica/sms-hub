@@ -2093,10 +2093,7 @@ async function initializeDashboard(user = null) {
     }
   }
 
-  // Restore the last open screen after a page reload.
-  const savedScreen = localStorage.getItem('mrleo-last-screen');
-  const validScreen = savedScreen && document.querySelector(`[data-screen="${savedScreen}"]`) && savedScreen !== 'admin';
-  showScreen(window.location.pathname.replace(/\/+$/, '') === '/getnumber' ? 'get-number' : (validScreen ? savedScreen : 'home'));
+  // The current page was already restored during dashboard initialization.
 
   // Load data only when its screen is opened, instead of hitting every service at startup.
   setInterval(updateOrderCountdowns, 1000);

@@ -1922,11 +1922,12 @@ async function initializeDashboard(user = null) {
     }
   });
   document.querySelector('#home-view-activity').addEventListener('click', () => showScreen('withdrawals'));
-  // Restore the last open page on reload, while respecting a directly opened page URL.
-  const routeScreen = screenFromPath(window.location.pathname);
+  // Restore the most recently selected screen first. This survives hosts that
+  // rewrite deep links to the site root when the browser reloads.
   const savedScreen = localStorage.getItem('mrleo-last-screen');
   const hasSavedScreen = savedScreen && savedScreen !== 'admin' && document.querySelector(`[data-screen="${savedScreen}"]`);
-  const initialScreen = routeScreen !== 'home' ? routeScreen : (hasSavedScreen ? savedScreen : 'home');
+  const routeScreen = screenFromPath(window.location.pathname);
+  const initialScreen = hasSavedScreen ? savedScreen : routeScreen;
   showScreen(initialScreen, { updateUrl: false });
   window.history.replaceState({ mrleoScreen: initialScreen }, '', screenRoutes[initialScreen] || '/');
   loadNotifications();

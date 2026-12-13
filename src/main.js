@@ -106,14 +106,14 @@ document.querySelector('#app').innerHTML = `
     </div>
     <div class="screen" id="screen-get-number" data-screen="get-number" hidden>
       <section class="panel get-number-entry-panel get-number-active-panel">
-      <div class="section-heading"><div><p class="eyebrow">QUICK ORDER</p><h2>Take a number</h2><small>Choose a live range below, then request your number.</small></div></div>
+      <div class="section-heading"><div><p class="eyebrow">GET NUMBER</p><h2>Request a number</h2><small>Enter a range code or select one below, then tap Get Number.</small></div></div>
       <div class="home-range-label">TARGET RANGE / CODE</div>
       <div id="get-number-range-options" class="home-range-options"><span class="loading">Loading available ranges…</span></div>
       <div class="selected-range-preview selected-range-code-preview" id="selected-range-preview" hidden><strong id="selected-range-code"></strong><span class="selected-range-check">✓</span></div>
-      <label class="range-input-label" for="get-number-range">SELECTED RANGE</label>
-      <input id="get-number-range" class="feature-search" type="text" placeholder="Tap a range above or browse Available Numbers" autocomplete="off" spellcheck="false">
-      <p class="range-input-hint">Choose from live provider ranges. Your selected range is kept unchanged.</p>
-      <button id="assign-number" class="primary-action get-number-submit" type="button">＋ Take 1 number</button>
+      <label class="range-input-label" for="get-number-range">ENTER RANGE CODE</label>
+      <input id="get-number-range" class="feature-search" type="text" placeholder="Paste or type the exact range code" autocomplete="off" spellcheck="false" aria-describedby="get-number-range-hint">
+      <p class="range-input-hint" id="get-number-range-hint">Use an exact range code from Available Numbers. Your number will be requested when you tap the button.</p>
+      <button id="assign-number" class="primary-action get-number-submit" type="button">Get Number →</button>
       <small id="get-number-status" aria-live="polite"></small>
     </section>
       <section class="panel get-number-inbox-panel"><div class="section-heading"><div><p class="eyebrow">NUMBER & OTP</p><h2>Your number</h2><small>Your assigned number will appear here and be copied automatically.</small></div></div><div id="inbox" class="empty-state">Choose a range to request your number.</div></section>
@@ -781,7 +781,7 @@ async function selectRangeForOrdering(item, serviceName = '') {
   let copied = false;
   try { await navigator.clipboard.writeText(range); copied = true; } catch { /* Clipboard permissions vary by browser. */ }
   if (status) status.textContent = copied ? 'Range selected and copied. Your number is ready to request.' : 'Range selected. Your number is ready to request.';
-  showScreen('home');
+  showScreen('get-number');
 }
 
 function showCountryRanges(countryKey) {
@@ -1871,19 +1871,18 @@ async function initializeDashboard(user = null) {
     const preview = document.querySelector('#selected-range-preview');
     if (preview) preview.hidden = false;
     showScreen('get-number');
-    document.querySelector('#get-number-status').textContent = 'Selected range: ' + exactRange + '. Requesting your number…';
-    document.querySelector('#assign-number').click();
+    document.querySelector('#get-number-status').textContent = 'Range selected: ' + exactRange + '. Tap Get Number when you are ready.';
   }));
   document.querySelector('#assign-number').addEventListener('click', async () => {
     const input = document.querySelector('#get-number-range');
     const status = document.querySelector('#get-number-status');
     const range = input.value.trim();
-    if (!range) { status.textContent = 'Paste or copy an available range first.'; input.focus(); return; }
+    if (!range) { status.textContent = 'Enter an available range code first.'; input.focus(); return; }
     const button = document.querySelector('#assign-number');
     button.disabled = true; button.textContent = 'Assigning number...'; status.textContent = '';
     try { await provisionNumber(range, button); status.textContent = 'Number request processed. Check your inbox and order tracker.'; }
     catch (error) { status.textContent = error.message || 'Unable to assign this number.'; }
-    finally { button.disabled = false; button.textContent = 'Get assigned number →'; }
+    finally { button.disabled = false; button.textContent = 'Get Number →'; }
   });
   document.querySelector('#service-picker').addEventListener('click', event => {
     const favourite = event.target.closest('[data-favorite]');

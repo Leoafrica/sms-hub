@@ -79,10 +79,14 @@ document.querySelector('#app').innerHTML = `
       <button id="home-quick-continue" class="quick-order-submit" type="button"><span aria-hidden="true">＋</span> Continue to Get Number</button>
     </section>
     <section class="panel order-tracker-panel home-order-history">
-      <div class="section-heading"><div><p class="eyebrow">YOUR ACTIVITY</p><h2>Transaction history</h2><small class="order-tracker-note">Your recent number requests and their status.</small></div><div class="home-order-actions"><button class="refresh" id="refresh-orders" type="button">Refresh</button></div></div>
-      <div class="home-history-filters" role="group" aria-label="Filter transaction history"><button type="button" class="active" data-order-filter="all">All</button><button type="button" data-order-filter="success">Done</button><button type="button" data-order-filter="pending">Waiting</button><button type="button" data-order-filter="failed">Failed</button></div>
+      <div class="history-heading"><div><p class="eyebrow">YOUR ACTIVITY</p><h2>Number history</h2><small class="order-tracker-note">Your 100 most recent number requests.</small></div><button class="history-refresh" id="refresh-orders" type="button" aria-label="Refresh number history" title="Refresh">↻</button></div>
+      <div class="history-filter-row">
+        <div class="home-history-filters" role="group" aria-label="Filter number history">
+          <button type="button" class="active" data-order-filter="all">All</button><button type="button" data-order-filter="success">Done</button><button type="button" data-order-filter="pending">Waiting</button><button type="button" data-order-filter="failed">Failed</button>
+        </div>
+        <button class="history-reset-filter" id="reset-order-filter" type="button">Reset filter</button>
+      </div>
       <div id="number-orders" class="number-order-list"><div class="loading">Loading your orders...</div></div>
-      <button class="clear-orders-button" id="clear-orders" type="button">Clear numbers</button>
     </section>
     </div>
     <div class="screen" id="screen-numbers" data-screen="numbers" hidden>
@@ -1038,11 +1042,11 @@ async function loadNumberOrders() {
     const winRateNode = document.querySelector('#number-stat-win-rate');
     if (winRateNode) winRateNode.textContent = (safeOrders.length ? Math.round(counts.success / safeOrders.length * 100) : 0) + '%';
     if (!safeOrders.length) {
-      container.innerHTML = '<div class="empty-state">No number orders yet. Your purchased numbers will appear here.</div>';
+      container.innerHTML = '<div class="history-empty"><span class="history-empty-icon" aria-hidden="true">—</span><strong>There are no numbers yet.</strong><p>Your number activity will appear here.</p></div>';
       return;
     }
     const visibleOrders = activeOrderFilter === 'all' ? safeOrders : safeOrders.filter(order => (['pending','success','failed'].includes(order.status) ? order.status : 'pending') === activeOrderFilter);
-    if (!visibleOrders.length) { container.innerHTML = '<div class="empty-state">No ' + (activeOrderFilter === 'success' ? 'completed' : activeOrderFilter) + ' requests yet.</div>'; return; }
+    if (!visibleOrders.length) { container.innerHTML = '<div class="history-empty"><span class="history-empty-icon" aria-hidden="true">—</span><strong>No ' + (activeOrderFilter === 'success' ? 'completed' : activeOrderFilter) + ' numbers yet.</strong><p>Choose another filter to see more activity.</p></div>'; return; }
     container.innerHTML = visibleOrders.map(order => {
       const status = ['pending', 'success', 'failed'].includes(order.status) ? order.status : 'pending';
       const label = status === 'success' ? 'Success' : status === 'failed' ? 'Failed' : 'Pending';
@@ -1844,7 +1848,11 @@ async function initializeDashboard(user = null) {
     applyAvailableServiceFilters();
   }));
   document.querySelector('#refresh-orders').addEventListener('click', loadNumberOrders);
-  document.querySelector('#clear-orders').addEventListener('click', clearNumberOrders);
+  document.querySelector('#reset-order-filter').addEventListener('click', () => {
+     activeOrderFilter = 'all';
+     document.querySelectorAll('[data-order-filter]').forEach(item => item.classList.toggle('active', item.dataset.orderFilter === 'all'));
+     loadNumberOrders();
+   });
   document.querySelector('#home-quick-continue').addEventListener('click', () => {
      const value = document.querySelector('#home-quick-range').value.trim();
      const target = document.querySelector('#get-number-range');

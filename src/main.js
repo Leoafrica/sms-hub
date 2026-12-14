@@ -71,9 +71,12 @@ document.querySelector('#app').innerHTML = `
       <strong id="number-stat-failed" hidden>0</strong>
     </section>
     <section class="panel get-number-entry-panel home-number-entry">
-      <div class="section-heading"><div><p class="eyebrow">QUICK ORDER</p><h2>Take a number</h2><small>Tap the exact live range you want. We’ll open Get Number and request it automatically.</small></div></div>
+      <div class="section-heading"><div><p class="eyebrow">QUICK ORDER</p><h2>Take a number</h2><small>Select a live range or enter its exact code to continue to Get Number.</small></div></div>
       <div class="home-range-label">TARGET RANGE / CODE</div>
       <div id="home-range-options" class="home-range-options"><span class="loading">Loading available ranges…</span></div>
+      <label class="quick-order-input-label" for="home-quick-range">ENTER RANGE CODE</label>
+      <input id="home-quick-range" class="quick-order-range-input" type="text" placeholder="Enter or paste the exact range code" autocomplete="off" spellcheck="false">
+      <button id="home-quick-continue" class="quick-order-submit" type="button"><span aria-hidden="true">＋</span> Continue to Get Number</button>
     </section>
     <section class="panel order-tracker-panel home-order-history">
       <div class="section-heading"><div><p class="eyebrow">YOUR ACTIVITY</p><h2>Transaction history</h2><small class="order-tracker-note">Your recent number requests and their status.</small></div><div class="home-order-actions"><button class="refresh" id="refresh-orders" type="button">Refresh</button></div></div>
@@ -1842,7 +1845,24 @@ async function initializeDashboard(user = null) {
   }));
   document.querySelector('#refresh-orders').addEventListener('click', loadNumberOrders);
   document.querySelector('#clear-orders').addEventListener('click', clearNumberOrders);
-  document.querySelector('#get-number-range').addEventListener('input', event => {
+  document.querySelector('#home-quick-continue').addEventListener('click', () => {
+     const value = document.querySelector('#home-quick-range').value.trim();
+     const target = document.querySelector('#get-number-range');
+     const status = document.querySelector('#get-number-status');
+     if (!value) { document.querySelector('#home-quick-range').focus(); return; }
+     target.value = value;
+     target.dataset.selectedRange = value;
+     const selectedCode = document.querySelector('#selected-range-code');
+     if (selectedCode) selectedCode.textContent = value;
+     const preview = document.querySelector('#selected-range-preview');
+     if (preview) preview.hidden = false;
+     showScreen('get-number');
+     status.textContent = 'Range selected: ' + value + '. Tap Get Number to submit your request.';
+   });
+   document.querySelector('#home-quick-range').addEventListener('keydown', event => {
+     if (event.key === 'Enter') document.querySelector('#home-quick-continue').click();
+   });
+   document.querySelector('#get-number-range').addEventListener('input', event => {
     const input = event.currentTarget;
     if (input.dataset.selectedRange && input.value.trim() !== input.dataset.selectedRange) {
       input.dataset.selectedRange = '';
@@ -1864,6 +1884,8 @@ async function initializeDashboard(user = null) {
     if (!exactRange) return;
     const input = document.querySelector('#get-number-range');
     input.value = exactRange;
+     const quickInput = document.querySelector('#home-quick-range');
+     if (quickInput) quickInput.value = exactRange;
     input.dataset.selectedRange = exactRange;
     document.querySelectorAll('.home-range-chip').forEach(item => item.classList.toggle('active', item === chip));
     const selectedCode = document.querySelector('#selected-range-code');

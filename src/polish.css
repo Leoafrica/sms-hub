@@ -286,3 +286,41 @@ input::placeholder,textarea::placeholder{color:#91a5b8}
 .dark-theme .quick-order-range-input{border-color:#315777;background:#081b30;color:#f0f8ff}
 .dark-theme .quick-order-range-input:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.16)}
 @media(max-width:420px){.home-number-entry{padding:17px!important;border-radius:17px!important}.home-number-entry .home-range-options .home-range-chip{min-height:45px!important}.quick-order-submit{min-height:56px}}
+
+
+
+/* Refined Number History — MRLEO navy and sky-blue */
+.home-order-history{overflow:hidden;border-radius:20px!important;padding:0!important}
+.home-order-history .history-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:22px 20px 16px}
+.home-order-history .history-heading h2{margin:0;font-size:clamp(20px,5vw,25px);letter-spacing:-.035em}
+.home-order-history .history-heading .eyebrow{margin:0 0 7px}
+.home-order-history .order-tracker-note{margin-top:7px;font-size:12px;line-height:1.5}
+.history-refresh{flex:0 0 42px;width:42px;height:42px;border:1px solid #c8dff1;border-radius:50%;background:#eef7ff;color:#147fc0;font-size:24px;line-height:1;cursor:pointer}
+.history-filter-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 20px 17px;border-bottom:1px solid #dce7f0}
+.home-history-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.home-history-filters button{min-height:42px;padding:0 15px;border:1px solid #d2e1ee;border-radius:24px;background:#f5f9fd;color:#52677d;font:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.home-history-filters button.active{border-color:#168bd0;background:#e4f4ff;color:#096da9;box-shadow:inset 0 0 0 1px #168bd0}
+.history-reset-filter{min-height:40px;padding:0 13px;border:1px solid #c8dff1;border-radius:11px;background:#fff;color:#147fc0;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.number-order-list{display:grid;gap:10px;padding:18px 20px 20px}
+.number-order-card{padding:15px;border:1px solid #d8e7f2;border-radius:14px;background:#f7fbff}
+.number-order-main>div>strong{font-size:15px;letter-spacing:.01em}
+.number-order-main small,.number-order-bottom small{font-size:11px;line-height:1.5}
+.order-status{padding:7px 11px;border-radius:20px;font-size:11px}
+.number-order-bottom{margin-top:12px;padding-top:11px}
+.history-empty{min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:28px 16px;border:1px dashed #b9d0e2;border-radius:17px;background:#f8fbfe;text-align:center}
+.history-empty-icon{display:grid;place-items:center;width:68px;height:68px;margin-bottom:5px;border-radius:20px;background:#e5f4ff;color:#168bd0;font-size:26px;font-weight:700}
+.history-empty strong{color:#24425e;font-size:15px}
+.history-empty p{margin:0;color:#71869b;font-size:13px;line-height:1.5}
+.dark-theme .home-order-history .history-filter-row{border-color:#29445e}
+.dark-theme .history-refresh{border-color:#315777;background:#123653;color:#75caff}
+.dark-theme .home-history-filters button{border-color:#31516d;background:#102b45;color:#b8cce0}
+.dark-theme .home-history-filters button.active{border-color:#38bdf8;background:#123f60;color:#a9e0ff;box-shadow:inset 0 0 0 1px #38bdf8}
+.dark-theme .history-reset-filter{border-color:#315777;background:#102b45;color:#8bd1ff}
+.dark-theme .number-order-card{border-color:#294761;background:#10263c}
+.dark-theme .number-order-main>div>strong{color:#e7f4ff}
+.dark-theme .number-order-bottom{border-color:#294761}
+.dark-theme .history-empty{border-color:#315777;background:#0d2238}
+.dark-theme .history-empty-icon{background:#123b59;color:#8bd1ff}
+.dark-theme .history-empty strong{color:#e3f2ff}
+.dark-theme .history-empty p{color:#a2bad0}
+@media(max-width:430px){.home-order-history .history-heading{padding:19px 16px 14px}.history-filter-row{padding:13px 16px 15px;gap:10px}.home-history-filters{gap:6px}.home-history-filters button{min-height:39px;padding:0 12px;font-size:11px}.history-reset-filter{min-height:38px;padding:0 10px;font-size:11px}.number-order-list{padding:15px 16px 17px}.history-empty{min-height:210px}}

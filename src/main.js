@@ -70,14 +70,18 @@ document.querySelector('#app').innerHTML = `
       <article class="number-stat-card number-stat-total"><span>Win rate</span><strong id="number-stat-win-rate">0%</strong></article>
       <strong id="number-stat-failed" hidden>0</strong>
     </section>
-    <section class="panel get-number-entry-panel home-number-entry">
-      <div class="section-heading"><div><p class="eyebrow">QUICK ORDER</p><h2>Take a number</h2><small>Select a live range or enter its exact code to continue to Get Number.</small></div></div>
+    <section class="panel get-number-entry-panel home-number-entry get-number-active-panel">
+      <div class="section-heading"><div><p class="eyebrow">GET NUMBER</p><h2>Take a number</h2><small>Select a live range or enter its exact code, then request your number here.</small></div></div>
       <div class="home-range-label">TARGET RANGE / CODE</div>
       <div id="home-range-options" class="home-range-options"><span class="loading">Loading available ranges…</span></div>
-      <label class="quick-order-input-label" for="home-quick-range">ENTER RANGE CODE</label>
-      <input id="home-quick-range" class="quick-order-range-input" type="text" placeholder="Enter or paste the exact range code" autocomplete="off" spellcheck="false">
-      <button id="home-quick-continue" class="quick-order-submit" type="button"><span aria-hidden="true">＋</span> Continue to Get Number</button>
+      <div class="selected-range-preview selected-range-code-preview" id="selected-range-preview" hidden><strong id="selected-range-code"></strong><span class="selected-range-check">✓</span></div>
+      <label class="range-input-label" for="get-number-range">ENTER RANGE CODE</label>
+      <input id="get-number-range" class="feature-search" type="text" placeholder="Paste or type the exact range code" autocomplete="off" spellcheck="false" aria-describedby="get-number-range-hint">
+      <p class="range-input-hint" id="get-number-range-hint">Choose a live range above or enter its exact code.</p>
+      <button id="assign-number" class="primary-action get-number-submit" type="button">Get Number →</button>
+      <small id="get-number-status" aria-live="polite"></small>
     </section>
+    <section class="panel get-number-inbox-panel"><div class="section-heading"><div><p class="eyebrow">NUMBER & OTP</p><h2>Your number</h2><small>Your assigned number and verification code will appear here.</small></div></div><div id="inbox" class="empty-state">Choose a range to request your number.</div></section>
     <section class="panel order-tracker-panel home-order-history">
       <div class="history-heading"><div><p class="eyebrow">YOUR ACTIVITY</p><h2>Number history</h2><small class="order-tracker-note">Your 100 most recent number requests.</small></div><button class="history-refresh" id="refresh-orders" type="button" aria-label="Refresh number history" title="Refresh">↻</button></div>
       <div class="history-filter-row">
@@ -110,20 +114,6 @@ document.querySelector('#app').innerHTML = `
           <div id="ranges" class="available-country-ranges"></div>
         </div>
       </section>
-    </div>
-    <div class="screen" id="screen-get-number" data-screen="get-number" hidden>
-      <section class="panel get-number-entry-panel get-number-active-panel">
-      <div class="section-heading"><div><p class="eyebrow">GET NUMBER</p><h2>Request a number</h2><small>Enter a range code or select one below, then tap Get Number.</small></div></div>
-      <div class="home-range-label">TARGET RANGE / CODE</div>
-      <div id="get-number-range-options" class="home-range-options"><span class="loading">Loading available ranges…</span></div>
-      <div class="selected-range-preview selected-range-code-preview" id="selected-range-preview" hidden><strong id="selected-range-code"></strong><span class="selected-range-check">✓</span></div>
-      <label class="range-input-label" for="get-number-range">ENTER RANGE CODE</label>
-      <input id="get-number-range" class="feature-search" type="text" placeholder="Paste or type the exact range code" autocomplete="off" spellcheck="false" aria-describedby="get-number-range-hint">
-      <p class="range-input-hint" id="get-number-range-hint">Use an exact range code from Available Numbers. Your number will be requested when you tap the button.</p>
-      <button id="assign-number" class="primary-action get-number-submit" type="button">Get Number →</button>
-      <small id="get-number-status" aria-live="polite"></small>
-    </section>
-      <section class="panel get-number-inbox-panel"><div class="section-heading"><div><p class="eyebrow">NUMBER & OTP</p><h2>Your number</h2><small>Your assigned number will appear here and be copied automatically.</small></div></div><div id="inbox" class="empty-state">Choose a range to request your number.</div></section>
     </div>
     <div class="screen" id="screen-radar" data-screen="radar" hidden>
     <section class="radar-page">
@@ -883,7 +873,7 @@ function showAllServices() {
 }
 
 function renderHomeRangeOptions() {
-  const containers = [...document.querySelectorAll('#home-range-options, #get-number-range-options')];
+  const containers = [...document.querySelectorAll('#home-range-options')];
   if (!containers.length) return;
   if (!allRanges.length) { containers.forEach(container => { container.innerHTML = '<span class="radar-ranking-empty">No live ranges are available right now.</span>'; }); return; }
   const markup = allRanges.slice(0, 5).map(item => {
@@ -1519,7 +1509,7 @@ async function ensureProfileContent() {
 }
 
 const screenRoutes = {
-  home: '/', numbers: '/numbers', country: '/country', 'get-number': '/getnumber',
+  home: '/', numbers: '/numbers', country: '/country',
   radar: '/radar', 'top-users': '/top-users', announcements: '/announcements',
   notifications: '/notifications', 'developer-api': '/developer-api', help: '/help',
   profile: '/account', settings: '/settings', security: '/security',
@@ -1530,6 +1520,7 @@ const screenFromPath = pathname => {
   return Object.keys(screenRoutes).find(screen => screenRoutes[screen] === path) || 'home';
 };
 function showScreen(name, { updateUrl = true } = {}) {
+  if (name === 'get-number') name = 'home';
   if (updateUrl) {
     const nextPath = screenRoutes[name] || '/';
     if (window.location.pathname !== nextPath) {
@@ -1563,11 +1554,6 @@ function showScreen(name, { updateUrl = true } = {}) {
     loadRanges();
     rangesTimer = setInterval(() => { if (!document.hidden) loadRanges(); }, 300000);
     if (name === 'country') backToCountryDirectory();
-  }
-  if (name === 'get-number') {
-    loadNumberOrders();
-    ordersTimer = setInterval(() => { if (!document.hidden) loadNumberOrders(); }, 30000);
-    if (selectedNumber) { loadInbox(); if (!inboxTimer) inboxTimer = setInterval(() => { if (!document.hidden) loadInbox(); }, 6000); }
   }
   if (name === 'withdrawals') { loadWallet(); loadWithdrawals(); }
   if (name === 'home') { loadHomeDashboard(); loadRanges(); loadNumberOrders(); ordersTimer = setInterval(() => { if (!document.hidden) loadNumberOrders(); }, 30000); if (selectedNumber) { loadInbox(); if (!inboxTimer) inboxTimer = setInterval(() => { if (!document.hidden) loadInbox(); }, 6000); } }
@@ -1852,23 +1838,6 @@ async function initializeDashboard(user = null) {
      activeOrderFilter = 'all';
      document.querySelectorAll('[data-order-filter]').forEach(item => item.classList.toggle('active', item.dataset.orderFilter === 'all'));
      loadNumberOrders();
-   });
-  document.querySelector('#home-quick-continue').addEventListener('click', () => {
-     const value = document.querySelector('#home-quick-range').value.trim();
-     const target = document.querySelector('#get-number-range');
-     const status = document.querySelector('#get-number-status');
-     if (!value) { document.querySelector('#home-quick-range').focus(); return; }
-     target.value = value;
-     target.dataset.selectedRange = value;
-     const selectedCode = document.querySelector('#selected-range-code');
-     if (selectedCode) selectedCode.textContent = value;
-     const preview = document.querySelector('#selected-range-preview');
-     if (preview) preview.hidden = false;
-     showScreen('get-number');
-     status.textContent = 'Range selected: ' + value + '. Tap Get Number to submit your request.';
-   });
-   document.querySelector('#home-quick-range').addEventListener('keydown', event => {
-     if (event.key === 'Enter') document.querySelector('#home-quick-continue').click();
    });
    document.querySelector('#get-number-range').addEventListener('input', event => {
     const input = event.currentTarget;

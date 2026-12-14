@@ -905,7 +905,19 @@ async function loadRanges() {
   if (lastRangesFetchAt && Date.now() - lastRangesFetchAt < 20000) return;
   rangesRequest = (async () => {
     try {
-      const ranges = await callEndpoint('getRanges');
+      // Bound the loading state so a slow provider cannot leave the catalogue spinning forever.
+      let rangeTimeout;
+      let ranges;
+      try {
+        ranges = await Promise.race([
+          callEndpoint('getRanges'),
+          new Promise((_, reject) => {
+            rangeTimeout = setTimeout(() => reject(new Error('Live ranges are taking too long to respond. Please tap Refresh to try again.')), 12000);
+          })
+        ]);
+      } finally {
+        clearTimeout(rangeTimeout);
+      }
       allRanges = Array.isArray(ranges) ? ranges : [];
       lastRangesFetchAt = Date.now();
       try { localStorage.setItem(RANGES_CACHE_KEY, JSON.stringify({ savedAt: lastRangesFetchAt, ranges: allRanges })); } catch { /* Storage may be full or unavailable. */ }

@@ -262,3 +262,27 @@ input::placeholder,textarea::placeholder{color:#91a5b8}
 .home-range-options .home-range-chip{width:100%!important;min-width:0!important;min-height:44px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:5px!important;padding:8px 8px!important;border-radius:10px!important;text-align:left!important}
 .home-range-options .home-range-chip strong{min-width:0;overflow-wrap:anywhere;font-size:12px}
 @media(max-width:380px){.home-range-options{gap:6px!important}.home-range-options .home-range-chip{min-height:40px!important;padding:7px 6px!important}.home-range-options .home-range-chip strong{font-size:11px}}
+
+
+/* Quick Order card refresh — MRLEO navy and sky-blue identity */
+.home-number-entry{position:relative;overflow:hidden;padding:clamp(18px,4vw,26px)!important;border:1px solid rgba(56,189,248,.28)!important;border-top:3px solid #38bdf8!important;border-radius:20px!important;background:linear-gradient(145deg,#fff 0%,#f4f9ff 100%)!important;box-shadow:0 14px 34px rgba(7,26,51,.09)!important}
+.home-number-entry .section-heading{margin-bottom:22px!important}
+.home-number-entry .section-heading h2{font-size:clamp(21px,5vw,27px)!important;letter-spacing:-.035em}
+.home-number-entry .section-heading small{display:block;max-width:440px;margin-top:7px;line-height:1.55}
+.home-number-entry .home-range-label,.home-number-entry .quick-order-input-label{display:block;margin:18px 0 10px;color:#31516f;font-size:12px;font-weight:850;letter-spacing:.045em}
+.home-number-entry .home-range-options{margin-bottom:18px}
+.home-number-entry .home-range-options .home-range-chip{min-height:48px!important;border:1px solid #b9d9f0!important;border-radius:12px!important;background:#edf7ff!important;color:#12385b!important;transition:border-color .18s ease,background .18s ease,transform .18s ease}
+.home-number-entry .home-range-options .home-range-chip:active{transform:scale(.98)}
+.home-number-entry .home-range-options .home-range-chip.active{border-color:#168bd0!important;background:#dff2ff!important;box-shadow:inset 0 0 0 1px #168bd0}
+.quick-order-range-input{display:block;width:100%;min-height:58px;padding:15px 16px;border:1px solid #b8cfe3;border-radius:13px;background:#fff;color:#102d4d;font:inherit;font-size:16px;outline:none;box-shadow:inset 0 1px 2px rgba(10,35,60,.04)}
+.quick-order-range-input:focus{border-color:#168bd0;box-shadow:0 0 0 3px rgba(22,139,208,.15)}
+.quick-order-submit{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;margin-top:16px;padding:14px 18px;border:0;border-radius:13px;background:linear-gradient(110deg,#0b4b7b,#168bd0);color:#fff;font:inherit;font-size:15px;font-weight:850;cursor:pointer;box-shadow:0 8px 20px rgba(14,105,166,.2);touch-action:manipulation}
+.quick-order-submit span{font-size:22px;line-height:1}
+.quick-order-submit:active{transform:translateY(1px)}
+.dark-theme .home-number-entry{border-color:#285477!important;border-top-color:#38bdf8!important;background:linear-gradient(145deg,#102b49 0%,#0b2038 100%)!important;box-shadow:0 16px 38px rgba(0,0,0,.2)!important}
+.dark-theme .home-number-entry .home-range-label,.dark-theme .home-number-entry .quick-order-input-label{color:#b8d9f2}
+.dark-theme .home-number-entry .home-range-options .home-range-chip{border-color:#285477!important;background:#123653!important;color:#e5f5ff!important}
+.dark-theme .home-number-entry .home-range-options .home-range-chip.active{border-color:#38bdf8!important;background:#16496d!important}
+.dark-theme .quick-order-range-input{border-color:#315777;background:#081b30;color:#f0f8ff}
+.dark-theme .quick-order-range-input:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.16)}
+@media(max-width:420px){.home-number-entry{padding:17px!important;border-radius:17px!important}.home-number-entry .home-range-options .home-range-chip{min-height:45px!important}.quick-order-submit{min-height:56px}}

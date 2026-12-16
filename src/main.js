@@ -87,7 +87,7 @@ document.querySelector('#app').innerHTML = `
         <div class="get-number-step-heading"><span>03</span><div><strong>Request your number</strong><small>Choose a range above to continue.</small></div></div>
         <div class="selected-range-preview selected-range-code-preview" id="selected-range-preview" hidden><div><strong id="selected-range-code"></strong><small id="selected-range-details"></small></div><span class="selected-range-check">✓</span></div>
         <input id="get-number-range" type="hidden" autocomplete="off">
-        <button id="assign-number" class="primary-action get-number-submit" type="button" disabled>Get Number →</button>
+        
         <small id="get-number-status" aria-live="polite"></small>
       </div>
     </section>
@@ -816,6 +816,25 @@ async function selectRangeForOrdering(item, serviceName = '') {
   document.querySelector('.get-number-confirm-step')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
+async function requestRangeDirectly(item, serviceName = '', triggerButton) {
+  const range = String(item?.range || '').trim();
+  if (!range || !triggerButton || triggerButton.disabled) return;
+  const status = document.querySelector('#get-number-status');
+  const provider = String(item?.provider || triggerButton.dataset.provider || 'zenex');
+  await selectRangeForOrdering(item, serviceName);
+  if (status) status.textContent = 'Requesting your number…';
+  triggerButton.disabled = true;
+  triggerButton.textContent = 'Requesting…';
+  try {
+    await provisionNumber(range, triggerButton, provider);
+    if (status) status.textContent = 'Number request processed. Check your number and OTP inbox below.';
+  } catch (error) {
+    if (status) status.textContent = error.message || 'Unable to assign this number. Please try again.';
+    triggerButton.disabled = false;
+    triggerButton.textContent = 'Get Number →';
+  }
+}
+
 function showCountryRanges(countryKey) {
   const groups = new Map();
   allRanges.forEach(item => {
@@ -833,10 +852,10 @@ function showCountryRanges(countryKey) {
   const container = document.querySelector('#country-range-list');
   container.innerHTML = [...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([service,items]) => `
     <section class="country-range-group"><div class="country-range-heading"><strong>${escapeHTML(service)}</strong><small>${items.length} range${items.length === 1 ? '' : 's'}</small></div>
-    ${items.map(item => `<article class="range-item"><div class="range-info"><strong>${escapeHTML(item.range || '')}</strong><small class="provider-range-source">${String(item.provider || 'zenex').toLowerCase() === 'mknetwork' ? 'MK Network' : 'Zenex'}</small>${getProviderRangeLabel(item) ? `<small class="provider-range-label">${escapeHTML(getProviderRangeLabel(item))}</small>` : ''}<small>${Number(item.hits || 0)} uses</small></div><button class="select-number copy-range" data-range="${escapeHTML(item.range || '')}" data-provider="${escapeHTML(item.provider || 'zenex')}" data-service="${escapeHTML(service)}">Select range</button></article>`).join('')}</section>`).join('') || '<div class="empty-state">No ranges are available for this country.</div>';
+    ${items.map(item => `<article class="range-item"><div class="range-info"><strong>${escapeHTML(item.range || '')}</strong><small class="provider-range-source">${String(item.provider || 'zenex').toLowerCase() === 'mknetwork' ? 'MK Network' : 'Zenex'}</small>${getProviderRangeLabel(item) ? `<small class="provider-range-label">${escapeHTML(getProviderRangeLabel(item))}</small>` : ''}<small>${Number(item.hits || 0)} uses</small></div><button class="select-number copy-range" data-range="${escapeHTML(item.range || '')}" data-provider="${escapeHTML(item.provider || 'zenex')}" data-service="${escapeHTML(service)}">Get Number →</button></article>`).join('')}</section>`).join('') || '<div class="empty-state">No ranges are available for this country.</div>';
   container.querySelectorAll('.select-number').forEach(button => button.addEventListener('click', async () => {
     const item = allRanges.find(entry => String(entry.range || '') === button.dataset.range && getServiceLabel(getServiceKey(entry)) === button.dataset.service);
-    await selectRangeForOrdering(item || { range: button.dataset.range, provider: button.dataset.provider || 'zenex', service: button.dataset.service }, button.dataset.service);
+    await requestRangeDirectly(item || { range: button.dataset.range, provider: button.dataset.provider || 'zenex', service: button.dataset.service }, button.dataset.service, button);
   }));
 }
 function backToCountryDirectory() {
@@ -1945,18 +1964,6 @@ async function initializeDashboard(user = null) {
     document.querySelectorAll('.home-range-chip').forEach(node => node.classList.toggle('active', node === chip));
     await selectRangeForOrdering(item, getServiceLabel(getServiceKey(item)));
   }));
-  document.querySelector('#assign-number').addEventListener('click', async () => {
-    const input = document.querySelector('#get-number-range');
-    const status = document.querySelector('#get-number-status');
-    const range = input.value.trim();
-    const provider = input.dataset.provider || 'zenex';
-    if (!range) { status.textContent = 'Enter an available range code first.'; input.focus(); return; }
-    const button = document.querySelector('#assign-number');
-    button.disabled = true; button.textContent = 'Assigning number...'; status.textContent = '';
-    try { await provisionNumber(range, button, provider); status.textContent = 'Number request processed. Check your inbox and order tracker.'; }
-    catch (error) { status.textContent = error.message || 'Unable to assign this number.'; }
-    finally { button.disabled = !input.dataset.selectedRange; button.textContent = 'Get Number →'; }
-  });
   document.querySelector('#service-picker').addEventListener('click', event => {
     const favourite = event.target.closest('[data-favorite]');
     if (favourite) { const label=favourite.dataset.favorite,items=getFavouriteApps(),next=items.includes(label)?items.filter(x=>x!==label):[...items,label];localStorage.setItem('mrleo-favourite-apps',JSON.stringify(next));renderServicePicker();event.stopPropagation();return; }
@@ -1973,7 +1980,7 @@ async function initializeDashboard(user = null) {
       const item = allRanges.find(entry => String(entry.range || '') === button.dataset.range &&
         String(entry.provider || 'zenex') === String(button.dataset.provider || 'zenex') &&
         getServiceLabel(getServiceKey(entry)) === button.dataset.service);
-      selectRangeForOrdering(item || { range: button.dataset.range, provider: button.dataset.provider, service: button.dataset.service }, button.dataset.service);
+      requestRangeDirectly(item || { range: button.dataset.range, provider: button.dataset.provider, service: button.dataset.service }, button.dataset.service, button);
     }
   });
   document.querySelector('#back-to-services')?.addEventListener('click', showAllServices);

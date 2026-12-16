@@ -2,7 +2,7 @@ import './style.css';
 import './design-refresh.css';
 import './polish.css';
 import { startWebAuth } from './web-auth.js';
-import { supabase } from './supabase.js';
+import { supabase } from './supabase.ts';
 
 const tg = window.Telegram?.WebApp;
 const isTelegramWebApp = Boolean(tg?.initData && tg?.Serverless?.call);

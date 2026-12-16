@@ -565,7 +565,10 @@ function getServiceIcon(label) {
     lazada: '0F146D', grab: '00B14F', gojek: '00AA13',
     payoneer: 'FF4800', wise: '9FE870', revolut: '0075EB',
     'microsoftteams': '6264A7', 'playstation': '003791',
-    'epicgames': '313131', 'riotgames': 'D32936'
+    'epicgames': '313131', 'riotgames': 'D32936',
+    truecaller: '009B8D', tinder: 'FF6B6B',
+    jazz: '00AEEF', unitedairlines: '002244',
+    lumitel: '00AEEF', ucell: '652D90', telkom: 'E31E24'
   };
   const aliases = {
     twitter: 'x', xcom: 'x', fb: 'facebook', wa: 'whatsapp',
@@ -574,7 +577,10 @@ function getServiceIcon(label) {
     ding: 'dingtalk', dingtalkapp: 'dingtalk',
     teams: 'microsoftteams', 'msteams': 'microsoftteams',
     playstationnetwork: 'playstation', epic: 'epicgames',
-    riot: 'riotgames'
+    riot: 'riotgames',
+    truecallerap: 'truecaller', linkedinapp: 'linkedin',
+    united: 'unitedairlines', unitedstates: 'unitedairlines',
+    telkomsel: 'telkom'
   };
   if (name === 'imo') return 'https://api.iconify.design/token/imo.svg?color=%2333A9FF';
   if (name === 'didi' || name === 'didiglobal') return 'https://api.iconify.design/simple-icons/didi.svg';

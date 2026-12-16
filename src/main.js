@@ -71,15 +71,26 @@ document.querySelector('#app').innerHTML = `
       <strong id="number-stat-failed" hidden>0</strong>
     </section>
     <section class="panel get-number-entry-panel home-number-entry get-number-active-panel">
-      <div class="section-heading"><div><p class="eyebrow">GET NUMBER</p><h2>Take a number</h2><small>Select a live range or enter its exact code, then request your number here.</small></div></div>
-      <div class="home-range-label">TARGET RANGE / CODE</div>
-      <div id="home-range-options" class="home-range-options"><span class="loading">Loading available ranges…</span></div>
-      <div class="selected-range-preview selected-range-code-preview" id="selected-range-preview" hidden><strong id="selected-range-code"></strong><span class="selected-range-check">✓</span></div>
-      <label class="range-input-label" for="get-number-range">ENTER RANGE CODE</label>
-      <input id="get-number-range" class="feature-search" type="text" placeholder="Paste or type the exact range code" autocomplete="off" spellcheck="false" aria-describedby="get-number-range-hint">
-      <p class="range-input-hint" id="get-number-range-hint">Choose a live range above or enter its exact code.</p>
-      <button id="assign-number" class="primary-action get-number-submit" type="button">Get Number →</button>
-      <small id="get-number-status" aria-live="polite"></small>
+      <div class="section-heading"><div><p class="eyebrow">GET NUMBER</p><h2>Choose your verification number</h2><small>Follow the steps below. Your available options update from the live provider catalogue.</small></div></div>
+      <div class="get-number-flow-step">
+        <div class="get-number-step-heading"><span>01</span><div><strong>Choose a service</strong><small>Select the app you want to verify.</small></div></div>
+        <label class="available-search get-number-search"><span>⌕</span><input id="available-search" type="search" placeholder="Search services..." aria-label="Search services"></label>
+        <div class="available-filter-row" role="group" aria-label="Filter services"><button type="button" class="available-filter active" data-service-filter="all">All services</button><button type="button" class="available-filter" data-service-filter="available">In stock</button><button id="refresh-ranges" class="available-filter" type="button">↻ Refresh</button></div>
+        <div id="service-picker" class="service-grid"><div class="loading">Loading available services...</div></div>
+      </div>
+      <div id="range-browser" class="get-number-flow-step" hidden>
+        <div class="get-number-step-heading"><span>02</span><div><strong id="selected-service-title">Choose a country</strong><small>Select a country with available numbers.</small></div></div>
+        <button id="back-to-services" class="available-back-button" type="button">← All services</button>
+        <label class="available-search available-country-search"><span>⌕</span><input id="country-search" type="search" placeholder="Search countries..." aria-label="Search countries"></label>
+        <div id="ranges" class="available-country-ranges"></div>
+      </div>
+      <div class="get-number-flow-step get-number-confirm-step">
+        <div class="get-number-step-heading"><span>03</span><div><strong>Request your number</strong><small>Choose a range above to continue.</small></div></div>
+        <div class="selected-range-preview selected-range-code-preview" id="selected-range-preview" hidden><strong id="selected-range-code"></strong><span class="selected-range-check">✓</span></div>
+        <input id="get-number-range" type="hidden" autocomplete="off">
+        <button id="assign-number" class="primary-action get-number-submit" type="button" disabled>Get Number →</button>
+        <small id="get-number-status" aria-live="polite"></small>
+      </div>
     </section>
     <section class="panel get-number-inbox-panel"><div class="section-heading"><div><p class="eyebrow">NUMBER & OTP</p><h2>Your number</h2><small>Your assigned number and verification code will appear here.</small></div></div><div id="inbox" class="empty-state">Choose a range to request your number.</div></section>
     <section class="panel order-tracker-panel home-order-history">
@@ -94,26 +105,7 @@ document.querySelector('#app').innerHTML = `
     </section>
     </div>
     <div class="screen" id="screen-numbers" data-screen="numbers" hidden>
-      <section class="available-number-hero">
-        <div class="available-hero-top"><span>MRLEO NETWORK</span><span class="available-live"><i></i> LIVE CATALOGUE</span></div>
-        <h1>Find your number.</h1>
-        <p>Choose a service and country to discover available verification ranges.</p>
-        <label class="available-search"><span>⌕</span><input id="available-search" type="search" placeholder="Search a service or country..." aria-label="Search services and countries"></label>
-        <div class="available-hero-meta"><span><i></i> Live provider catalogue <small id="available-last-updated">Not refreshed yet</small></span><button id="refresh-ranges" type="button">↻ Refresh</button></div>
-      </section>
-      <section class="available-directory-panel">
-        <div class="available-section-heading"><div><p class="eyebrow">CHOOSE A SERVICE</p><h2>Popular services</h2><small>Select an app to view its available countries.</small></div><span class="available-total" id="available-total-ranges">— ranges</span></div>
-        <div class="available-filter-row" role="group" aria-label="Filter services"><button type="button" class="available-filter active" data-service-filter="all">All services</button><button type="button" class="available-filter" data-service-filter="available">In stock</button><label class="available-sort-label">Sort countries<select id="available-sort" aria-label="Sort countries"><option value="name">Country A–Z</option><option value="ranges">Most ranges</option></select></label></div>
-        <div id="service-picker" class="service-grid"><div class="loading">Loading available apps...</div></div>
-        <div id="range-browser" class="available-range-browser" hidden>
-          <div class="available-range-browser-heading">
-            <button id="back-to-services" class="available-back-button" type="button">← All services</button>
-            <div><p class="eyebrow">AVAILABLE COUNTRIES</p><h3 id="selected-service-title">Service numbers</h3></div>
-          </div>
-          <label class="available-search available-country-search"><span>⌕</span><input id="country-search" type="search" placeholder="Search countries..." aria-label="Search countries"></label>
-          <div id="ranges" class="available-country-ranges"></div>
-        </div>
-      </section>
+      <section class="panel"><p class="eyebrow">NUMBER CATALOGUE</p><h2>Choose a number from Get Number</h2><p>Your service, country and range selection now lives together on the Get Number page.</p><button type="button" class="primary-action" data-mobile-go="home">Open Get Number →</button></section>
     </div>
     <div class="screen" id="screen-radar" data-screen="radar" hidden>
     <section class="radar-page">
@@ -320,6 +312,7 @@ let allRanges = (() => {
 let rangesRequest = null;
 let lastRangesFetchAt = 0;
 let selectedService = '';
+let selectedCountryKey = '';
 let rangesTimer;
 let feedTimer;
 let inboxTimer;
@@ -767,6 +760,8 @@ async function selectRangeForOrdering(item, serviceName = '') {
   const input = document.querySelector('#get-number-range');
   const preview = document.querySelector('#selected-range-preview');
   if (input) { input.value = range; input.dataset.selectedRange = range; input.dataset.provider = String(item?.provider || 'zenex'); }
+  const requestButton = document.querySelector('#assign-number');
+  if (requestButton) requestButton.disabled = false;
   const appNode = document.querySelector('#selected-range-app');
   const countryNode = document.querySelector('#selected-range-country');
   const rangeIcon = document.querySelector('#selected-range-icon');
@@ -812,17 +807,13 @@ function backToCountryDirectory() {
 
 function showServiceRanges(serviceKey) {
   selectedService = serviceKey;
+  selectedCountryKey = '';
   const label = getServiceLabel(serviceKey);
   const matches = allRanges.filter(item => getServiceLabel(getServiceKey(item)) === serviceKey);
   document.querySelector('#service-picker').hidden = true;
   document.querySelector('#range-browser').hidden = false;
-  document.querySelector('#selected-service-title').textContent = label + ' numbers';
+  document.querySelector('#selected-service-title').textContent = label + ' · Choose a country';
   const container = document.querySelector('#ranges');
-  if (!matches.length) {
-    container.innerHTML = '<div class="empty-state">No ranges are available for this app right now.</div>';
-    return;
-  }
-
   const groups = new Map();
   matches.forEach(item => {
     const country = getCountryFromRange(item);
@@ -830,33 +821,42 @@ function showServiceRanges(serviceKey) {
     if (!groups.has(key)) groups.set(key, { country, ranges: [] });
     groups.get(key).ranges.push(item);
   });
-
-  container.innerHTML = [...groups.values()]
-    .sort((a, b) => a.country.name.localeCompare(b.country.name))
-    .map(group => `
-      <section class="country-range-group">
-        <div class="country-range-heading">
-          <span class="country-flag">${group.country.flag}</span>
-          <strong>${escapeHTML(group.country.name)}</strong>
-          <small>${group.ranges.length} range${group.ranges.length === 1 ? '' : 's'}</small>
-        </div>
-        ${group.ranges.map(item => `
-          <article class="range-item">
-            <div class="range-info"><strong>${escapeHTML(item.range || '')}</strong><small class="provider-range-source">${String(item.provider || 'zenex').toLowerCase() === 'mknetwork' ? 'MK Network' : 'Zenex'}</small>${getProviderRangeLabel(item) ? `<small class="provider-range-label">${escapeHTML(getProviderRangeLabel(item))}</small>` : ''}<small>${Number(item.hits || 0)} uses</small></div>
-            <button class="select-number copy-range" data-range="${escapeHTML(item.range || '')}" data-provider="${escapeHTML(item.provider || 'zenex')}" data-service="${escapeHTML(label)}">Select range</button>
-          </article>
-        `).join('')}
-      </section>
-    `).join('');
-
-  container.querySelectorAll('.select-number').forEach(button => {
-    button.addEventListener('click', async () => {
-      const item = allRanges.find(entry => String(entry.range || '') === button.dataset.range && getServiceLabel(getServiceKey(entry)) === button.dataset.service);
-      await selectRangeForOrdering(item || { range: button.dataset.range, service: button.dataset.service }, button.dataset.service);
-    });
-  });
-  applyCountrySearch();
+  container.innerHTML = [...groups.entries()]
+    .sort((a,b) => a[1].country.name.localeCompare(b[1].country.name))
+    .map(([key, group]) => {
+      const providers = [...new Set(group.ranges.map(item => String(item.provider || 'zenex').toLowerCase() === 'mknetwork' ? 'MK Network' : 'Zenex'))];
+      return `<button type="button" class="service-country-card" data-country-key="${escapeHTML(key)}">
+        <span class="service-country-flag">${group.country.flag}</span>
+        <span class="service-country-copy"><strong>${escapeHTML(group.country.name)}</strong><small>${group.ranges.length} available range${group.ranges.length === 1 ? '' : 's'} · ${escapeHTML(providers.join(' + '))}</small></span>
+        <span class="service-arrow">›</span>
+      </button>`;
+    }).join('') || '<div class="empty-state">No countries have numbers for this service right now.</div>';
+  const search = document.querySelector('#country-search');
+  if (search) { search.value = ''; search.placeholder = 'Search available countries...'; }
 }
+function showCountryRangesForService(countryKey) {
+  selectedCountryKey = countryKey;
+  const container = document.querySelector('#ranges');
+  const matches = allRanges.filter(item => getServiceLabel(getServiceKey(item)) === selectedService &&
+    (getCountryFromRange(item).code || getCountryFromRange(item).name) === countryKey);
+  const country = matches.length ? getCountryFromRange(matches[0]) : { name: countryKey, flag: '🌐' };
+  document.querySelector('#selected-service-title').textContent = getServiceLabel(selectedService) + ' · ' + country.name;
+  const search = document.querySelector('#country-search');
+  if (search) { search.value = ''; search.placeholder = 'Search number ranges...'; }
+  container.innerHTML = `
+    <button type="button" class="available-back-button country-back-button" data-back-countries>← All countries</button>
+    ${matches.map(item => `
+      <article class="range-item">
+        <div class="range-info">
+          <strong>${escapeHTML(item.range || '')}</strong>
+          <small class="provider-range-source">${String(item.provider || 'zenex').toLowerCase() === 'mknetwork' ? 'MK Network' : 'Zenex'}</small>
+          ${getProviderRangeLabel(item) ? `<small class="provider-range-label">${escapeHTML(getProviderRangeLabel(item))}</small>` : ''}
+          <small>${Number(item.hits || 0)} uses</small>
+        </div>
+        <button class="select-number copy-range" type="button" data-range="${escapeHTML(item.range || '')}" data-provider="${escapeHTML(item.provider || 'zenex')}" data-service="${escapeHTML(getServiceLabel(selectedService))}">Select range</button>
+      </article>`).join('') || '<div class="empty-state">No number ranges are currently available for this country.</div>'}`;
+}
+
 function applyCountrySearch() {
   const query = (document.querySelector('#country-search')?.value || document.querySelector('#available-search')?.value || '').trim().toLowerCase();
   const sort = document.querySelector('#available-sort')?.value || 'name';
@@ -868,6 +868,7 @@ function applyCountrySearch() {
 
 function showAllServices() {
   selectedService = '';
+  selectedCountryKey = '';
   document.querySelector('#range-browser').hidden = true;
   document.querySelector('#service-picker').hidden = false;
 }
@@ -1896,13 +1897,26 @@ async function initializeDashboard(user = null) {
     button.disabled = true; button.textContent = 'Assigning number...'; status.textContent = '';
     try { await provisionNumber(range, button, provider); status.textContent = 'Number request processed. Check your inbox and order tracker.'; }
     catch (error) { status.textContent = error.message || 'Unable to assign this number.'; }
-    finally { button.disabled = false; button.textContent = 'Get Number →'; }
+    finally { button.disabled = !input.dataset.selectedRange; button.textContent = 'Get Number →'; }
   });
   document.querySelector('#service-picker').addEventListener('click', event => {
     const favourite = event.target.closest('[data-favorite]');
     if (favourite) { const label=favourite.dataset.favorite,items=getFavouriteApps(),next=items.includes(label)?items.filter(x=>x!==label):[...items,label];localStorage.setItem('mrleo-favourite-apps',JSON.stringify(next));renderServicePicker();event.stopPropagation();return; }
     const card = event.target.closest('[data-service]');
     if (card) showServiceRanges(card.dataset.service);
+  });
+  document.querySelector('#ranges').addEventListener('click', event => {
+    const back = event.target.closest('[data-back-countries]');
+    if (back) { showServiceRanges(selectedService); return; }
+    const country = event.target.closest('[data-country-key]');
+    if (country) { showCountryRangesForService(country.dataset.countryKey); return; }
+    const button = event.target.closest('.select-number');
+    if (button) {
+      const item = allRanges.find(entry => String(entry.range || '') === button.dataset.range &&
+        String(entry.provider || 'zenex') === String(button.dataset.provider || 'zenex') &&
+        getServiceLabel(getServiceKey(entry)) === button.dataset.service);
+      selectRangeForOrdering(item || { range: button.dataset.range, provider: button.dataset.provider, service: button.dataset.service }, button.dataset.service);
+    }
   });
   document.querySelector('#back-to-services')?.addEventListener('click', showAllServices);
   document.querySelector('#refresh-withdrawals').addEventListener('click', loadWithdrawals);

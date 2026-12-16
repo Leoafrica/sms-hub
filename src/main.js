@@ -705,22 +705,42 @@ function flagFromCountryCode(code) {
   return String.fromCodePoint(...[...code].map(char => 127397 + char.charCodeAt(0)));
 }
 
+// Resolve every ISO-3166 country name supported by the browser, not only a short hand-picked list.
+const countryRegionNames = (() => {
+  const names = new Map();
+  const codes = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ');
+  try {
+    const display = new Intl.DisplayNames(['en'], { type: 'region' });
+    for (const code of codes) {
+      const name = display.of(code);
+      if (name && name !== code) names.set(name.toLowerCase(), code);
+    }
+  } catch {}
+  return names;
+})();
+
 function getCountryFromRange(item) {
   const suppliedCountry = String(
     item?.country_code || item?.iso2 || item?.countryCode ||
     item?.country_iso || item?.countryIso || item?.country || ''
   ).trim();
   if (suppliedCountry && !/^\+?\d/.test(suppliedCountry)) {
-    const known = {
-      'madagascar':'MG','nigeria':'NG','united states':'US','united states of america':'US',
-      'usa':'US','united kingdom':'GB','uk':'GB','canada':'CA','india':'IN',
-      'indonesia':'ID','mexico':'MX','germany':'DE','france':'FR','ghana':'GH',
-      'kenya':'KE','south africa':'ZA','philippines':'PH','brazil':'BR','russia':'RU',
-      'china':'CN','japan':'JP','australia':'AU','turkey':'TR'
+    const normalized = suppliedCountry.toLowerCase().replace(/[._-]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const aliases = {
+      'usa':'US','u s a':'US','united states of america':'US','uk':'GB',
+      'u k':'GB','great britain':'GB','russia':'RU','south korea':'KR',
+      'north korea':'KP','ivory coast':'CI','cote d ivoire':'CI',
+      'czech republic':'CZ','swaziland':'SZ','cape verde':'CV',
+      'republic of the congo':'CG','congo brazzaville':'CG',
+      'democratic republic of the congo':'CD','dr congo':'CD',
+      'kosovo':'XK','taiwan':'TW','palestine':'PS','vatican city':'VA',
+      'turkiye':'TR','moldova':'MD','bolivia':'BO','venezuela':'VE',
+      'tanzania':'TZ','syria':'SY','iran':'IR','laos':'LA','brunei':'BN',
+      'macau':'MO','hong kong':'HK','macao':'MO'
     };
     const code = /^[A-Za-z]{2}$/.test(suppliedCountry)
       ? suppliedCountry.toUpperCase()
-      : (known[suppliedCountry.toLowerCase()] || '');
+      : (aliases[normalized] || countryRegionNames.get(normalized) || '');
     if (code) {
       let name = suppliedCountry;
       try { name = new Intl.DisplayNames(['en'], { type: 'region' }).of(code) || suppliedCountry; } catch {}

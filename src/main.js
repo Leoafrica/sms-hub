@@ -559,6 +559,7 @@ function getServiceIcon(label) {
   if (name.includes('unitel')) return '/service-icons/unitel.svg';
   if (name.includes('ucellgaming') || name.includes('ucellgame')) return '/service-icons/ucell-gaming.svg';
   if (name.includes('telkom')) return '/service-icons/telkom-kenya.svg';
+  if (name === 'imo' || name === 'imohd') return 'https://api.iconify.design/arcticons/imo-hd.svg';
   const logos = {
     facebook: 'facebook', whatsapp: 'whatsapp-icon', tiktok: 'tiktok-icon',
     instagram: 'instagram-icon', telegram: 'telegram', wechat: 'wechat',

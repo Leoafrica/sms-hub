@@ -1326,7 +1326,7 @@ async function loadFeed() {
     if (metricEvents) metricEvents.textContent = feed.length.toLocaleString();
     if (metricApps) metricApps.textContent = services.size.toLocaleString();
     if (metricCountries) metricCountries.textContent = countries.size.toLocaleString();
-    const topCountries = [...countryCounts.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 3);
+    const topCountries = [...countryCounts.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 10);
     const topApps = [...appCounts.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 10);
     const countryList = document.querySelector('#radar-top-countries');
     const appChart = document.querySelector('#radar-top-apps-chart');
@@ -1362,7 +1362,7 @@ async function loadFeed() {
       }
     }
     if (rangesList) {
-      const entries = [...rangeCounts.entries()].sort((a,b) => b[1]-a[1]).slice(0,5);
+      const entries = [...rangeCounts.entries()].sort((a,b) => b[1]-a[1]).slice(0,10);
       rangesList.innerHTML = entries.length ? entries.map(([prefix,count]) => '<div class="radar-hit-range"><span class="radar-range-bullet"></span><strong>' + escapeHTML(prefix) + 'XXX</strong><b>' + count.toLocaleString() + ' Hits</b></div>').join('') : '<span class="radar-ranking-empty">No hits in the last 30 minutes</span>';
     }
     container.innerHTML = feed.slice(0, 50).map(item => {

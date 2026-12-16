@@ -77,7 +77,6 @@ document.querySelector('#app').innerHTML = `
         <div id="ranges" class="available-country-ranges"></div>
       </div>
       <div class="get-number-flow-step get-number-confirm-step">
-        <div class="get-number-step-heading"><span>03</span><div><strong>Request your number</strong><small>Choose a range above to continue.</small></div></div>
         <div class="selected-range-preview selected-range-code-preview" id="selected-range-preview" hidden><div><strong id="selected-range-code"></strong><small id="selected-range-details"></small></div><span class="selected-range-check">✓</span></div>
         <input id="get-number-range" type="hidden" autocomplete="off">
         

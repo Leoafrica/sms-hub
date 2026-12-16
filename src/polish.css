@@ -484,3 +484,22 @@ textarea{min-height:100px}
 
 /* Consistent previous-page navigation across secondary screens. */
 .screen-back-row{display:flex;align-items:center;margin:0 0 14px;padding:0 2px}.screen-back-button{display:inline-flex;align-items:center;gap:9px;min-height:40px;padding:8px 14px;border:1px solid rgba(120,160,205,.24);border-radius:12px;background:rgba(13,35,62,.72);color:var(--text-primary,#eef5ff);font:600 13px/1.2 inherit;cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease}.screen-back-button span{font-size:19px;line-height:1}.screen-back-button:hover{background:rgba(42,105,170,.2);border-color:rgba(100,170,235,.55)}.screen-back-button:active{transform:translateY(1px)}.screen-back-button:focus-visible{outline:2px solid #69baff;outline-offset:3px}
+
+
+/* Multi-number OTP inbox */
+.get-number-inbox-panel #inbox { display:grid; gap:14px; }
+.assigned-number-card { min-width:0; padding:16px; border:1px solid var(--line, #dce4ee); border-radius:18px; background:var(--surface, #fff); box-shadow:0 8px 24px rgba(15,35,65,.06); }
+.assigned-number-card-top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.assigned-number-card-top > div { display:grid; gap:5px; min-width:0; }
+.assigned-number-card-top small { color:var(--muted, #64748b); font-size:10px; font-weight:800; letter-spacing:.08em; }
+.assigned-number-card-top strong { overflow-wrap:anywhere; font-size:20px; letter-spacing:.02em; color:var(--text, #14243a); }
+.assigned-number-card-top span { color:var(--muted, #64748b); font-size:12px; }
+.assigned-number-expiry-row { display:flex; justify-content:space-between; gap:12px; margin-top:14px; padding:10px 12px; border-radius:11px; background:var(--soft, #f3f7fc); font-size:12px; }
+.assigned-number-expiry-row strong { color:var(--accent, #1769aa); font-variant-numeric:tabular-nums; }
+.number-card-inbox { margin-top:12px; }
+.number-card-inbox .empty-state, .number-card-inbox .loading { padding:12px; }
+.number-card-inbox .message-item { margin:0; }
+@media (max-width:520px) {
+  .assigned-number-card { padding:13px; }
+  .assigned-number-card-top strong { font-size:18px; }
+}

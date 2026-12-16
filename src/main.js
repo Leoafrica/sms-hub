@@ -761,6 +761,10 @@ function getCountryFromRange(item) {
   return { code: '', name: 'Other countries', flag: '🌐' };
 }
 
+function getProviderVersionLabel(item) {
+  return String(item?.provider || 'zenex').toLowerCase() === 'mknetwork' ? 'V3' : 'V1';
+}
+
 function getProviderRangeLabel(item) {
   const candidates = [item.tag, item.label, item.range_name, item.rangeName, item.product_name, item.productName, item.product, item.title, item.description, item.type];
   const range = String(item.range || '').trim().toLowerCase();
@@ -818,7 +822,7 @@ async function selectRangeForOrdering(item, serviceName = '') {
   if (appNode) appNode.textContent = service;
   if (countryNode) countryNode.textContent = (country.flag || '🌐') + ' ' + (country.name || 'Available country') + ' · ' + range;
   const detailsNode = document.querySelector('#selected-range-details');
-  if (detailsNode) detailsNode.textContent = service + ' · ' + (country.flag || '🌐') + ' ' + country.name + ' · ' + (String(item?.provider || 'zenex').toLowerCase() === 'mknetwork' ? 'MK Network' : 'Zenex');
+  if (detailsNode) detailsNode.textContent = service + ' · ' + (country.flag || '🌐') + ' ' + country.name + ' · ' + getProviderVersionLabel(item);
   if (rangeIcon) rangeIcon.innerHTML = getServiceIcon(service) ? '<img src="' + escapeHTML(getServiceIcon(service)) + '" alt="">' : '▦';
   if (preview) preview.hidden = false;
   const status = document.querySelector('#get-number-status');
@@ -865,7 +869,7 @@ function showCountryRanges(countryKey) {
   const container = document.querySelector('#country-range-list');
   container.innerHTML = [...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([service,items]) => `
     <section class="country-range-group"><div class="country-range-heading"><strong>${escapeHTML(service)}</strong><small>${items.length} range${items.length === 1 ? '' : 's'}</small></div>
-    ${items.map(item => `<article class="range-item"><div class="range-info"><strong>${escapeHTML(item.range || '')}</strong><small class="provider-range-source">${String(item.provider || 'zenex').toLowerCase() === 'mknetwork' ? 'MK Network' : 'Zenex'}</small>${getProviderRangeLabel(item) ? `<small class="provider-range-label">${escapeHTML(getProviderRangeLabel(item))}</small>` : ''}<small>${Number(item.hits || 0)} uses</small></div><button class="select-number copy-range" data-range="${escapeHTML(item.range || '')}" data-provider="${escapeHTML(item.provider || 'zenex')}" data-service="${escapeHTML(service)}">Get Number →</button></article>`).join('')}</section>`).join('') || '<div class="empty-state">No ranges are available for this country.</div>';
+    ${items.map(item => `<article class="range-item"><div class="range-info"><strong>${escapeHTML(item.range || '')}</strong><small class="provider-range-source">${getProviderVersionLabel(item)}</small>${getProviderRangeLabel(item) ? `<small class="provider-range-label">${escapeHTML(getProviderRangeLabel(item))}</small>` : ''}<small>${Number(item.hits || 0)} uses</small></div><button class="select-number copy-range" data-range="${escapeHTML(item.range || '')}" data-provider="${escapeHTML(item.provider || 'zenex')}" data-service="${escapeHTML(service)}">Get Number →</button></article>`).join('')}</section>`).join('') || '<div class="empty-state">No ranges are available for this country.</div>';
   container.querySelectorAll('.select-number').forEach(button => button.addEventListener('click', async () => {
     const item = allRanges.find(entry => String(entry.range || '') === button.dataset.range && getServiceLabel(getServiceKey(entry)) === button.dataset.service);
     await requestRangeDirectly(item || { range: button.dataset.range, provider: button.dataset.provider || 'zenex', service: button.dataset.service }, button.dataset.service, button);
@@ -902,7 +906,7 @@ function showServiceRanges(serviceKey) {
   container.innerHTML = [...groups.entries()]
     .sort((a,b) => a[1].country.name.localeCompare(b[1].country.name))
     .map(([key, group]) => {
-      const providers = [...new Set(group.ranges.map(item => String(item.provider || 'zenex').toLowerCase() === 'mknetwork' ? 'MK Network' : 'Zenex'))];
+      const providers = [...new Set(group.ranges.map(item => getProviderVersionLabel(item)))];
       return `<button type="button" class="service-country-card" data-country-key="${escapeHTML(key)}" data-ranges="${group.ranges.length}">
         <span class="service-country-flag">${group.country.flag}</span>
         <span class="service-country-copy"><strong>${escapeHTML(group.country.name)}</strong><small>${group.ranges.length} available range${group.ranges.length === 1 ? '' : 's'} · ${escapeHTML(providers.join(' + '))}</small></span>
@@ -972,7 +976,7 @@ function renderHomeRangeOptions() {
   if (!allRanges.length) { containers.forEach(container => { container.innerHTML = '<span class="radar-ranking-empty">No live ranges are available right now.</span>'; }); return; }
   const markup = allRanges.slice(0, 5).map(item => {
     const range = String(item.range || '').trim();
-    return '<button type="button" class="home-range-chip home-range-code-chip" data-home-range="' + escapeHTML(range) + '" data-provider="' + escapeHTML(item.provider || 'zenex') + '"><strong>' + escapeHTML(range || 'Range unavailable') + '</strong><small class="provider-range-source">' + (String(item.provider || 'zenex').toLowerCase() === 'mknetwork' ? 'MK Network' : 'Zenex') + '</small><span class="home-range-chip-arrow">›</span></button>';
+    return '<button type="button" class="home-range-chip home-range-code-chip" data-home-range="' + escapeHTML(range) + '" data-provider="' + escapeHTML(item.provider || 'zenex') + '"><strong>' + escapeHTML(range || 'Range unavailable') + '</strong><small class="provider-range-source">' + getProviderVersionLabel(item) + '</small><span class="home-range-chip-arrow">›</span></button>';
   }).join('');
   containers.forEach(container => { container.innerHTML = markup; });
 }

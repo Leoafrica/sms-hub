@@ -1,3 +1,6 @@
+import { createElement } from 'react';
+import { createRoot } from 'react-dom/client';
+import { BackButton } from './components/BackButton.tsx';
 import './style.css';
 import './design-refresh.css';
 import './polish.css';
@@ -1639,7 +1642,7 @@ function showScreen(name, { updateUrl = true } = {}) {
     if (screen.dataset.screen === 'home' || screen.querySelector('[data-screen-back]')) return;
     const backRow = document.createElement('div');
     backRow.className = 'screen-back-row';
-    backRow.innerHTML = '<button type="button" class="screen-back-button" data-screen-back aria-label="Go back to the previous page"><span aria-hidden="true">←</span> Back</button>';
+    createRoot(backRow).render(createElement(BackButton));
     screen.insertBefore(backRow, screen.firstChild);
   });
   if (name === 'profile') ensureProfileContent();

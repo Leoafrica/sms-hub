@@ -388,3 +388,8 @@ input::placeholder,textarea::placeholder{color:#91a5b8}
   .home-number-entry #ranges{max-height:350px}
   .home-number-entry .service-country-card{min-height:66px;padding:10px}
 }
+
+
+/* Available services: one full-width row per service on all screen sizes. */
+#service-picker.service-grid{grid-template-columns:minmax(0,1fr)!important;}
+#service-picker .service-card{width:100%;}

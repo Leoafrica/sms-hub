@@ -585,6 +585,7 @@ function getServiceIcon(label) {
   // Inline SVGs keep these two service marks available without a third-party
   // logo CDN that may return a missing image.
   if (name.includes('unitel')) return '/service-icons/unitel.svg';
+  if (name.includes('ucellgaming') || name.includes('ucellgame')) return '/service-icons/ucell-gaming.svg';
   if (name.includes('truecaller')) return '/service-icons/truecaller.svg';
   if (name.includes('telkom')) return '/service-icons/telkom-kenya.svg';
   if (name.includes('linkedin')) return 'https://api.iconify.design/logos/linkedin-icon.svg';

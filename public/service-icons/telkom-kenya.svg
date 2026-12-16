@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 72">
+<rect width="220" height="72" rx="10" fill="#fff"/>
+<path d="M16 19h18l-9 17h18L34 53H8l10-17H0z" fill="#00a6a6"/>
+<path d="M54 12l12 12-12 12-7-7 5-5-5-5zM76 12l12 12-12 12-7-7 5-5-5-5z" fill="#f5c928"/>
+<text x="99" y="49" font-family="Arial,sans-serif" font-size="31" font-weight="700" letter-spacing="-1" fill="#00a6a6">Telkom</text>
+</svg>

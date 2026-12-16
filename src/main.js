@@ -545,7 +545,7 @@ function getServiceLabel(key) {
   return value.replace(/[_-]+/g, ' ').replace(/\b\w/g, char => char.toUpperCase());
 }
 function getServiceIcon(label) {
-  const name = String(label || '').toLowerCase().replace(/[\\s_-]+/g, '');
+  const name = String(label || '').toLowerCase().replace(/[\s_-]+/g, '');
   const aliases = {
     twitter: 'x', xcom: 'x', fb: 'facebook', wa: 'whatsapp',
     tg: 'telegram', ig: 'instagram', tt: 'tiktok', wx: 'wechat',
@@ -556,15 +556,9 @@ function getServiceIcon(label) {
     united: 'united-airlines', unitedstates: 'united-airlines',
     telkomsel: 'telkom', telkomkenya: 'telkom', telkomke: 'telkom'
   };
-  // Use the full-colour brand marks from Iconify's maintained Logos collection.
-  // Keep local provider marks local so number-provider labels remain available offline.
   if (name.includes('unitel')) return '/service-icons/unitel.svg';
   if (name.includes('ucellgaming') || name.includes('ucellgame')) return '/service-icons/ucell-gaming.svg';
-  if (name.includes('truecaller')) return 'https://api.iconify.design/logos/truecaller.svg';
   if (name.includes('telkom')) return '/service-icons/telkom-kenya.svg';
-  if (name.includes('jazz')) return 'https://api.iconify.design/logos/jazz.svg';
-  if (name === 'imo') return 'https://api.iconify.design/logos/imo.svg';
-  if (name === 'didi' || name === 'didiglobal') return 'https://api.iconify.design/logos/didi.svg';
   const logos = {
     facebook: 'facebook', whatsapp: 'whatsapp-icon', tiktok: 'tiktok-icon',
     instagram: 'instagram-icon', telegram: 'telegram', wechat: 'wechat',
@@ -584,12 +578,24 @@ function getServiceIcon(label) {
     'microsoft-teams': 'microsoft-teams', playstation: 'playstation',
     'epic-games': 'epic-games', 'riot-games': 'riot-games',
     tinder: 'tinder', jazz: 'jazz', unitedairlines: 'united-airlines',
-    lumitel: 'lumitel', ucell: 'ucell', telkom: 'telkom'
+    lumitel: 'lumitel', ucell: 'ucell', telkom: 'telkom',
+    truecaller: 'truecaller', imo: 'imo'
   };
   const key = aliases[name] || Object.keys(logos).find(app => name === app || name.includes(app));
   if (key && logos[key]) return 'https://api.iconify.design/logos/' + logos[key] + '.svg';
   return '';
 }
+function getServiceIconFallback(label) {
+  const name = String(label || '').toLowerCase().replace(/[\s_-]+/g, '');
+  const aliases = { whatsappbusiness: 'whatsapp', truecallerap: 'truecaller', discordapp: 'discord' };
+  const slugs = {
+    whatsapp: 'whatsapp', alipay: 'alipay', tinder: 'tinder', discord: 'discord',
+    shopee: 'shopee', truecaller: 'truecaller', viber: 'viber'
+  };
+  const key = aliases[name] || Object.keys(slugs).find(app => name === app || name.includes(app));
+  return key ? 'https://cdn.simpleicons.org/' + slugs[key] : '';
+}
+
 function getFeedServiceLabel(item) {
   const candidates = [
     item?.service, item?.app, item?.application, item?.platform,
@@ -644,7 +650,7 @@ function renderServicePicker() {
     const count = serviceCounts.get(label);
     return `
       <div class="service-card" data-service="${escapeHTML(label)}" data-count="${count}">
-        <span class="service-icon">${getServiceIcon(label) ? `<img src="${getServiceIcon(label)}" alt="${escapeHTML(label)} logo" loading="lazy">` : escapeHTML(getServiceIcon(label) || '▦')}</span>
+        <span class="service-icon">${getServiceIcon(label) ? `<img src="${getServiceIcon(label)}" data-fallback="${getServiceIconFallback(label)}" alt="${escapeHTML(label)} logo" loading="lazy" onerror="this.onerror=null;this.src=this.dataset.fallback">` : escapeHTML(getServiceIcon(label) || '▦')}</span>
         <span class="service-card-copy"><strong>${escapeHTML(label)}</strong><small>${count} available range${count === 1 ? '' : 's'}</small></span>
         <button class="favorite-toggle" type="button" data-favorite="${escapeHTML(label)}" aria-label="Toggle favourite">${getFavouriteApps().includes(label)?'★':'☆'}</button>
         <span class="service-arrow">›</span>

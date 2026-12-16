@@ -582,9 +582,10 @@ function getServiceIcon(label) {
     united: 'unitedairlines', unitedstates: 'unitedairlines',
     telkomsel: 'telkom', telkomkenya: 'telkom', telkomke: 'telkom'
   };
-  // Use dedicated brand artwork for these services rather than relying on
-  // Simple Icons slugs, which are not consistently available for every brand.
-  if (name.includes('truecaller')) return 'https://api.iconify.design/logos/truecaller.svg';
+  // Inline SVGs keep these two service marks available without a third-party
+  // logo CDN that may return a missing image.
+  if (name.includes('truecaller')) return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#1689e8"/><path d="M22 15c-3 2-5 6-4 11 2 12 13 23 25 25 5 1 9-1 11-5l-9-8-7 5c-5-2-10-7-12-12l5-7-9-9z" fill="#fff"/></svg>');
+  if (name.includes('telkom')) return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 64"><path d="M83 8l12 12-12 12-7-7 5-5-5-5zM103 8l12 12-12 12-7-7 5-5-5-5z" fill="#f5c928"/><path d="M10 34h15l8-13h13l-8 13h16l-8 13H17z" fill="#00a6a6"/><text x="58" y="48" font-family="Arial,sans-serif" font-size="27" font-weight="700" fill="#00a6a6">Telkom</text></svg>');
   if (name.includes('linkedin')) return 'https://api.iconify.design/logos/linkedin-icon.svg';
   if (name.includes('jazz')) return 'https://api.iconify.design/logos/jazz.svg';
   if (name === 'imo') return 'https://api.iconify.design/token/imo.svg?color=%2333A9FF';

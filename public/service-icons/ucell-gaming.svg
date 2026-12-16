@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 180">
+<rect width="512" height="180" rx="24" fill="#fff"/>
+<g transform="translate(24 24)">
+<path d="M57 5c-28 0-50 22-50 50v24c0 28 22 50 50 50s50-22 50-50V55H82v24c0 14-11 25-25 25S32 93 32 79V55c0-14 11-25 25-25 10 0 18 5 22 13l22-12C92 15 76 5 57 5z" fill="#702082"/>
+<path d="M7 79c0 28 22 50 50 50 19 0 35-10 44-25l-22-12c-4 8-12 13-22 13-14 0-25-11-25-25z" fill="#7ac143"/>
+</g>
+<text x="150" y="78" font-family="Arial,Helvetica,sans-serif" font-size="62" font-weight="700" fill="#702082">ucell</text>
+<text x="154" y="133" font-family="Arial,Helvetica,sans-serif" font-size="35" font-weight="700" letter-spacing="5" fill="#25233a">GAMING</text>
+</svg>

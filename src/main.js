@@ -1053,13 +1053,13 @@ function renderNumberOrderCards(orders) {
     const providerLabel = String(order.provider || 'zenex').toLowerCase() === 'mknetwork' ? 'MK Network' : 'Zenex';
     const otpReceived = order.status === 'success';
     return `
-      <article class="assigned-number-card" data-number-card="${escapeHTML(id)}" data-number="${escapeHTML(order.number)}" data-otp-received="${otpReceived ? 'true' : 'false'}">
+      <article class="assigned-number-card" data-number-card="${escapeHTML(id)}" data-number="${escapeHTML(order.number)}" data-otp-received="false">
         <div class="assigned-number-card-top">
           <div><small>YOUR ASSIGNED NUMBER</small><strong>${escapeHTML(order.number)}</strong><span>${escapeHTML(providerLabel)}</span></div>
           <button type="button" class="copy-button" data-copy-number="${escapeHTML(order.number)}">Copy</button>
         </div>
         <div class="assigned-number-expiry-row"><span>Time remaining</span><strong data-order-expiry="${escapeHTML(expiry)}">${formatOrderCountdown(expiry)} remaining</strong></div>
-        <div class="number-card-inbox" id="messages-${escapeHTML(id)}">${otpReceived ? '<div class="empty-state">OTP received for this number.</div>' : '<div class="loading">Waiting for OTP…</div>'}</div>
+        <div class="number-card-inbox" id="messages-${escapeHTML(id)}">${otpReceived ? '<div class="loading">Loading received OTP…</div>' : '<div class="loading">Waiting for OTP…</div>'}</div>
       </article>`;
   }).join('');
   inbox.querySelectorAll('[data-copy-number]').forEach(button => button.addEventListener('click', async () => {
@@ -1125,7 +1125,7 @@ async function loadInboxForOrder(order) {
 }
 
 async function loadAllNumberInboxes() {
-  const pending = activeNumberOrders.filter(order => order.status === 'pending' && !numberOtpReceived.has(order.number));
+  const pending = activeNumberOrders.filter(order => ['pending','success'].includes(order.status) && !numberOtpReceived.has(order.number));
   await Promise.allSettled(pending.map(loadInboxForOrder));
 }
 function formatOrderCountdown(expiresAt) {

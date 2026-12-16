@@ -1,4 +1,4 @@
-import { supabase } from './supabase.js';
+import { supabase } from './supabase.ts';
 import './auth-google.css';
 
 const app = document.querySelector('#app');

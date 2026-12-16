@@ -62,13 +62,6 @@ document.querySelector('#app').innerHTML = `
       <p class="eyebrow">YOUR NUMBER DASHBOARD</p><h1>Your dashboard</h1>
       <p>Manage your number requests, track OTP activity and choose a live range.</p>
     </section>
-    <section class="number-order-stats home-order-stats" aria-label="Number order statistics">
-      <article class="number-stat-card number-stat-total"><span>Total requests</span><strong id="number-stat-total">0</strong></article>
-      <article class="number-stat-card number-stat-success"><span>Success</span><strong id="number-stat-success">0</strong></article>
-      <article class="number-stat-card number-stat-pending"><span>Waiting for OTP</span><strong id="number-stat-pending">0</strong></article>
-      <article class="number-stat-card number-stat-total"><span>Win rate</span><strong id="number-stat-win-rate">0%</strong></article>
-      <strong id="number-stat-failed" hidden>0</strong>
-    </section>
     <section class="panel get-number-entry-panel home-number-entry get-number-active-panel">
       <div class="section-heading"><div><p class="eyebrow">GET NUMBER</p><h2>Choose your verification number</h2><small>Follow the steps below. Your available options update from the live provider catalogue.</small></div></div>
       <div class="get-number-flow-step">
@@ -92,16 +85,7 @@ document.querySelector('#app').innerHTML = `
       </div>
     </section>
     <section class="panel get-number-inbox-panel"><div class="section-heading"><div><p class="eyebrow">NUMBER & OTP</p><h2>Your number</h2><small>Your assigned number and verification code will appear here.</small></div></div><div id="inbox" class="empty-state">Choose a range to request your number.</div></section>
-    <section class="panel order-tracker-panel home-order-history">
-      <div class="history-heading"><div><p class="eyebrow">YOUR ACTIVITY</p><h2>Number history</h2><small class="order-tracker-note">Your 100 most recent number requests.</small></div><button class="history-refresh" id="refresh-orders" type="button" aria-label="Refresh number history" title="Refresh">↻</button></div>
-      <div class="history-filter-row">
-        <div class="home-history-filters" role="group" aria-label="Filter number history">
-          <button type="button" class="active" data-order-filter="all">All</button><button type="button" data-order-filter="success">Done</button><button type="button" data-order-filter="pending">Waiting</button><button type="button" data-order-filter="failed">Failed</button>
-        </div>
-        <button class="history-reset-filter" id="reset-order-filter" type="button">Reset filter</button>
-      </div>
-      <div id="number-orders" class="number-order-list"><div class="loading">Loading your orders...</div></div>
-    </section>
+
     </div>
     <div class="screen" id="screen-numbers" data-screen="numbers" hidden>
       <section class="panel"><p class="eyebrow">NUMBER CATALOGUE</p><h2>Choose a number from Get Number</h2><p>Your service, country and range selection now lives together on the Get Number page.</p><button type="button" class="primary-action" data-mobile-go="home">Open Get Number →</button></section>
@@ -1017,6 +1001,31 @@ async function loadRanges() {
   return rangesRequest;
 }
 
+function renderAssignedNumber(number) {
+  const inbox = document.querySelector('#inbox');
+  if (!inbox || !number) return;
+  selectedNumber = String(number).trim();
+  inbox.innerHTML = `
+    <div class="selected-number">
+      <small>YOUR ASSIGNED NUMBER</small>
+      <strong>${escapeHTML(selectedNumber)}</strong>
+      <button id="copy-number" class="copy-button" type="button">Copy number</button>
+    </div>
+    <div class="message-list-heading"><strong>SMS inbox</strong><span id="message-count">0</span></div>
+    <div id="messages" class="message-list"><div class="loading">Checking for incoming messages...</div></div>
+  `;
+  const copyButton = inbox.querySelector('#copy-number');
+  copyButton?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(selectedNumber);
+      copyButton.textContent = 'Copied!';
+      tg?.HapticFeedback?.notificationOccurred('success');
+    } catch {
+      copyButton.textContent = 'Copy unavailable';
+    }
+  });
+}
+
 async function provisionNumber(range, button, provider = 'zenex') {
   button.disabled = true;
   button.textContent = 'Please wait...';
@@ -1030,26 +1039,7 @@ async function provisionNumber(range, button, provider = 'zenex') {
       try { await navigator.clipboard.writeText(selectedNumber); } catch { /* Clipboard may require a fresh user gesture in this browser. */ }
     }
 
-    document.querySelector('#inbox').innerHTML = `
-      <div class="selected-number">
-        <small>YOUR SELECTED NUMBER</small>
-        <strong>${escapeHTML(selectedNumber)}</strong>
-        <button id="copy-number" class="copy-button">Copy number</button>
-      </div>
-      <div id="messages" class="message-list">
-        <div class="loading">Waiting for incoming messages...</div>
-      </div>
-    `;
-
-    document.querySelector('#copy-number').addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(selectedNumber);
-        tg?.HapticFeedback?.notificationOccurred('success');
-        document.querySelector('#copy-number').textContent = 'Copied!';
-      } catch {
-        document.querySelector('#copy-number').textContent = 'Copy unavailable';
-      }
-    });
+    renderAssignedNumber(selectedNumber);
 
     tg?.HapticFeedback?.notificationOccurred('success');
     await loadInbox();
@@ -1103,44 +1093,29 @@ async function clearNumberOrders() {
 let activeOrderFilter = 'all';
 
 async function loadNumberOrders() {
-  const container = document.querySelector('#number-orders');
-  if (!container || ordersLoading) return;
+  if (ordersLoading) return;
   ordersLoading = true;
   try {
     const orders = await callEndpoint('getNumberOrders');
     const safeOrders = Array.isArray(orders) ? orders : [];
-    const counts = safeOrders.reduce((result, order) => {
-      const status = ['pending', 'success', 'failed'].includes(order.status) ? order.status : 'pending';
-      result[status] += 1;
-      return result;
-    }, { pending: 0, success: 0, failed: 0 });
-    const totalNode = document.querySelector('#number-stat-total');
-    const successNode = document.querySelector('#number-stat-success');
-    const failedNode = document.querySelector('#number-stat-failed');
-    const pendingNode = document.querySelector('#number-stat-pending');
-    if (totalNode) totalNode.textContent = safeOrders.length;
-    if (successNode) successNode.textContent = counts.success;
-    if (failedNode) failedNode.textContent = counts.failed;
-    if (pendingNode) pendingNode.textContent = counts.pending;
-    const winRateNode = document.querySelector('#number-stat-win-rate');
-    if (winRateNode) winRateNode.textContent = (safeOrders.length ? Math.round(counts.success / safeOrders.length * 100) : 0) + '%';
-    if (!safeOrders.length) {
-      container.innerHTML = '<div class="history-empty"><span class="history-empty-icon" aria-hidden="true">—</span><strong>There are no numbers yet.</strong><p>Your number activity will appear here.</p></div>';
-      return;
+    const now = Date.now();
+    const activeOrder = safeOrders
+      .filter(order => order && order.number && order.status === 'pending' && (!order.expires_at || new Date(order.expires_at).getTime() > now))
+      .sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime())[0];
+    if (activeOrder && (!selectedNumber || selectedNumber !== String(activeOrder.number))) {
+      renderAssignedNumber(activeOrder.number);
+      lastInboxSignature = null;
+      if (!inboxTimer && document.querySelector('#screen-home')?.classList.contains('active')) {
+        loadInbox();
+        inboxTimer = setInterval(() => { if (!document.hidden) loadInbox(); }, 6000);
+      }
+    } else if (!activeOrder && !selectedNumber) {
+      const inbox = document.querySelector('#inbox');
+      if (inbox) inbox.innerHTML = '<div class="empty-state">Your assigned number will appear here as soon as you request one.</div>';
     }
-    const visibleOrders = activeOrderFilter === 'all' ? safeOrders : safeOrders.filter(order => (['pending','success','failed'].includes(order.status) ? order.status : 'pending') === activeOrderFilter);
-    if (!visibleOrders.length) { container.innerHTML = '<div class="history-empty"><span class="history-empty-icon" aria-hidden="true">—</span><strong>No ' + (activeOrderFilter === 'success' ? 'completed' : activeOrderFilter) + ' numbers yet.</strong><p>Choose another filter to see more activity.</p></div>'; return; }
-    container.innerHTML = visibleOrders.map(order => {
-      const status = ['pending', 'success', 'failed'].includes(order.status) ? order.status : 'pending';
-      const label = status === 'success' ? 'Success' : status === 'failed' ? 'Failed' : 'Pending';
-      const details = status === 'pending'
-        ? '<small class="order-countdown" data-order-expiry="' + escapeHTML(order.expires_at) + '">' + escapeHTML(formatOrderCountdown(order.expires_at)) + ' remaining</small>'
-        : '<small>' + (status === 'success' ? 'SMS received successfully' : '20-minute validity period ended') + '</small>';
-      return '<article class="number-order-card"><div class="number-order-main"><div><strong>' + escapeHTML(order.number) + '</strong><small>' + escapeHTML(order.range || 'Number order') + ' · ' + escapeHTML(new Date(order.created_at).toLocaleString()) + '</small></div><span class="order-status order-status-' + status + '">' + label + '</span></div><div class="number-order-bottom">' + details + (status === 'pending' ? '<span class="order-expiry-label">Expires in</span>' : '') + '</div></article>';
-    }).join('');
-    updateOrderCountdowns();
   } catch {
-    container.innerHTML = '<div class="empty-state">Order tracker temporarily unavailable. Please refresh.</div>';
+    const inbox = document.querySelector('#inbox');
+    if (inbox && !selectedNumber) inbox.innerHTML = '<div class="empty-state">Unable to check your assigned number. Please refresh.</div>';
   } finally {
     ordersLoading = false;
   }
@@ -1207,7 +1182,8 @@ async function loadInbox() {
     }
     const container = document.querySelector('#messages');
     if (!container) return;
-    document.querySelector('#message-count').textContent = safeMessages.length;
+    const countNode = document.querySelector('#message-count');
+    if (countNode) countNode.textContent = safeMessages.length;
     if (!safeMessages.length) {
       container.innerHTML = '<div class="empty-state">No messages received yet. Keep this page open.</div>';
       return;

@@ -119,10 +119,6 @@ document.querySelector('#app').innerHTML = `
           <div class="radar-analytics-heading"><div><small>BUSIEST PREFIXES</small><h3>Top Hit Ranges</h3></div><span class="radar-period-pill">LAST 30M</span></div>
           <div id="radar-top-ranges" class="radar-hit-ranges"><span class="radar-ranking-empty">Waiting for activity…</span></div>
         </article>
-        <article class="radar-analytics-card radar-country-card">
-          <div class="radar-analytics-heading"><div><small>COUNTRY ACTIVITY</small><h3>Top Countries</h3></div><span class="radar-period-pill">LIVE</span></div>
-          <div id="radar-top-countries" class="radar-country-rankings"><span class="radar-ranking-empty">Waiting for activity…</span></div>
-        </article>
       </section>
       <section class="panel radar-panel">
         <div class="radar-toolbar">
@@ -1326,9 +1322,7 @@ async function loadFeed() {
     if (metricEvents) metricEvents.textContent = feed.length.toLocaleString();
     if (metricApps) metricApps.textContent = services.size.toLocaleString();
     if (metricCountries) metricCountries.textContent = countries.size.toLocaleString();
-    const topCountries = [...countryCounts.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 10);
     const topApps = [...appCounts.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 10);
-    const countryList = document.querySelector('#radar-top-countries');
     const appChart = document.querySelector('#radar-top-apps-chart');
     const carrierChart = document.querySelector('#radar-carrier-chart');
     const carrierLegend = document.querySelector('#radar-carrier-legend');
@@ -1343,9 +1337,6 @@ async function loadFeed() {
       }).join('') + '</div>';
     };
     if (appChart) appChart.innerHTML = renderAppChart(topApps);
-    if (countryList) countryList.innerHTML = topCountries.length
-      ? topCountries.map(([name, data], index) => '<div class="radar-country-rank"><span>' + escapeHTML(data.flag || '🌍') + '</span><strong>' + escapeHTML(name) + '</strong><b>' + data.count.toLocaleString() + '</b></div>').join('')
-      : '<span class="radar-ranking-empty">Waiting for activity…</span>';
     const carrierEntries = [...carrierCounts.entries()].sort((a,b) => b[1]-a[1]).slice(0,6);
     if (carrierChart) {
       if (!carrierEntries.length) carrierChart.innerHTML = '<div class="radar-donut-empty">Carrier data not supplied by feed</div>';

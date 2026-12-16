@@ -545,54 +545,49 @@ function getServiceLabel(key) {
   return value.replace(/[_-]+/g, ' ').replace(/\b\w/g, char => char.toUpperCase());
 }
 function getServiceIcon(label) {
-  const name = String(label || '').toLowerCase().replace(/[\s_-]+/g, '');
-  const icons = {
-    facebook: '0866FF', whatsapp: '25D366', tiktok: '000000',
-    instagram: 'E4405F', telegram: '26A5E4', wechat: '07C160',
-    x: '000000', snapchat: 'FFFC00', discord: '5865F2',
-    linkedin: '0A66C2', reddit: 'FF4500', pinterest: 'BD081C',
-    yahoo: '6001D2', spotify: '1DB954', netflix: 'E50914',
-    amazon: 'FF9900', paypal: '003087', uber: '000000',
-    airbnb: 'FF5A5F', steam: '000000', signal: '3A76F0',
-    viber: '7360F2', line: '00C300', kakaotalk: 'FFCD00',
-    binance: 'F0B90B', google: '4285F4', microsoft: '5E5E5E',
-    apple: '000000', gmail: 'EA4335', outlook: '0078D4',
-    alipay: '1677FF', weibo: 'E6162D', tencent: '00A4FF',
-    dingtalk: '0089FF', skype: '00AFF0', twitch: '9146FF',
-    tumblr: '35465C', dropbox: '0061FF', notion: '000000',
-    slack: '4A154B', zoom: '2D8CFF', shopee: 'EE4D2D',
-    lazada: '0F146D', grab: '00B14F', gojek: '00AA13',
-    payoneer: 'FF4800', wise: '9FE870', revolut: '0075EB',
-    'microsoftteams': '6264A7', 'playstation': '003791',
-    'epicgames': '313131', 'riotgames': 'D32936',
-    truecaller: '009B8D', tinder: 'FF6B6B',
-    jazz: '00AEEF', unitedairlines: '002244',
-    lumitel: '00AEEF', ucell: '652D90', telkom: '00A6A6'
-  };
+  const name = String(label || '').toLowerCase().replace(/[\\s_-]+/g, '');
   const aliases = {
     twitter: 'x', xcom: 'x', fb: 'facebook', wa: 'whatsapp',
     tg: 'telegram', ig: 'instagram', tt: 'tiktok', wx: 'wechat',
-    kakaotalk: 'kakaotalk',
-    ding: 'dingtalk', dingtalkapp: 'dingtalk',
-    teams: 'microsoftteams', 'msteams': 'microsoftteams',
-    playstationnetwork: 'playstation', epic: 'epicgames',
-    riot: 'riotgames',
-    truecallerap: 'truecaller', linkedinapp: 'linkedin',
-    united: 'unitedairlines', unitedstates: 'unitedairlines',
+    kakaotalk: 'kakao', ding: 'dingtalk', dingtalkapp: 'dingtalk',
+    teams: 'microsoft-teams', msteams: 'microsoft-teams',
+    playstationnetwork: 'playstation', epic: 'epic-games', riot: 'riot-games',
+    truecallerap: 'truecaller', linkedinapp: 'linkedin-icon',
+    united: 'united-airlines', unitedstates: 'united-airlines',
     telkomsel: 'telkom', telkomkenya: 'telkom', telkomke: 'telkom'
   };
-  // Inline SVGs keep these two service marks available without a third-party
-  // logo CDN that may return a missing image.
+  // Use the full-colour brand marks from Iconify's maintained Logos collection.
+  // Keep local provider marks local so number-provider labels remain available offline.
   if (name.includes('unitel')) return '/service-icons/unitel.svg';
   if (name.includes('ucellgaming') || name.includes('ucellgame')) return '/service-icons/ucell-gaming.svg';
-  if (name.includes('truecaller')) return '/service-icons/truecaller.svg';
+  if (name.includes('truecaller')) return 'https://api.iconify.design/logos/truecaller.svg';
   if (name.includes('telkom')) return '/service-icons/telkom-kenya.svg';
-  if (name.includes('linkedin')) return 'https://api.iconify.design/logos/linkedin-icon.svg';
   if (name.includes('jazz')) return 'https://api.iconify.design/logos/jazz.svg';
-  if (name === 'imo') return 'https://api.iconify.design/token/imo.svg?color=%2333A9FF';
-  if (name === 'didi' || name === 'didiglobal') return 'https://api.iconify.design/simple-icons/didi.svg';
-  const key = aliases[name] || Object.keys(icons).find(app => name === app || name.includes(app));
-  if (key) return 'https://cdn.simpleicons.org/' + key + '/' + icons[key];
+  if (name === 'imo') return 'https://api.iconify.design/logos/imo.svg';
+  if (name === 'didi' || name === 'didiglobal') return 'https://api.iconify.design/logos/didi.svg';
+  const logos = {
+    facebook: 'facebook', whatsapp: 'whatsapp-icon', tiktok: 'tiktok-icon',
+    instagram: 'instagram-icon', telegram: 'telegram', wechat: 'wechat',
+    x: 'x', snapchat: 'snapchat', discord: 'discord-icon',
+    linkedin: 'linkedin-icon', reddit: 'reddit-icon', pinterest: 'pinterest',
+    yahoo: 'yahoo', spotify: 'spotify-icon', netflix: 'netflix-icon',
+    amazon: 'amazon', paypal: 'paypal', uber: 'uber', airbnb: 'airbnb',
+    steam: 'steam', signal: 'signal', viber: 'viber', line: 'line',
+    kakao: 'kakao', binance: 'binance', google: 'google-icon',
+    microsoft: 'microsoft', apple: 'apple', gmail: 'gmail',
+    outlook: 'microsoft-outlook', alipay: 'alipay', weibo: 'weibo',
+    tencent: 'tencent-qq', dingtalk: 'dingtalk', skype: 'skype',
+    twitch: 'twitch', tumblr: 'tumblr', dropbox: 'dropbox',
+    notion: 'notion', slack: 'slack-icon', zoom: 'zoom',
+    shopee: 'shopee', lazada: 'lazada', grab: 'grab', gojek: 'gojek',
+    payoneer: 'payoneer', wise: 'wise', revolut: 'revolut',
+    'microsoft-teams': 'microsoft-teams', playstation: 'playstation',
+    'epic-games': 'epic-games', 'riot-games': 'riot-games',
+    tinder: 'tinder', jazz: 'jazz', unitedairlines: 'united-airlines',
+    lumitel: 'lumitel', ucell: 'ucell', telkom: 'telkom'
+  };
+  const key = aliases[name] || Object.keys(logos).find(app => name === app || name.includes(app));
+  if (key && logos[key]) return 'https://api.iconify.design/logos/' + logos[key] + '.svg';
   return '';
 }
 function getFeedServiceLabel(item) {

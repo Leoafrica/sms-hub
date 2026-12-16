@@ -503,3 +503,64 @@ textarea{min-height:100px}
   .assigned-number-card { padding:13px; }
   .assigned-number-card-top strong { font-size:18px; }
 }
+
+
+/* Mobile navigation: four evenly spaced destinations. */
+@media(max-width:700px){
+  .mobile-bottom-nav{
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    gap:5px!important;
+    padding:7px!important;
+    align-items:stretch!important;
+    border:1px solid #d5e6f2!important;
+    border-radius:18px!important;
+    box-shadow:0 8px 28px rgba(7,26,51,.16)!important;
+  }
+  .mobile-bottom-nav button{
+    min-width:0!important;
+    min-height:56px!important;
+    padding:6px 2px!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:3px!important;
+    border:0!important;
+    border-radius:12px!important;
+    background:transparent!important;
+    color:#698197!important;
+  }
+  .mobile-bottom-nav .mobile-nav-icon{
+    width:27px!important;
+    height:27px!important;
+    display:grid!important;
+    place-items:center!important;
+    border-radius:9px!important;
+    font-size:21px!important;
+    line-height:1!important;
+  }
+  .mobile-bottom-nav button small{
+    display:block!important;
+    font-size:9px!important;
+    line-height:1.2!important;
+    font-weight:700!important;
+    white-space:nowrap!important;
+  }
+  .mobile-bottom-nav button.is-active{
+    background:#e8f6ff!important;
+    color:#087fc3!important;
+  }
+  .mobile-bottom-nav button.is-active .mobile-nav-icon{
+    background:#d7efff!important;
+    color:#087fc3!important;
+    box-shadow:none!important;
+  }
+}
+.dark-theme .mobile-bottom-nav button.is-active{
+  background:#123653!important;
+  color:#8ed8ff!important;
+}
+.dark-theme .mobile-bottom-nav button.is-active .mobile-nav-icon{
+  background:#1b496b!important;
+  color:#8ed8ff!important;
+}

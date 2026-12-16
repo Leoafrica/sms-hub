@@ -908,21 +908,11 @@ function showServiceRanges(serviceKey) {
   });
   container.innerHTML = [...groups.entries()]
     .sort((a,b) => a[1].country.name.localeCompare(b[1].country.name))
-    .map(([key, group]) => {
-      const providers = [...new Set(group.ranges.map(item => getProviderVersionLabel(item)))];
-      if (group.ranges.length >= 5) {
-        return group.ranges.map((item, index) => `<button type="button" class="service-country-card select-number service-country-range-card" data-range="${escapeHTML(item.range || '')}" data-provider="${escapeHTML(item.provider || 'zenex')}" data-service="${escapeHTML(label)}">
-          <span class="service-country-flag">${group.country.flag}</span>
-          <span class="service-country-copy"><strong>${escapeHTML(group.country.name)} ${index + 1}</strong><small>${escapeHTML(item.range || 'Range unavailable')} · ${getProviderVersionLabel(item)}</small></span>
-          <span class="service-arrow">›</span>
-        </button>`).join('');
-      }
-      return `<button type="button" class="service-country-card" data-country-key="${escapeHTML(key)}" data-ranges="${group.ranges.length}">
-        <span class="service-country-flag">${group.country.flag}</span>
-        <span class="service-country-copy"><strong>${escapeHTML(group.country.name)}</strong><small>${group.ranges.length} available range${group.ranges.length === 1 ? '' : 's'} · ${escapeHTML(providers.join(' + '))}</small></span>
-        <span class="service-arrow">›</span>
-      </button>`;
-    }).join('') || '<div class="empty-state">No countries have numbers for this service right now.</div>';
+    .map(([key, group]) => group.ranges.map((item, index) => `<button type="button" class="service-country-card select-number service-country-range-card" data-range="${escapeHTML(item.range || '')}" data-provider="${escapeHTML(item.provider || 'zenex')}" data-service="${escapeHTML(label)}">
+      <span class="service-country-flag">${group.country.flag}</span>
+      <span class="service-country-copy"><strong>${escapeHTML(group.country.name)} ${index + 1}</strong><small>${escapeHTML(item.range || 'Range unavailable')} · ${getProviderVersionLabel(item)}</small></span>
+      <span class="service-arrow">›</span>
+    </button>`).join('')).join('') || '<div class="empty-state">No countries have numbers for this service right now.</div>';
   const search = document.querySelector('#country-search');
   if (search) { search.value = ''; search.placeholder = 'Search available countries...'; }
 }

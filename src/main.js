@@ -734,7 +734,7 @@ function getCountryFromRange(item) {
       'republic of the congo':'CG','congo brazzaville':'CG',
       'democratic republic of the congo':'CD','dr congo':'CD',
       'kosovo':'XK','taiwan':'TW','palestine':'PS','vatican city':'VA',
-      'turkiye':'TR','moldova':'MD','bolivia':'BO','venezuela':'VE',
+      'turkiye':'TR','myanmar':'MM','myanmar burma':'MM','burma':'MM','moldova':'MD','bolivia':'BO','venezuela':'VE',
       'tanzania':'TZ','syria':'SY','iran':'IR','laos':'LA','brunei':'BN',
       'macau':'MO','hong kong':'HK','macao':'MO'
     };

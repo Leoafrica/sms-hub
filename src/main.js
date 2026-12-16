@@ -628,7 +628,17 @@ function renderServicePicker() {
     if (!label || /^(other|unknown|null|undefined)$/i.test(label)) return;
     serviceCounts.set(label, (serviceCounts.get(label) || 0) + 1);
   });
-  const services = [...serviceCounts.keys()].sort((a, b) => a.localeCompare(b));
+  const popularServiceOrder = ['WhatsApp', 'Telegram', 'Facebook', 'Instagram', 'TikTok', 'Google', 'X', 'WeChat', 'imo'];
+  const services = [...serviceCounts.keys()].sort((a, b) => {
+    const aIndex = popularServiceOrder.findIndex(name => name.toLowerCase() === a.toLowerCase());
+    const bIndex = popularServiceOrder.findIndex(name => name.toLowerCase() === b.toLowerCase());
+    if (aIndex !== -1 || bIndex !== -1) {
+      if (aIndex === -1) return 1;
+      if (bIndex === -1) return -1;
+      return aIndex - bIndex;
+    }
+    return a.localeCompare(b);
+  });
   if (!services.length) {
     picker.innerHTML = '<div class="empty-state">No services have available number ranges right now.</div>';
     return;

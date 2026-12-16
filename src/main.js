@@ -1619,14 +1619,14 @@ function showScreen(name, { updateUrl = true } = {}) {
   }
   if (name === 'top-users') loadTopUsers();
   if (name === 'notifications') loadNotifications();
-  if (name === 'numbers' || name === 'country' || name === 'get-number') {
+  if (name === 'numbers' || name === 'country' || name === 'get-number' || name === 'home') {
     loadRanges();
-    // Keep the Get Number service catalogue fresh and retry automatically.
-    rangesTimer = setInterval(() => { if (!document.hidden) loadRanges(); }, name === 'get-number' ? 5000 : 300000);
+    // Keep the catalogue fresh while users browse available services.
+    rangesTimer = setInterval(() => { if (!document.hidden) loadRanges(); }, name === 'get-number' || name === 'home' ? 5000 : 300000);
     if (name === 'country') backToCountryDirectory();
   }
   if (name === 'withdrawals') { loadWallet(); loadWithdrawals(); }
-  if (name === 'home') { loadHomeDashboard(); loadRanges(); loadNumberOrders(); ordersTimer = setInterval(() => { if (!document.hidden) loadNumberOrders(); }, 30000); if (selectedNumber) { loadInbox(); if (!inboxTimer) inboxTimer = setInterval(() => { if (!document.hidden) loadInbox(); }, 6000); } }
+  if (name === 'home') { loadHomeDashboard(); loadNumberOrders(); ordersTimer = setInterval(() => { if (!document.hidden) loadNumberOrders(); }, 30000); if (selectedNumber) { loadInbox(); if (!inboxTimer) inboxTimer = setInterval(() => { if (!document.hidden) loadInbox(); }, 6000); } }
   if (name === 'admin') loadAdminDashboard();
   if (name === 'announcements') loadAnnouncements();
   if (name === 'developer-api') { loadDeveloperAccess(); loadDeveloperAnalytics(); }
@@ -2024,6 +2024,10 @@ async function initializeDashboard(user = null) {
   const initialScreen = hasSavedScreen ? savedScreen : routeScreen;
   showScreen(initialScreen, { updateUrl: false });
   window.history.replaceState({ mrleoScreen: initialScreen }, '', screenRoutes[initialScreen] || '/');
+  // Preload available services on every fresh dashboard entry, even when the
+  // user initially lands on Live Radar or another screen. This prevents the
+  // Get Number catalogue from waiting for a later navigation to start loading.
+  loadRanges();
   loadNotifications();
   if (notificationTimer) clearInterval(notificationTimer);
   notificationTimer = setInterval(() => { if (!document.hidden) loadNotifications(); }, 30000);

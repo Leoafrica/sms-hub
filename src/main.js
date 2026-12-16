@@ -798,7 +798,7 @@ function showCountryRanges(countryKey) {
   const container = document.querySelector('#country-range-list');
   container.innerHTML = [...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([service,items]) => `
     <section class="country-range-group"><div class="country-range-heading"><strong>${escapeHTML(service)}</strong><small>${items.length} range${items.length === 1 ? '' : 's'}</small></div>
-    ${items.map(item => `<article class="range-item"><div class="range-info"><strong>${escapeHTML(item.range || '')}</strong>${getProviderRangeLabel(item) ? `<small class="provider-range-label">${escapeHTML(getProviderRangeLabel(item))}</small>` : ''}<small>${Number(item.hits || 0)} uses</small></div><button class="select-number copy-range" data-range="${escapeHTML(item.range || '')}" data-provider="${escapeHTML(item.provider || 'zenex')}" data-service="${escapeHTML(service)}">Select range</button></article>`).join('')}</section>`).join('') || '<div class="empty-state">No ranges are available for this country.</div>';
+    ${items.map(item => `<article class="range-item"><div class="range-info"><strong>${escapeHTML(item.range || '')}</strong><small class="provider-range-source">${String(item.provider || 'zenex').toLowerCase() === 'mknetwork' ? 'MK Network' : 'Zenex'}</small>${getProviderRangeLabel(item) ? `<small class="provider-range-label">${escapeHTML(getProviderRangeLabel(item))}</small>` : ''}<small>${Number(item.hits || 0)} uses</small></div><button class="select-number copy-range" data-range="${escapeHTML(item.range || '')}" data-provider="${escapeHTML(item.provider || 'zenex')}" data-service="${escapeHTML(service)}">Select range</button></article>`).join('')}</section>`).join('') || '<div class="empty-state">No ranges are available for this country.</div>';
   container.querySelectorAll('.select-number').forEach(button => button.addEventListener('click', async () => {
     const item = allRanges.find(entry => String(entry.range || '') === button.dataset.range && getServiceLabel(getServiceKey(entry)) === button.dataset.service);
     await selectRangeForOrdering(item || { range: button.dataset.range, provider: button.dataset.provider || 'zenex', service: button.dataset.service }, button.dataset.service);
@@ -842,7 +842,7 @@ function showServiceRanges(serviceKey) {
         </div>
         ${group.ranges.map(item => `
           <article class="range-item">
-            <div class="range-info"><strong>${escapeHTML(item.range || '')}</strong>${getProviderRangeLabel(item) ? `<small class="provider-range-label">${escapeHTML(getProviderRangeLabel(item))}</small>` : ''}<small>${Number(item.hits || 0)} uses</small></div>
+            <div class="range-info"><strong>${escapeHTML(item.range || '')}</strong><small class="provider-range-source">${String(item.provider || 'zenex').toLowerCase() === 'mknetwork' ? 'MK Network' : 'Zenex'}</small>${getProviderRangeLabel(item) ? `<small class="provider-range-label">${escapeHTML(getProviderRangeLabel(item))}</small>` : ''}<small>${Number(item.hits || 0)} uses</small></div>
             <button class="select-number copy-range" data-range="${escapeHTML(item.range || '')}" data-provider="${escapeHTML(item.provider || 'zenex')}" data-service="${escapeHTML(label)}">Select range</button>
           </article>
         `).join('')}
@@ -878,7 +878,7 @@ function renderHomeRangeOptions() {
   if (!allRanges.length) { containers.forEach(container => { container.innerHTML = '<span class="radar-ranking-empty">No live ranges are available right now.</span>'; }); return; }
   const markup = allRanges.slice(0, 5).map(item => {
     const range = String(item.range || '').trim();
-    return '<button type="button" class="home-range-chip home-range-code-chip" data-home-range="' + escapeHTML(range) + '" data-provider="' + escapeHTML(item.provider || 'zenex') + '"><strong>' + escapeHTML(range || 'Range unavailable') + '</strong><span class="home-range-chip-arrow">›</span></button>';
+    return '<button type="button" class="home-range-chip home-range-code-chip" data-home-range="' + escapeHTML(range) + '" data-provider="' + escapeHTML(item.provider || 'zenex') + '"><strong>' + escapeHTML(range || 'Range unavailable') + '</strong><small class="provider-range-source">' + (String(item.provider || 'zenex').toLowerCase() === 'mknetwork' ? 'MK Network' : 'Zenex') + '</small><span class="home-range-chip-arrow">›</span></button>';
   }).join('');
   containers.forEach(container => { container.innerHTML = markup; });
 }

@@ -1903,8 +1903,8 @@ async function initializeDashboard(user = null) {
     document.querySelectorAll('[data-service-filter]').forEach(item => item.classList.toggle('active', item === button));
     applyAvailableServiceFilters();
   }));
-  document.querySelector('#refresh-orders').addEventListener('click', loadNumberOrders);
-  document.querySelector('#reset-order-filter').addEventListener('click', () => {
+  document.querySelector('#refresh-orders')?.addEventListener('click', loadNumberOrders);
+  document.querySelector('#reset-order-filter')?.addEventListener('click', () => {
      activeOrderFilter = 'all';
      document.querySelectorAll('[data-order-filter]').forEach(item => item.classList.toggle('active', item.dataset.orderFilter === 'all'));
      loadNumberOrders();
@@ -1917,7 +1917,7 @@ async function initializeDashboard(user = null) {
       if (preview) preview.hidden = true;
     }
   });
-  document.querySelector('.home-history-filters').addEventListener('click', event => {
+  document.querySelector('.home-history-filters')?.addEventListener('click', event => {
     const button = event.target.closest('[data-order-filter]');
     if (!button) return;
     activeOrderFilter = button.dataset.orderFilter;
@@ -1967,7 +1967,7 @@ async function initializeDashboard(user = null) {
   document.querySelector('#refresh-admin-analytics').addEventListener('click',loadAdminAnalytics);
   document.querySelector('#refresh-admin-users').addEventListener('click',loadAdminUsers);
   document.querySelector('#admin-user-search').addEventListener('input',() => { clearTimeout(adminSearchTimer); adminSearchTimer = setTimeout(loadAdminUsers, 250); });
-  document.querySelector('#wallet-history-filter').addEventListener('change',loadWallet);
+  document.querySelector('#wallet-history-filter')?.addEventListener('change',loadWallet);
   document.querySelector('#mark-notifications-read').addEventListener('click',markAllNotificationsRead);
   document.querySelector('#radar-search').addEventListener('input',applyRadarFilters);
   document.querySelector('#radar-service-filter').addEventListener('change',applyRadarFilters);
@@ -1997,7 +1997,7 @@ async function initializeDashboard(user = null) {
       showScreen(destination);
     }
   });
-  document.querySelector('#home-view-activity').addEventListener('click', () => showScreen('withdrawals'));
+  document.querySelector('#home-view-activity')?.addEventListener('click', () => showScreen('withdrawals'));
   // Restore the most recently selected screen first. This survives hosts that
   // rewrite deep links to the site root when the browser reloads.
   // Save the visible page both during navigation and immediately before a reload.

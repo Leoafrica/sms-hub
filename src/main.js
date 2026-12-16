@@ -124,7 +124,6 @@ document.querySelector('#app').innerHTML = `
         <div class="radar-toolbar">
           <div><p class="eyebrow">ACTIVITY STREAM</p><h3>Latest messages</h3></div>
         </div>
-        <label class="radar-search-wrap"><span>⌕</span><input id="radar-search" type="search" placeholder="Find an app, country or number…" aria-label="Search live feed"></label><div class="radar-filter-row"><select id="radar-service-filter" aria-label="Filter by app"><option value="">All apps</option></select><select id="radar-country-filter" aria-label="Filter by country"><option value="">All countries</option></select></div>
         <div id="feed" class="feed-list radar-feed">
           <div class="loading">Connecting to live activity…</div>
         </div>
@@ -1304,18 +1303,6 @@ async function loadFeed() {
         rangeCounts.set(prefix, (rangeCounts.get(prefix) || 0) + 1);
       }
     });
-    const serviceSelect = document.querySelector('#radar-service-filter');
-    const countrySelect = document.querySelector('#radar-country-filter');
-    if (serviceSelect) {
-      const selected = serviceSelect.value;
-      serviceSelect.innerHTML = '<option value="">All apps</option>' + [...services].sort().map(name => '<option value="' + escapeHTML(name.toLowerCase()) + '">' + escapeHTML(name) + '</option>').join('');
-      if ([...services].some(name => name.toLowerCase() === selected)) serviceSelect.value = selected;
-    }
-    if (countrySelect) {
-      const selected = countrySelect.value;
-      countrySelect.innerHTML = '<option value="">All countries</option>' + [...countries].sort().map(name => '<option value="' + escapeHTML(name.toLowerCase()) + '">' + escapeHTML(name) + '</option>').join('');
-      if ([...countries].some(name => name.toLowerCase() === selected)) countrySelect.value = selected;
-    }
     const metricEvents = document.querySelector('#radar-metric-events');
     const metricApps = document.querySelector('#radar-metric-apps');
     const metricCountries = document.querySelector('#radar-metric-countries');
@@ -1519,9 +1506,6 @@ async function loadAdminUserDetails(userId) {
   }
 }
 function applyRadarFilters() {
-  const query = (document.querySelector('#radar-search')?.value || '').trim().toLowerCase();
-  const service = (document.querySelector('#radar-service-filter')?.value || '').toLowerCase();
-  const country = (document.querySelector('#radar-country-filter')?.value || '').toLowerCase();
   document.querySelectorAll('#feed .radar-event').forEach(card => {
     const matchesText = !query || card.textContent.toLowerCase().includes(query);
     const matchesService = !service || card.dataset.service === service;
@@ -1984,9 +1968,6 @@ async function initializeDashboard(user = null) {
   document.querySelector('#admin-user-search').addEventListener('input',() => { clearTimeout(adminSearchTimer); adminSearchTimer = setTimeout(loadAdminUsers, 250); });
   document.querySelector('#wallet-history-filter')?.addEventListener('change',loadWallet);
   document.querySelector('#mark-notifications-read').addEventListener('click',markAllNotificationsRead);
-  document.querySelector('#radar-search').addEventListener('input',applyRadarFilters);
-  document.querySelector('#radar-service-filter').addEventListener('change',applyRadarFilters);
-  document.querySelector('#radar-country-filter').addEventListener('change',applyRadarFilters);
   document.querySelectorAll('[data-copy-value]').forEach(button=>button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(button.dataset.copyValue);button.textContent='Copied';setTimeout(()=>button.textContent='Copy URL',1600);}catch{button.textContent='Select URL to copy';}}));
   document.querySelector('#create-developer-key').addEventListener('click',createDeveloperKey);
   document.querySelector('#publish-announcement').addEventListener('click',publishAnnouncement);

@@ -86,7 +86,7 @@ document.querySelector('#app').innerHTML = `
       </div>
       <div class="get-number-flow-step get-number-confirm-step">
         <div class="get-number-step-heading"><span>03</span><div><strong>Request your number</strong><small>Choose a range above to continue.</small></div></div>
-        <div class="selected-range-preview selected-range-code-preview" id="selected-range-preview" hidden><strong id="selected-range-code"></strong><span class="selected-range-check">✓</span></div>
+        <div class="selected-range-preview selected-range-code-preview" id="selected-range-preview" hidden><div><strong id="selected-range-code"></strong><small id="selected-range-details"></small></div><span class="selected-range-check">✓</span></div>
         <input id="get-number-range" type="hidden" autocomplete="off">
         <button id="assign-number" class="primary-action get-number-submit" type="button" disabled>Get Number →</button>
         <small id="get-number-status" aria-live="polite"></small>
@@ -767,6 +767,8 @@ async function selectRangeForOrdering(item, serviceName = '') {
   const rangeIcon = document.querySelector('#selected-range-icon');
   if (appNode) appNode.textContent = service;
   if (countryNode) countryNode.textContent = (country.flag || '🌐') + ' ' + (country.name || 'Available country') + ' · ' + range;
+  const detailsNode = document.querySelector('#selected-range-details');
+  if (detailsNode) detailsNode.textContent = service + ' · ' + (country.flag || '🌐') + ' ' + country.name + ' · ' + (String(item?.provider || 'zenex').toLowerCase() === 'mknetwork' ? 'MK Network' : 'Zenex');
   if (rangeIcon) rangeIcon.innerHTML = getServiceIcon(service) ? '<img src="' + escapeHTML(getServiceIcon(service)) + '" alt="">' : '▦';
   if (preview) preview.hidden = false;
   const status = document.querySelector('#get-number-status');
@@ -774,6 +776,7 @@ async function selectRangeForOrdering(item, serviceName = '') {
   try { await navigator.clipboard.writeText(range); copied = true; } catch { /* Clipboard permissions vary by browser. */ }
   if (status) status.textContent = copied ? 'Range selected and copied. Your number is ready to request.' : 'Range selected. Your number is ready to request.';
   showScreen('get-number');
+  document.querySelector('.get-number-confirm-step')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 function showCountryRanges(countryKey) {
@@ -808,6 +811,12 @@ function backToCountryDirectory() {
 function showServiceRanges(serviceKey) {
   selectedService = serviceKey;
   selectedCountryKey = '';
+  const rangeInput = document.querySelector('#get-number-range');
+  if (rangeInput) { rangeInput.value = ''; rangeInput.dataset.selectedRange = ''; rangeInput.dataset.provider = ''; }
+  const rangePreview = document.querySelector('#selected-range-preview');
+  if (rangePreview) rangePreview.hidden = true;
+  const requestButton = document.querySelector('#assign-number');
+  if (requestButton) requestButton.disabled = true;
   const label = getServiceLabel(serviceKey);
   const matches = allRanges.filter(item => getServiceLabel(getServiceKey(item)) === serviceKey);
   document.querySelector('#service-picker').hidden = true;
@@ -836,6 +845,12 @@ function showServiceRanges(serviceKey) {
 }
 function showCountryRangesForService(countryKey) {
   selectedCountryKey = countryKey;
+  const rangeInput = document.querySelector('#get-number-range');
+  if (rangeInput) { rangeInput.value = ''; rangeInput.dataset.selectedRange = ''; rangeInput.dataset.provider = ''; }
+  const rangePreview = document.querySelector('#selected-range-preview');
+  if (rangePreview) rangePreview.hidden = true;
+  const requestButton = document.querySelector('#assign-number');
+  if (requestButton) requestButton.disabled = true;
   const container = document.querySelector('#ranges');
   const matches = allRanges.filter(item => getServiceLabel(getServiceKey(item)) === selectedService &&
     (getCountryFromRange(item).code || getCountryFromRange(item).name) === countryKey);

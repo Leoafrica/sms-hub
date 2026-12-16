@@ -825,7 +825,7 @@ function showServiceRanges(serviceKey) {
     .sort((a,b) => a[1].country.name.localeCompare(b[1].country.name))
     .map(([key, group]) => {
       const providers = [...new Set(group.ranges.map(item => String(item.provider || 'zenex').toLowerCase() === 'mknetwork' ? 'MK Network' : 'Zenex'))];
-      return `<button type="button" class="service-country-card" data-country-key="${escapeHTML(key)}">
+      return `<button type="button" class="service-country-card" data-country-key="${escapeHTML(key)}" data-ranges="${group.ranges.length}">
         <span class="service-country-flag">${group.country.flag}</span>
         <span class="service-country-copy"><strong>${escapeHTML(group.country.name)}</strong><small>${group.ranges.length} available range${group.ranges.length === 1 ? '' : 's'} · ${escapeHTML(providers.join(' + '))}</small></span>
         <span class="service-arrow">›</span>
@@ -858,12 +858,21 @@ function showCountryRangesForService(countryKey) {
 }
 
 function applyCountrySearch() {
-  const query = (document.querySelector('#country-search')?.value || document.querySelector('#available-search')?.value || '').trim().toLowerCase();
-  const sort = document.querySelector('#available-sort')?.value || 'name';
+  const query = (document.querySelector('#country-search')?.value || '').trim().toLowerCase();
   const container = document.querySelector('#ranges');
-  const groups = [...(container?.querySelectorAll('.country-range-group') || [])];
-  groups.sort((a,b) => sort === 'ranges' ? b.querySelectorAll('.range-item').length-a.querySelectorAll('.range-item').length : (a.querySelector('.country-range-heading strong')?.textContent || '').localeCompare(b.querySelector('.country-range-heading strong')?.textContent || ''));
-  groups.forEach(group => { container.appendChild(group); group.hidden = !!query && !group.textContent.toLowerCase().includes(query); });
+  if (!container) return;
+  const countryCards = [...container.querySelectorAll('.service-country-card')];
+  if (countryCards.length) {
+    countryCards.sort((a,b) => a.textContent.localeCompare(b.textContent));
+    countryCards.forEach(card => {
+      container.appendChild(card);
+      card.hidden = !!query && !card.textContent.toLowerCase().includes(query);
+    });
+    return;
+  }
+  container.querySelectorAll('.range-item').forEach(item => {
+    item.hidden = !!query && !item.textContent.toLowerCase().includes(query);
+  });
 }
 
 function showAllServices() {

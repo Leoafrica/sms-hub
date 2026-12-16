@@ -395,6 +395,24 @@ input::placeholder,textarea::placeholder{color:#91a5b8}
 #service-picker .service-card{width:100%;}
 
 
+/* Consistent styled back controls in the number-selection flow. */
+.home-number-entry .available-back-button{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  min-height:42px;padding:0 16px;margin:2px 0 12px;
+  border:1px solid #cfe4f3;border-radius:12px;
+  background:linear-gradient(180deg,#f2f9ff,#e7f4fd);
+  color:#12679b;font:700 13px/1.2 inherit;letter-spacing:.01em;
+  box-shadow:0 3px 9px rgba(14,78,120,.07);cursor:pointer;
+  -webkit-appearance:none;appearance:none;
+}
+.home-number-entry .available-back-button:active{transform:translateY(1px);background:#dceffc}
+.home-number-entry .available-back-button:hover{border-color:#91c8e8;background:#e2f2fd}
+.dark-theme .home-number-entry .available-back-button{
+  background:#173c5b;border-color:#315d7b;color:#b9e5ff;
+  box-shadow:0 3px 10px rgba(0,0,0,.16)
+}
+.dark-theme .home-number-entry .available-back-button:hover{background:#1c496d;border-color:#4b86ac}
+
 /* Final production polish — consistent spacing, hierarchy and interaction states. */
 :root{scroll-behavior:smooth}
 body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}

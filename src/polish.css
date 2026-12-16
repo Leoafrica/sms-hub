@@ -324,3 +324,67 @@ input::placeholder,textarea::placeholder{color:#91a5b8}
 .dark-theme .history-empty strong{color:#e3f2ff}
 .dark-theme .history-empty p{color:#a2bad0}
 @media(max-width:430px){.home-order-history .history-heading{padding:19px 16px 14px}.history-filter-row{padding:13px 16px 15px;gap:10px}.home-history-filters{gap:6px}.home-history-filters button{min-height:39px;padding:0 12px;font-size:11px}.history-reset-filter{min-height:38px;padding:0 10px;font-size:11px}.number-order-list{padding:15px 16px 17px}.history-empty{min-height:210px}}
+
+
+/* Get Number: guided service → country → range flow */
+.home-number-entry .get-number-flow-step{
+  margin:18px 0 0;padding:17px;border:1px solid #dceaf5;border-radius:16px;
+  background:linear-gradient(145deg,#fff 0%,#f7fbff 100%);
+}
+.home-number-entry .get-number-step-heading{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+.home-number-entry .get-number-step-heading>span{
+  display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:11px;
+  background:#e1f3ff;color:#0878b9;font-size:11px;font-weight:900
+}
+.home-number-entry .get-number-step-heading>div{display:grid;gap:3px;min-width:0}
+.home-number-entry .get-number-step-heading strong{color:#12385b;font-size:14px;font-weight:850}
+.home-number-entry .get-number-step-heading small{color:#7890a6;font-size:11px;line-height:1.4}
+.home-number-entry .get-number-search{margin:0 0 12px}
+.home-number-entry .get-number-search input{min-width:0}
+.home-number-entry #service-picker{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+  max-height:430px;overflow-y:auto;overscroll-behavior:contain;padding:2px 4px 4px 2px;
+  scrollbar-width:thin;scrollbar-color:#9dc9e5 transparent
+}
+.home-number-entry #service-picker .service-card{min-width:0;min-height:72px}
+.home-number-entry #service-picker .service-card[hidden],
+.home-number-entry #ranges [hidden]{display:none!important}
+.home-number-entry #range-browser{scroll-margin-top:18px}
+.home-number-entry #ranges{
+  display:grid;gap:9px;max-height:390px;overflow-y:auto;overscroll-behavior:contain;
+  padding:2px 4px 3px 2px;scrollbar-width:thin;scrollbar-color:#9dc9e5 transparent
+}
+.home-number-entry .service-country-card{
+  display:flex;align-items:center;gap:12px;width:100%;min-height:70px;padding:12px;
+  border:1px solid #dce9f3;border-radius:13px;background:#fff;color:#163b5d;text-align:left;
+  box-shadow:0 3px 10px rgba(13,48,79,.035);cursor:pointer;transition:border-color .18s,transform .18s
+}
+.home-number-entry .service-country-card:active{transform:scale(.99)}
+.home-number-entry .service-country-flag{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:12px;background:#edf7ff;font-size:23px}
+.home-number-entry .service-country-copy{display:grid;gap:5px;min-width:0;flex:1}
+.home-number-entry .service-country-copy strong{font-size:13px;font-weight:850;color:#183d5e}
+.home-number-entry .service-country-copy small{font-size:10px;color:#8297aa}
+.home-number-entry .service-country-card .service-arrow{font-size:23px;color:#79a8c7}
+.home-number-entry #ranges .range-item{margin:0;min-width:0}
+.home-number-entry .country-back-button{width:max-content;margin-bottom:4px}
+.home-number-entry .get-number-confirm-step{border-color:#b9def4;background:linear-gradient(145deg,#f4faff,#fff)}
+.home-number-entry .get-number-confirm-step .selected-range-preview{margin:0 0 12px}
+.home-number-entry #get-number-range{display:none!important}
+.home-number-entry #assign-number:disabled{opacity:.48;cursor:not-allowed;filter:grayscale(.15)}
+.home-number-entry #get-number-status{display:block;min-height:18px;margin-top:9px;color:#67849b;font-size:11px;line-height:1.5}
+.dark-theme .home-number-entry .get-number-flow-step{background:linear-gradient(145deg,#132d48,#10243a);border-color:#294761}
+.dark-theme .home-number-entry .get-number-step-heading strong,
+.dark-theme .home-number-entry .service-country-copy strong{color:#e8f5ff}
+.dark-theme .home-number-entry .get-number-step-heading small,
+.dark-theme .home-number-entry .service-country-copy small{color:#a3bdd1}
+.dark-theme .home-number-entry .get-number-step-heading>span,
+.dark-theme .home-number-entry .service-country-flag{background:#173d5b;color:#9bdcff}
+.dark-theme .home-number-entry .service-country-card{background:#142e46;border-color:#294761;color:#e8f5ff}
+.dark-theme .home-number-entry .get-number-confirm-step{background:linear-gradient(145deg,#102b49,#0b2038);border-color:#285477}
+@media(max-width:560px){
+  .home-number-entry .get-number-flow-step{padding:13px;margin-top:14px}
+  .home-number-entry #service-picker{gap:8px;max-height:390px}
+  .home-number-entry #service-picker .service-card{min-height:68px}
+  .home-number-entry #ranges{max-height:350px}
+  .home-number-entry .service-country-card{min-height:66px;padding:10px}
+}

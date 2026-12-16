@@ -39,6 +39,7 @@ document.querySelector('#app').innerHTML = `
     <button class="menu-link" data-go="developer-api" data-icon="code">Developer API</button>
     <button class="menu-link" data-go="notifications" data-icon="bell">Notifications<span id="notification-dot" class="notification-dot" hidden aria-label="Unread notifications"></span></button>
     <div class="menu-heading"><strong>MORE</strong></div>
+    <button class="menu-link" data-go="top-users" data-icon="trophy">Leaderboard</button>
     <a class="menu-link" href="https://t.me/LEOOTPNUMBER" target="_blank" rel="noopener noreferrer" data-icon="support">Support</a>
     <button class="menu-link" data-go="settings" data-icon="settings">Settings</button>
     <div class="menu-divider"></div>

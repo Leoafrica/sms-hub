@@ -564,3 +564,95 @@ textarea{min-height:100px}
   background:#1b496b!important;
   color:#8ed8ff!important;
 }
+
+
+/* Responsive layout foundation — phones, tablets, laptops and wide screens */
+*,
+*::before,
+*::after{box-sizing:border-box}
+html,body,#app{width:100%;max-width:100%;min-width:0}
+html{overflow-x:clip}
+body{min-width:320px;overflow-x:clip}
+#app{min-height:100vh;min-height:100dvh;overflow-x:clip}
+img,video,canvas,iframe{max-width:100%}
+main,.screen,.panel,.section-heading,.home-command-grid,.home-quick-card,
+.home-activity-card,.profile-section,.developer-docs,.developer-request-panel{
+  min-width:0;max-width:100%
+}
+main{overflow-wrap:anywhere}
+button,input,select,textarea{max-width:100%;font:inherit}
+input,select,textarea{min-width:0}
+pre,code{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+table{max-width:100%}
+.screen>*{min-width:0}
+.screen [class*="grid"]>*{min-width:0}
+.screen [class*="row"]>*{min-width:0}
+.site-footer,.site-footer *{min-width:0}
+
+/* Desktop: keep the fixed navigation rail and let the content use remaining space. */
+@media(min-width:901px){
+  .topbar{width:auto;margin-left:270px;padding-inline:clamp(20px,3vw,42px)}
+  main{
+    width:auto!important;max-width:1180px;margin-left:270px;margin-right:auto;
+    padding:clamp(22px,3vw,38px) clamp(18px,3vw,38px) 48px
+  }
+  .side-menu{width:270px;max-width: min(270px,28vw)}
+  .mobile-bottom-nav{display:none!important}
+  #screen-home .home-command-grid{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)}
+}
+
+/* Tablet and small laptop: fluid content with the menu remaining a drawer. */
+@media(min-width:701px) and (max-width:900px){
+  .topbar{width:100%;margin:0;padding-inline:clamp(16px,3vw,28px)}
+  main{width:min(100% - 40px,820px)!important;margin-inline:auto;padding:24px 0 42px}
+  #screen-home .home-command-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  #screen-home .home-activity-card{grid-column:1/-1}
+  .stats,.number-order-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Phones: single-column page flow, comfortable tap targets and safe-area spacing. */
+@media(max-width:700px){
+  .topbar{width:100%;margin:0;min-height:58px;padding:7px 12px;gap:8px}
+  #topbar-actions{min-width:0;max-width:52%;margin-left:auto}
+  main{width:calc(100% - 24px)!important;max-width:620px;margin-inline:auto;padding:16px 0 calc(108px + env(safe-area-inset-bottom))}
+  #screen-home .home-command-grid{grid-template-columns:minmax(0,1fr)!important;gap:12px}
+  #screen-home .home-activity-card{grid-column:auto}
+  #screen-home .home-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats,.number-order-stats,.developer-analytics-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mobile-bottom-nav{
+    left:8px;right:8px;bottom:max(7px,env(safe-area-inset-bottom));
+    width:auto;max-width:620px;margin-inline:auto;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    padding:6px;gap:4px
+  }
+  .mobile-bottom-nav button{min-width:0;min-height:52px;padding:5px 2px}
+  .mobile-bottom-nav small{max-width:100%;font-size:clamp(8px,2.4vw,10px);white-space:nowrap}
+  .side-menu{width:min(86vw,340px);max-width:calc(100vw - 24px);height:100vh;height:100dvh}
+  .service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home-range-options{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .site-footer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Narrow phones: prevent cards, controls and navigation labels from clipping. */
+@media(max-width:380px){
+  main{width:calc(100% - 18px)!important}
+  .panel{padding:12px!important}
+  .section-heading{gap:7px}
+  .section-heading h2{font-size:clamp(16px,5vw,19px)}
+  .mobile-bottom-nav{left:5px;right:5px;gap:2px;padding:5px}
+  .mobile-bottom-nav button{min-height:49px}
+  .mobile-bottom-nav small{font-size:8px}
+  .home-range-options{gap:5px!important}
+  .home-range-options .home-range-chip{padding-inline:5px!important}
+  .stats,.number-order-stats{gap:7px}
+  .site-footer{padding-inline:14px}
+}
+
+/* Very narrow/zoomed viewports: allow sideways scrolling only inside data areas. */
+@media(max-width:340px){
+  .topbar{padding-inline:7px}
+  #menu-toggle.menu-logo-toggle{width:38px;height:38px;flex:0 0 38px}
+  .topbar-notification-button{flex-basis:34px;width:34px;height:34px}
+  .mobile-bottom-nav small{font-size:7px}
+  .service-grid{gap:6px}
+}

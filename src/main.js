@@ -937,7 +937,7 @@ function showCountryRangesForService(countryKey) {
       <article class="range-item">
         <div class="range-info">
           <strong>${escapeHTML(item.range || '')}</strong>
-          <small class="provider-range-source">${String(item.provider || 'zenex').toLowerCase() === 'mknetwork' ? 'MK Network' : 'Zenex'}</small>
+          <small class="provider-range-source">${getProviderVersionLabel(item)}</small>
           ${getProviderRangeLabel(item) ? `<small class="provider-range-label">${escapeHTML(getProviderRangeLabel(item))}</small>` : ''}
           <small>${Number(item.hits || 0)} uses</small>
         </div>

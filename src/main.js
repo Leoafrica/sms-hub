@@ -766,7 +766,7 @@ async function selectRangeForOrdering(item, serviceName = '') {
   const country = getCountryFromRange(item);
   const input = document.querySelector('#get-number-range');
   const preview = document.querySelector('#selected-range-preview');
-  if (input) { input.value = range; input.dataset.selectedRange = range; }
+  if (input) { input.value = range; input.dataset.selectedRange = range; input.dataset.provider = String(item?.provider || 'zenex'); }
   const appNode = document.querySelector('#selected-range-app');
   const countryNode = document.querySelector('#selected-range-country');
   const rangeIcon = document.querySelector('#selected-range-icon');
@@ -798,10 +798,10 @@ function showCountryRanges(countryKey) {
   const container = document.querySelector('#country-range-list');
   container.innerHTML = [...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([service,items]) => `
     <section class="country-range-group"><div class="country-range-heading"><strong>${escapeHTML(service)}</strong><small>${items.length} range${items.length === 1 ? '' : 's'}</small></div>
-    ${items.map(item => `<article class="range-item"><div class="range-info"><strong>${escapeHTML(item.range || '')}</strong>${getProviderRangeLabel(item) ? `<small class="provider-range-label">${escapeHTML(getProviderRangeLabel(item))}</small>` : ''}<small>${Number(item.hits || 0)} uses</small></div><button class="select-number copy-range" data-range="${escapeHTML(item.range || '')}" data-service="${escapeHTML(service)}">Select range</button></article>`).join('')}</section>`).join('') || '<div class="empty-state">No ranges are available for this country.</div>';
+    ${items.map(item => `<article class="range-item"><div class="range-info"><strong>${escapeHTML(item.range || '')}</strong>${getProviderRangeLabel(item) ? `<small class="provider-range-label">${escapeHTML(getProviderRangeLabel(item))}</small>` : ''}<small>${Number(item.hits || 0)} uses</small></div><button class="select-number copy-range" data-range="${escapeHTML(item.range || '')}" data-provider="${escapeHTML(item.provider || 'zenex')}" data-service="${escapeHTML(service)}">Select range</button></article>`).join('')}</section>`).join('') || '<div class="empty-state">No ranges are available for this country.</div>';
   container.querySelectorAll('.select-number').forEach(button => button.addEventListener('click', async () => {
     const item = allRanges.find(entry => String(entry.range || '') === button.dataset.range && getServiceLabel(getServiceKey(entry)) === button.dataset.service);
-    await selectRangeForOrdering(item || { range: button.dataset.range, service: button.dataset.service }, button.dataset.service);
+    await selectRangeForOrdering(item || { range: button.dataset.range, provider: button.dataset.provider || 'zenex', service: button.dataset.service }, button.dataset.service);
   }));
 }
 function backToCountryDirectory() {
@@ -843,7 +843,7 @@ function showServiceRanges(serviceKey) {
         ${group.ranges.map(item => `
           <article class="range-item">
             <div class="range-info"><strong>${escapeHTML(item.range || '')}</strong>${getProviderRangeLabel(item) ? `<small class="provider-range-label">${escapeHTML(getProviderRangeLabel(item))}</small>` : ''}<small>${Number(item.hits || 0)} uses</small></div>
-            <button class="select-number copy-range" data-range="${escapeHTML(item.range || '')}" data-service="${escapeHTML(label)}">Select range</button>
+            <button class="select-number copy-range" data-range="${escapeHTML(item.range || '')}" data-provider="${escapeHTML(item.provider || 'zenex')}" data-service="${escapeHTML(label)}">Select range</button>
           </article>
         `).join('')}
       </section>
@@ -878,7 +878,7 @@ function renderHomeRangeOptions() {
   if (!allRanges.length) { containers.forEach(container => { container.innerHTML = '<span class="radar-ranking-empty">No live ranges are available right now.</span>'; }); return; }
   const markup = allRanges.slice(0, 5).map(item => {
     const range = String(item.range || '').trim();
-    return '<button type="button" class="home-range-chip home-range-code-chip" data-home-range="' + escapeHTML(range) + '"><strong>' + escapeHTML(range || 'Range unavailable') + '</strong><span class="home-range-chip-arrow">›</span></button>';
+    return '<button type="button" class="home-range-chip home-range-code-chip" data-home-range="' + escapeHTML(range) + '" data-provider="' + escapeHTML(item.provider || 'zenex') + '"><strong>' + escapeHTML(range || 'Range unavailable') + '</strong><span class="home-range-chip-arrow">›</span></button>';
   }).join('');
   containers.forEach(container => { container.innerHTML = markup; });
 }
@@ -936,12 +936,12 @@ async function loadRanges() {
   return rangesRequest;
 }
 
-async function provisionNumber(range, button) {
+async function provisionNumber(range, button, provider = 'zenex') {
   button.disabled = true;
   button.textContent = 'Please wait...';
 
   try {
-    const result = await callEndpoint('provisionNumber', { range });
+    const result = await callEndpoint('provisionNumber', { range, provider });
     selectedNumber = String(result?.full_number || result?.number || '').trim();
     if (!selectedNumber) throw new Error('The provider did not return a valid number. Please refresh the range list and try again.');
     lastAutoCopiedOtp = '';
@@ -1870,12 +1870,14 @@ async function initializeDashboard(user = null) {
     const chip = event.target.closest('[data-home-range]');
     if (!chip) return;
     const exactRange = String(chip.dataset.homeRange || '').trim();
+    const selectedProvider = String(chip.dataset.provider || 'zenex');
     if (!exactRange) return;
     const input = document.querySelector('#get-number-range');
     input.value = exactRange;
      const quickInput = document.querySelector('#home-quick-range');
      if (quickInput) quickInput.value = exactRange;
     input.dataset.selectedRange = exactRange;
+    input.dataset.provider = selectedProvider;
     document.querySelectorAll('.home-range-chip').forEach(item => item.classList.toggle('active', item === chip));
     const selectedCode = document.querySelector('#selected-range-code');
     if (selectedCode) selectedCode.textContent = exactRange;
@@ -1888,10 +1890,11 @@ async function initializeDashboard(user = null) {
     const input = document.querySelector('#get-number-range');
     const status = document.querySelector('#get-number-status');
     const range = input.value.trim();
+    const provider = input.dataset.provider || 'zenex';
     if (!range) { status.textContent = 'Enter an available range code first.'; input.focus(); return; }
     const button = document.querySelector('#assign-number');
     button.disabled = true; button.textContent = 'Assigning number...'; status.textContent = '';
-    try { await provisionNumber(range, button); status.textContent = 'Number request processed. Check your inbox and order tracker.'; }
+    try { await provisionNumber(range, button, provider); status.textContent = 'Number request processed. Check your inbox and order tracker.'; }
     catch (error) { status.textContent = error.message || 'Unable to assign this number.'; }
     finally { button.disabled = false; button.textContent = 'Get Number →'; }
   });

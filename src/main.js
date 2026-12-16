@@ -1376,7 +1376,6 @@ async function loadFeed() {
       </article>`;
     }).join('');
     if (updated) updated.textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    applyRadarFilters();
   } catch (error) {
     console.error('MRLEO Live Radar update failed:', error);
     container.innerHTML = '<div class="empty-state"><strong>Reconnecting to the network</strong><p>The radar will retry automatically on its next update.</p></div>';
@@ -1505,15 +1504,6 @@ async function loadAdminUserDetails(userId) {
     panel.innerHTML = '<div class="empty-state">Unable to load this account. Please try again.</div>';
   }
 }
-function applyRadarFilters() {
-  document.querySelectorAll('#feed .radar-event').forEach(card => {
-    const matchesText = !query || card.textContent.toLowerCase().includes(query);
-    const matchesService = !service || card.dataset.service === service;
-    const matchesCountry = !country || card.dataset.country === country;
-    card.hidden = !(matchesText && matchesService && matchesCountry);
-  });
-}
-
 async function ensureProfileContent() {
   const details = document.querySelector('#profile-details');
   if (!details || details.children.length) return;

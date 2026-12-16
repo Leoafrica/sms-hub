@@ -1036,51 +1036,53 @@ async function loadRanges() {
   return rangesRequest;
 }
 
-function renderAssignedNumber(number) {
+let activeNumberOrders = [];
+const numberInboxLocks = new Set();
+const numberOtpReceived = new Set();
+
+function renderNumberOrderCards(orders) {
   const inbox = document.querySelector('#inbox');
-  if (!inbox || !number) return;
-  selectedNumber = String(number).trim();
-  inbox.innerHTML = `
-    <div class="selected-number">
-      <small>YOUR ASSIGNED NUMBER</small>
-      <strong>${escapeHTML(selectedNumber)}</strong>
-      <button id="copy-number" class="copy-button" type="button">Copy number</button>
-    </div>
-    <div class="message-list-heading"><strong>SMS inbox</strong><span id="message-count">0</span></div>
-    <div id="messages" class="message-list"><div class="loading">Checking for incoming messages...</div></div>
-  `;
-  const copyButton = inbox.querySelector('#copy-number');
-  copyButton?.addEventListener('click', async () => {
+  if (!inbox) return;
+  if (!orders.length) {
+    inbox.innerHTML = '<div class="empty-state">Choose a range to request your number. Your active numbers will appear here.</div>';
+    return;
+  }
+  inbox.innerHTML = orders.map(order => {
+    const id = String(order.id || order.number);
+    const expiry = order.expires_at || new Date(new Date(order.created_at).getTime() + (String(order.provider).toLowerCase() === 'mknetwork' ? 15 : 20) * 60000).toISOString();
+    const providerLabel = String(order.provider || 'zenex').toLowerCase() === 'mknetwork' ? 'MK Network' : 'Zenex';
+    const otpReceived = order.status === 'success';
+    return `
+      <article class="assigned-number-card" data-number-card="${escapeHTML(id)}" data-number="${escapeHTML(order.number)}" data-otp-received="${otpReceived ? 'true' : 'false'}">
+        <div class="assigned-number-card-top">
+          <div><small>YOUR ASSIGNED NUMBER</small><strong>${escapeHTML(order.number)}</strong><span>${escapeHTML(providerLabel)}</span></div>
+          <button type="button" class="copy-button" data-copy-number="${escapeHTML(order.number)}">Copy</button>
+        </div>
+        <div class="assigned-number-expiry-row"><span>Time remaining</span><strong data-order-expiry="${escapeHTML(expiry)}">${formatOrderCountdown(expiry)} remaining</strong></div>
+        <div class="number-card-inbox" id="messages-${escapeHTML(id)}">${otpReceived ? '<div class="empty-state">OTP received for this number.</div>' : '<div class="loading">Waiting for OTP…</div>'}</div>
+      </article>`;
+  }).join('');
+  inbox.querySelectorAll('[data-copy-number]').forEach(button => button.addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText(selectedNumber);
-      copyButton.textContent = 'Copied!';
+      await navigator.clipboard.writeText(button.dataset.copyNumber || '');
+      button.textContent = 'Copied!';
       tg?.HapticFeedback?.notificationOccurred('success');
-    } catch {
-      copyButton.textContent = 'Copy unavailable';
-    }
-  });
+    } catch { button.textContent = 'Copy unavailable'; }
+  }));
 }
 
 async function provisionNumber(range, button, provider = 'zenex') {
   button.disabled = true;
   button.textContent = 'Please wait...';
-
   try {
     const result = await callEndpoint('provisionNumber', { range, provider });
-    selectedNumber = String(result?.full_number || result?.number || '').trim();
-    if (!selectedNumber) throw new Error('The provider did not return a valid number. Please refresh the range list and try again.');
-    lastAutoCopiedOtp = '';
-    if (selectedNumber) {
-      try { await navigator.clipboard.writeText(selectedNumber); } catch { /* Clipboard may require a fresh user gesture in this browser. */ }
-    }
-
-    renderAssignedNumber(selectedNumber);
-
-    tg?.HapticFeedback?.notificationOccurred('success');
-    await loadInbox();
+    const number = String(result?.full_number || result?.number || '').trim();
+    if (!number) throw new Error('The provider did not return a valid number. Please refresh the range list and try again.');
+    selectedNumber = number;
+    try { await navigator.clipboard.writeText(number); } catch { /* Clipboard may require a fresh user gesture. */ }
+    numberOtpReceived.delete(number);
     await loadNumberOrders();
-    clearInterval(inboxTimer);
-    inboxTimer = setInterval(() => { if (!document.hidden) loadInbox(); }, 6000);
+    tg?.HapticFeedback?.notificationOccurred('success');
   } catch (error) {
     throw error instanceof Error ? error : new Error('Number unavailable. Please try again.');
   } finally {
@@ -1089,6 +1091,43 @@ async function provisionNumber(range, button, provider = 'zenex') {
   }
 }
 
+async function loadInboxForOrder(order) {
+  const orderId = String(order.id || order.number);
+  const card = document.querySelector('[data-number-card="' + CSS.escape(orderId) + '"]');
+  if (!card || card.dataset.otpReceived === 'true' || numberInboxLocks.has(orderId)) return;
+  numberInboxLocks.add(orderId);
+  try {
+    const response = await callEndpoint('getInbox', { number: order.number });
+    const messages = Array.isArray(response) ? response : Array.isArray(response?.data) ? response.data : Array.isArray(response?.messages) ? response.messages : [];
+    const message = messages.find(item => getSmsOtp(item)) || messages[0];
+    const container = document.querySelector('#messages-' + CSS.escape(orderId));
+    if (!container || !message) return;
+    const otp = getSmsOtp(message);
+    const body = getSmsBody(message);
+    const receivedAt = message.created_at || message.timestamp || message.date || '';
+    container.innerHTML = `
+      <article class="message-item">
+        <div class="message-top"><strong>SMS received</strong><small>${escapeHTML(receivedAt ? formatFeedTime(receivedAt) : '')}</small></div>
+        ${otp ? '<div class="otp">' + escapeHTML(otp) + '</div>' : ''}
+        ${body ? '<p class="sms-message-body">' + escapeHTML(body) + '</p>' : '<p class="sms-message-body">SMS received. Waiting for the verification code…</p>'}
+      </article>`;
+    if (otp) {
+      card.dataset.otpReceived = 'true';
+      numberOtpReceived.add(order.number);
+      try { await navigator.clipboard.writeText(otp); tg?.HapticFeedback?.notificationOccurred('success'); } catch { /* OTP remains visible. */ }
+    }
+  } catch {
+    const container = document.querySelector('#messages-' + CSS.escape(orderId));
+    if (container && !container.querySelector('.message-item')) container.innerHTML = '<small class="form-message">Checking for messages…</small>';
+  } finally {
+    numberInboxLocks.delete(orderId);
+  }
+}
+
+async function loadAllNumberInboxes() {
+  const pending = activeNumberOrders.filter(order => order.status === 'pending' && !numberOtpReceived.has(order.number));
+  await Promise.allSettled(pending.map(loadInboxForOrder));
+}
 function formatOrderCountdown(expiresAt) {
   const remaining = Math.max(0, new Date(expiresAt).getTime() - Date.now());
   const minutes = Math.floor(remaining / 60000);
@@ -1132,25 +1171,17 @@ async function loadNumberOrders() {
   ordersLoading = true;
   try {
     const orders = await callEndpoint('getNumberOrders');
-    const safeOrders = Array.isArray(orders) ? orders : [];
     const now = Date.now();
-    const activeOrder = safeOrders
-      .filter(order => order && order.number && order.status === 'pending' && (!order.expires_at || new Date(order.expires_at).getTime() > now))
-      .sort((a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime())[0];
-    if (activeOrder && (!selectedNumber || selectedNumber !== String(activeOrder.number))) {
-      renderAssignedNumber(activeOrder.number);
-      lastInboxSignature = null;
-      if (!inboxTimer && document.querySelector('#screen-home')?.classList.contains('active')) {
-        loadInbox();
-        inboxTimer = setInterval(() => { if (!document.hidden) loadInbox(); }, 6000);
-      }
-    } else if (!activeOrder && !selectedNumber) {
-      const inbox = document.querySelector('#inbox');
-      if (inbox) inbox.innerHTML = '<div class="empty-state">Your assigned number will appear here as soon as you request one.</div>';
-    }
+    activeNumberOrders = (Array.isArray(orders) ? orders : [])
+      .filter(order => order && order.number && ['pending','success'].includes(order.status) && (!order.expires_at || new Date(order.expires_at).getTime() > now))
+      .sort((a,b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime())
+      .slice(0,10);
+    if (activeNumberOrders[0]) selectedNumber = String(activeNumberOrders[0].number);
+    renderNumberOrderCards(activeNumberOrders);
+    await loadAllNumberInboxes();
   } catch {
     const inbox = document.querySelector('#inbox');
-    if (inbox && !selectedNumber) inbox.innerHTML = '<div class="empty-state">Unable to check your assigned number. Please refresh.</div>';
+    if (inbox && !activeNumberOrders.length) inbox.innerHTML = '<div class="empty-state">Unable to check your assigned numbers. Please refresh.</div>';
   } finally {
     ordersLoading = false;
   }
@@ -1204,67 +1235,7 @@ function getSmsOtp(message = {}) {
   return match ? match[1] : '';
 }
 
-async function loadInbox() {
-  if (!selectedNumber || inboxLoading) return;
-  inboxLoading = true;
-  try {
-    const messages = await callEndpoint('getInbox', { number: selectedNumber });
-    const safeMessages = Array.isArray(messages) ? messages : Array.isArray(messages?.data) ? messages.data : Array.isArray(messages?.messages) ? messages.messages : [];
-    const signature = JSON.stringify(safeMessages.map(message => [message.id || message.message_id || '', getSmsOtp(message), getSmsBody(message), message.created_at || message.timestamp || message.date || '']));
-    if (signature !== lastInboxSignature) {
-      lastInboxSignature = signature;
-      await loadWallet();
-    }
-    const container = document.querySelector('#messages');
-    if (!container) return;
-    const countNode = document.querySelector('#message-count');
-    if (countNode) countNode.textContent = safeMessages.length;
-    if (!safeMessages.length) {
-      container.innerHTML = '<div class="empty-state">No messages received yet. Keep this page open.</div>';
-      return;
-    }
-    const messageWithOtp = safeMessages.find(message => getSmsOtp(message));
-    if (messageWithOtp) {
-      const otp = getSmsOtp(messageWithOtp);
-      const copyKey = selectedNumber + ':' + otp;
-      if (otp && copyKey !== lastAutoCopiedOtp) {
-        lastAutoCopiedOtp = copyKey;
-        try {
-          await navigator.clipboard.writeText(otp);
-          tg?.HapticFeedback?.notificationOccurred('success');
-        } catch {
-          // Keep displaying the OTP even if automatic clipboard access is blocked.
-        }
-      }
-    }
-    container.innerHTML = safeMessages.map(message => {
-      const otp = getSmsOtp(message);
-      const body = getSmsBody(message);
-      const receivedAt = message.created_at || message.timestamp || message.date || '';
-      return `
-      <article class="message-item">
-        <div class="message-top"><strong>${escapeHTML(maskInboxNumber(message.number || message.phone || selectedNumber))}</strong><small>${escapeHTML(formatFeedTime(receivedAt))}</small></div>
-        ${otp ? `<div class="otp">${escapeHTML(otp)}</div>` : ''}
-        ${body ? `<p class="sms-message-body">${escapeHTML(body)}</p>` : `<p class="sms-message-body">SMS received, but the provider did not include the message text.</p>`}
-        <small>${escapeHTML(message.operator || '')}</small>
-      </article>`;
-    }).join('');
-  } catch {
-    const container = document.querySelector('#messages');
-    if (container && !container.querySelector('.message-item')) {
-      container.insertAdjacentHTML('beforeend', '<small class="inbox-soft-error">Connection interrupted. Retrying automatically…</small>');
-    }
-  } finally {
-    inboxLoading = false;
-  }
-}
 
-function formatFeedTime(value) {
-  if (!value) return 'Time unavailable';
-  const date = typeof value === 'number' ? new Date(value < 1e12 ? value * 1000 : value) : new Date(value);
-  if (Number.isNaN(date.getTime())) return 'Time unavailable';
-  return date.toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-}
 async function loadFeed() {
   const container = document.querySelector('#feed');
   const updated = document.querySelector('#feed-updated');
@@ -1672,7 +1643,7 @@ function showScreen(name, { updateUrl = true } = {}) {
     if (name === 'country') backToCountryDirectory();
   }
   if (name === 'withdrawals') { loadWallet(); loadWithdrawals(); }
-  if (name === 'home') { loadHomeDashboard(); loadNumberOrders(); ordersTimer = setInterval(() => { if (!document.hidden) loadNumberOrders(); }, 30000); if (selectedNumber) { loadInbox(); if (!inboxTimer) inboxTimer = setInterval(() => { if (!document.hidden) loadInbox(); }, 6000); } }
+  if (name === 'home') { loadHomeDashboard(); loadNumberOrders(); ordersTimer = setInterval(() => { if (!document.hidden) loadNumberOrders(); }, 30000); if (!inboxTimer) inboxTimer = setInterval(() => { if (!document.hidden) loadAllNumberInboxes(); }, 6000); }
   if (name === 'admin') loadAdminDashboard();
   if (name === 'announcements') loadAnnouncements();
   if (name === 'developer-api') { loadDeveloperAccess(); loadDeveloperAnalytics(); }

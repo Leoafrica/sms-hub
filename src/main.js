@@ -525,7 +525,20 @@ async function submitWithdrawal(event) {
 }
 
 function getServiceKey(item) {
-  return String(item.service || item.app || item.service_name || item.tag || item.name || 'Other').trim();
+  const candidates = [
+    item?.service, item?.app, item?.application, item?.platform,
+    item?.service_name, item?.app_name, item?.application_name,
+    item?.tag, item?.product, item?.name,
+    ...(Array.isArray(item?.supported_platforms) ? item.supported_platforms : [])
+  ];
+  for (const candidate of candidates) {
+    const value = candidate && typeof candidate === 'object'
+      ? (candidate.name || candidate.label || candidate.title || candidate.key || candidate.code || '')
+      : candidate;
+    const label = String(value || '').trim();
+    if (label && !/^(sms|message|unknown|other|null|undefined)$/i.test(label)) return label;
+  }
+  return 'Other';
 }
 
 function getServiceLabel(key) {
@@ -700,7 +713,30 @@ function flagFromCountryCode(code) {
 }
 
 function getCountryFromRange(item) {
-  const range = String(item.range || '').replace(/[^0-9]/g, '');
+  const suppliedCountry = String(
+    item?.country_code || item?.iso2 || item?.countryCode ||
+    item?.country_iso || item?.countryIso || item?.country || ''
+  ).trim();
+  if (suppliedCountry && !/^\+?\d/.test(suppliedCountry)) {
+    const known = {
+      'madagascar':'MG','nigeria':'NG','united states':'US','united states of america':'US',
+      'usa':'US','united kingdom':'GB','uk':'GB','canada':'CA','india':'IN',
+      'indonesia':'ID','mexico':'MX','germany':'DE','france':'FR','ghana':'GH',
+      'kenya':'KE','south africa':'ZA','philippines':'PH','brazil':'BR','russia':'RU',
+      'china':'CN','japan':'JP','australia':'AU','turkey':'TR'
+    };
+    const code = /^[A-Za-z]{2}$/.test(suppliedCountry)
+      ? suppliedCountry.toUpperCase()
+      : (known[suppliedCountry.toLowerCase()] || '');
+    if (code) {
+      let name = suppliedCountry;
+      try { name = new Intl.DisplayNames(['en'], { type: 'region' }).of(code) || suppliedCountry; } catch {}
+      return { code, name, flag: flagFromCountryCode(code) };
+    }
+    return { code: '', name: suppliedCountry, flag: '🌐' };
+  }
+
+  const range = String(item?.range || '').replace(/[^0-9]/g, '');
   const dialCode = Object.keys(countryDialCodes).sort((a, b) => b.length - a.length)
     .find(code => range.startsWith(code));
   if (dialCode) {
@@ -708,18 +744,6 @@ function getCountryFromRange(item) {
     let name = code;
     try { name = new Intl.DisplayNames(['en'], { type: 'region' }).of(code) || code; } catch {}
     return { code, name, flag: flagFromCountryCode(code) };
-  }
-
-  const suppliedCountry = String(item.country || '').trim();
-  if (suppliedCountry && !/^\+?\d/.test(suppliedCountry)) {
-    const known = {
-      'madagascar':'MG','nigeria':'NG','united states':'US','usa':'US','united kingdom':'GB',
-      'uk':'GB','canada':'CA','india':'IN','indonesia':'ID','mexico':'MX','germany':'DE',
-      'france':'FR','ghana':'GH','kenya':'KE','south africa':'ZA','philippines':'PH',
-      'brazil':'BR','russia':'RU','china':'CN','japan':'JP','australia':'AU','turkey':'TR'
-    };
-    const code = known[suppliedCountry.toLowerCase()] || '';
-    return { code, name: suppliedCountry, flag: flagFromCountryCode(code) };
   }
   return { code: '', name: 'Other countries', flag: '🌐' };
 }
@@ -1904,25 +1928,22 @@ async function initializeDashboard(user = null) {
     document.querySelectorAll('[data-order-filter]').forEach(item => item.classList.toggle('active', item === button));
     loadNumberOrders();
   });
-  document.querySelectorAll('#home-range-options, #get-number-range-options').forEach(rangeContainer => rangeContainer.addEventListener('click', event => {
+  document.querySelectorAll('#home-range-options, #get-number-range-options').forEach(rangeContainer => rangeContainer.addEventListener('click', async event => {
     const chip = event.target.closest('[data-home-range]');
     if (!chip) return;
     const exactRange = String(chip.dataset.homeRange || '').trim();
-    const selectedProvider = String(chip.dataset.provider || 'zenex');
+    const selectedProvider = String(chip.dataset.provider || 'zenex').toLowerCase();
     if (!exactRange) return;
-    const input = document.querySelector('#get-number-range');
-    input.value = exactRange;
-     const quickInput = document.querySelector('#home-quick-range');
-     if (quickInput) quickInput.value = exactRange;
-    input.dataset.selectedRange = exactRange;
-    input.dataset.provider = selectedProvider;
-    document.querySelectorAll('.home-range-chip').forEach(item => item.classList.toggle('active', item === chip));
-    const selectedCode = document.querySelector('#selected-range-code');
-    if (selectedCode) selectedCode.textContent = exactRange;
-    const preview = document.querySelector('#selected-range-preview');
-    if (preview) preview.hidden = false;
-    showScreen('get-number');
-    document.querySelector('#get-number-status').textContent = 'Range selected: ' + exactRange + '. Tap Get Number when you are ready.';
+    const item = allRanges.find(entry =>
+      String(entry.range || '').trim() === exactRange &&
+      String(entry.provider || 'zenex').toLowerCase() === selectedProvider
+    );
+    if (!item) {
+      document.querySelector('#get-number-status').textContent = 'That range is no longer available. Refresh the list and choose another.';
+      return;
+    }
+    document.querySelectorAll('.home-range-chip').forEach(node => node.classList.toggle('active', node === chip));
+    await selectRangeForOrdering(item, getServiceLabel(getServiceKey(item)));
   }));
   document.querySelector('#assign-number').addEventListener('click', async () => {
     const input = document.querySelector('#get-number-range');

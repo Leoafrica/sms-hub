@@ -568,7 +568,7 @@ function getServiceIcon(label) {
     'epicgames': '313131', 'riotgames': 'D32936',
     truecaller: '009B8D', tinder: 'FF6B6B',
     jazz: '00AEEF', unitedairlines: '002244',
-    lumitel: '00AEEF', ucell: '652D90', telkom: 'E31E24'
+    lumitel: '00AEEF', ucell: '652D90', telkom: '00A6A6'
   };
   const aliases = {
     twitter: 'x', xcom: 'x', fb: 'facebook', wa: 'whatsapp',
@@ -580,7 +580,7 @@ function getServiceIcon(label) {
     riot: 'riotgames',
     truecallerap: 'truecaller', linkedinapp: 'linkedin',
     united: 'unitedairlines', unitedstates: 'unitedairlines',
-    telkomsel: 'telkom'
+    telkomsel: 'telkom', telkomkenya: 'telkom', telkomke: 'telkom'
   };
   // Use dedicated brand artwork for these services rather than relying on
   // Simple Icons slugs, which are not consistently available for every brand.

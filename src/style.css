@@ -2396,3 +2396,6 @@ footer{color:#927d60!important}
   #screen-get-number .get-number-entry-panel{padding:20px 15px;border-radius:19px}
   #screen-get-number .get-number-entry-panel h2{font-size:23px}
 }
+
+.provider-range-source{display:inline-flex;align-items:center;width:max-content;margin-top:3px;padding:2px 7px;border-radius:999px;background:rgba(48,112,190,.10);color:#2864a3;font-size:10px;font-weight:700;letter-spacing:.02em}
+.range-info .provider-range-source{margin-top:4px}

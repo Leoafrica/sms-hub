@@ -967,7 +967,7 @@ async function loadRanges() {
   if (allRanges.length) renderRangesCatalogue();
   if (rangesRequest) return rangesRequest;
   // Avoid repeating the same catalogue request while navigating between pages.
-  if (lastRangesFetchAt && Date.now() - lastRangesFetchAt < 20000) return;
+  if (lastRangesFetchAt && Date.now() - lastRangesFetchAt < 5000) return;
   rangesRequest = (async () => {
     try {
       // Bound the loading state so a slow provider cannot leave the catalogue spinning forever.
@@ -1619,9 +1619,10 @@ function showScreen(name, { updateUrl = true } = {}) {
   }
   if (name === 'top-users') loadTopUsers();
   if (name === 'notifications') loadNotifications();
-  if (name === 'numbers' || name === 'country') {
+  if (name === 'numbers' || name === 'country' || name === 'get-number') {
     loadRanges();
-    rangesTimer = setInterval(() => { if (!document.hidden) loadRanges(); }, 300000);
+    // Keep the Get Number service catalogue fresh and retry automatically.
+    rangesTimer = setInterval(() => { if (!document.hidden) loadRanges(); }, name === 'get-number' ? 5000 : 300000);
     if (name === 'country') backToCountryDirectory();
   }
   if (name === 'withdrawals') { loadWallet(); loadWithdrawals(); }

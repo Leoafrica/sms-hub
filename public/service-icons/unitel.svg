@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 180">
+<rect width="512" height="180" rx="24" fill="#fff"/>
+<circle cx="88" cy="90" r="57" fill="#f15a24"/>
+<path d="M57 55v65h62V99H98V76h-16v44h-9V55z" fill="#fff"/>
+<path d="M70 77h36v15H70z" fill="#fff"/>
+<text x="164" y="122" font-family="Arial,Helvetica,sans-serif" font-size="82" font-weight="700" letter-spacing="-4" fill="#542078">UNITEL</text>
+</svg>

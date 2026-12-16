@@ -1610,6 +1610,7 @@ async function ensureProfileContent() {
   }
 }
 
+const screenNavigationStack = [];
 const screenRoutes = {
   home: '/', numbers: '/numbers', country: '/country',
   radar: '/radar', 'top-users': '/top-users', announcements: '/announcements',
@@ -1623,14 +1624,24 @@ const screenFromPath = pathname => {
 };
 function showScreen(name, { updateUrl = true } = {}) {
   if (name === 'get-number') name = 'home';
+  const currentScreen = document.querySelector('[data-screen].active')?.dataset.screen || screenFromPath(window.location.pathname);
   if (updateUrl) {
     const nextPath = screenRoutes[name] || '/';
     if (window.location.pathname !== nextPath) {
+      if (currentScreen !== name) screenNavigationStack.push(currentScreen);
       window.history.pushState({ mrleoScreen: name }, '', nextPath);
     } else {
       window.history.replaceState({ mrleoScreen: name }, '', nextPath);
     }
   }
+  // Give every secondary screen a consistent, accessible way back to the previous screen.
+  document.querySelectorAll('[data-screen]').forEach(screen => {
+    if (screen.dataset.screen === 'home' || screen.querySelector('[data-screen-back]')) return;
+    const backRow = document.createElement('div');
+    backRow.className = 'screen-back-row';
+    backRow.innerHTML = '<button type="button" class="screen-back-button" data-screen-back aria-label="Go back to the previous page"><span aria-hidden="true">←</span> Back</button>';
+    screen.insertBefore(backRow, screen.firstChild);
+  });
   if (name === 'profile') ensureProfileContent();
   const requestedScreen = name;
   localStorage.setItem('mrleo-last-screen', name);
@@ -1908,8 +1919,15 @@ async function initializeDashboard(user = null) {
   }, 30000);
 
   window.addEventListener('popstate', event => {
+    if (screenNavigationStack.length) screenNavigationStack.pop();
     const routeScreen = event.state?.mrleoScreen || screenFromPath(window.location.pathname);
     showScreen(routeScreen, { updateUrl: false });
+  });
+  document.addEventListener('click', event => {
+    const backButton = event.target.closest('[data-screen-back]');
+    if (!backButton) return;
+    if (screenNavigationStack.length) window.history.back();
+    else showScreen('home');
   });
   document.querySelector('#menu-toggle').addEventListener('click', openMenu);
   document.querySelector('#menu-close').addEventListener('click', closeMenu);

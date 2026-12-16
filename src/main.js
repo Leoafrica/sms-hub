@@ -582,6 +582,11 @@ function getServiceIcon(label) {
     united: 'unitedairlines', unitedstates: 'unitedairlines',
     telkomsel: 'telkom'
   };
+  // Use dedicated brand artwork for these services rather than relying on
+  // Simple Icons slugs, which are not consistently available for every brand.
+  if (name.includes('truecaller')) return 'https://api.iconify.design/logos/truecaller.svg';
+  if (name.includes('linkedin')) return 'https://api.iconify.design/logos/linkedin-icon.svg';
+  if (name.includes('jazz')) return 'https://api.iconify.design/logos/jazz.svg';
   if (name === 'imo') return 'https://api.iconify.design/token/imo.svg?color=%2333A9FF';
   if (name === 'didi' || name === 'didiglobal') return 'https://api.iconify.design/simple-icons/didi.svg';
   const key = aliases[name] || Object.keys(icons).find(app => name === app || name.includes(app));

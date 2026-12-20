@@ -676,3 +676,14 @@ table{max-width:100%}
 .admin-hero .admin-metrics,
 .admin-actions button[data-admin-go="withdrawals"],
 .side-menu [data-go="top-users"] { display: none !important; }
+
+
+/* Social Store transition: keep retired number-service screens out of the customer experience. */
+#screen-home,
+#screen-numbers,
+#screen-top-users,
+#screen-developer-api,
+#screen-withdrawals,
+.mobile-bottom-nav [data-mobile-go="radar"],
+.mobile-bottom-nav [data-mobile-go="wallet"] { display:none !important; }
+#screen-store { display:block; }

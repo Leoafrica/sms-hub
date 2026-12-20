@@ -56,7 +56,6 @@ document.querySelector('#app').innerHTML = `
   </nav><div id="menu-backdrop" class="menu-backdrop"></div>
   <nav class="mobile-bottom-nav" aria-label="Primary navigation">
     <button type="button" data-mobile-go="store" class="is-active"><span class="mobile-nav-icon">▣</span><small>Store</small></button>
-    <button type="button" data-mobile-go="radar"><span class="mobile-nav-icon">⌁</span><small>Radar</small></button>
     <button type="button" data-mobile-go="wallet" aria-label="Withdraw"><span class="mobile-nav-icon mobile-nav-wallet-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="15" rx="2.5"/><path d="M3 9h18M16 14h.01M7 6V4.8A1.8 1.8 0 0 1 8.8 3H19"/></svg></span><small>Withdraw</small></button>
     <button type="button" data-mobile-go="more"><span class="mobile-nav-icon">☰</span><small>More</small></button>
   </nav>
@@ -92,46 +91,6 @@ document.querySelector('#app').innerHTML = `
     </div>
     <div class="screen" id="screen-numbers" data-screen="numbers" hidden>
       <section class="panel"><p class="eyebrow">NUMBER CATALOGUE</p><h2>Choose a number from Get Number</h2><p>Your service, country and range selection now lives together on the Get Number page.</p><button type="button" class="primary-action" data-mobile-go="home">Open Get Number →</button></section>
-    </div>
-    <div class="screen" id="screen-radar" data-screen="radar" hidden>
-    <section class="radar-page">
-      <div class="radar-hero">
-        <div class="radar-hero-top"><span class="radar-kicker">MRLEO NETWORK</span><span class="radar-live-pill"><i></i> LIVE EVERY 10 SEC</span></div>
-        <h2>SMS Radar</h2>
-        <p>Watch public SMS activity from supported apps and countries in real time.</p>
-        <div class="radar-hero-bottom"><span><b class="radar-live-dot"></b> Auto-checking every 10 seconds</span><span id="feed-updated">Connecting…</span></div>
-      </div>
-      <section class="radar-metrics" aria-label="Network activity summary">
-        <article><small>EVENTS IN FEED</small><strong id="radar-metric-events">—</strong><span>Latest activity</span></article>
-        <article><small>ACTIVE APPS</small><strong id="radar-metric-apps">—</strong><span>Services detected</span></article>
-        <article><small>COUNTRIES</small><strong id="radar-metric-countries">—</strong><span>Locations detected</span></article>
-      </section>
-      <section class="radar-analytics-grid" aria-label="Live network analytics">
-        <article class="radar-analytics-card radar-apps-card">
-          <div class="radar-analytics-heading"><div><small>NETWORK ACTIVITY</small><h3>Top Apps</h3></div><span class="radar-live-mini">● LIVE</span></div>
-          <div id="radar-top-apps-chart" class="radar-app-chart"><span class="radar-ranking-empty">Waiting for activity…</span></div>
-        </article>
-        <article class="radar-analytics-card radar-carrier-card">
-          <div class="radar-analytics-heading"><div><small>NETWORK BREAKDOWN</small><h3>Carrier Distribution</h3></div><span class="radar-period-pill">LIVE</span></div>
-          <div id="radar-carrier-chart" class="radar-carrier-chart"><div class="radar-donut-empty">Waiting for carrier data</div></div>
-          <div id="radar-carrier-legend" class="radar-carrier-legend"></div>
-        </article>
-        <article class="radar-analytics-card radar-ranges-card">
-          <div class="radar-analytics-heading"><div><small>BUSIEST PREFIXES</small><h3>Top Hit Ranges</h3></div><span class="radar-period-pill">LAST 30M</span></div>
-          <div id="radar-top-ranges" class="radar-hit-ranges"><span class="radar-ranking-empty">Waiting for activity…</span></div>
-        </article>
-      </section>
-      <section class="panel radar-panel">
-        <div class="radar-toolbar">
-          <div><p class="eyebrow">ACTIVITY STREAM</p><h3>Latest messages</h3></div>
-        </div>
-        <div id="feed" class="feed-list radar-feed">
-          <div class="loading">Connecting to live activity…</div>
-        </div>
-        <p class="radar-footnote">Only public network activity is displayed. Your private inbox remains private.</p>
-      </section>
-    </section>
-
     </div>
     <div class="screen" id="screen-top-users" data-screen="top-users" hidden><section class="panel"><div class="section-heading"><div><p class="eyebrow">COMMUNITY</p><h2>Top Users</h2></div><span class="live-label">OTP RANKING</span></div><div id="top-users-list" class="feed-list"><div class="loading">Loading rankings...</div></div></section></div>
     <div class="screen" id="screen-announcements" data-screen="announcements" hidden><section class="panel"><div class="section-heading"><div><p class="eyebrow">UPDATES</p><h2>Announcements</h2></div><button class="refresh" id="refresh-announcements">Refresh</button></div><div id="announcement-admin" hidden class="announcement-compose"><input id="announcement-title" maxlength="100" placeholder="Announcement title"><textarea id="announcement-message" maxlength="2000" rows="3" placeholder="Write an update for users"></textarea><button id="publish-announcement" class="primary-action">Publish announcement</button><small id="announcement-status"></small></div><div id="announcements-list" class="feed-list"><div class="loading">Loading announcements...</div></div></section></div><div class="screen" id="screen-notifications" data-screen="notifications" hidden><section class="panel"><div class="section-heading"><div><p class="eyebrow">YOUR ACCOUNT</p><h2>Notifications</h2></div><button class="refresh" id="mark-notifications-read" type="button">Mark all read</button></div><div id="notifications-list" class="notification-list"><div class="loading">Loading notifications…</div></div></section></div>
@@ -1580,7 +1539,7 @@ async function ensureProfileContent() {
 const screenNavigationStack = [];
 const screenRoutes = {
   home: '/', store: '/store', numbers: '/numbers', country: '/country',
-  radar: '/radar', 'top-users': '/top-users', announcements: '/announcements',
+  'top-users': '/top-users', announcements: '/announcements',
   notifications: '/notifications', 'developer-api': '/developer-api', help: '/help',
   profile: '/account', settings: '/settings', security: '/security',
   admin: '/admin', withdrawals: '/withdraw'
@@ -1625,10 +1584,6 @@ function showScreen(name, { updateUrl = true } = {}) {
   if (ordersTimer) { clearInterval(ordersTimer); ordersTimer = null; }
   if (!['numbers', 'get-number'].includes(name) && inboxTimer) { clearInterval(inboxTimer); inboxTimer = null; }
 
-  if (name === 'radar') {
-    loadFeed();
-    feedTimer = setInterval(() => { if (!document.hidden) loadFeed(); }, 10000);
-  }
   if (name === 'top-users') loadTopUsers();
   if (name === 'notifications') loadNotifications();
   if (name === 'numbers' || name === 'country' || name === 'get-number' || name === 'home') {

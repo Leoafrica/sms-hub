@@ -2128,7 +2128,8 @@ async function initializeDashboard(user = null) {
     || localStorage.getItem('mrleo-last-screen');
   const hasSavedScreen = savedScreen && savedScreen !== 'admin' && document.querySelector(`[data-screen="${savedScreen}"]`);
   const routeScreen = screenFromPath(window.location.pathname);
-  const restoredScreen = hasSavedScreen ? savedScreen : routeScreen;\n  const initialScreen = restoredScreen === 'home' ? 'store' : restoredScreen;
+  const restoredScreen = hasSavedScreen ? savedScreen : routeScreen;
+  const initialScreen = restoredScreen === 'home' ? 'store' : restoredScreen;
   showScreen(initialScreen, { updateUrl: false });
   window.history.replaceState({ mrleoScreen: initialScreen }, '', screenRoutes[initialScreen] || '/');
   // Preload available services on every fresh dashboard entry, even when the

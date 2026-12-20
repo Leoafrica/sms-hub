@@ -687,3 +687,18 @@ table{max-width:100%}
 .mobile-bottom-nav [data-mobile-go="radar"],
 .mobile-bottom-nav [data-mobile-go="wallet"] { display:none !important; }
 #screen-store { display:block; }
+
+
+/* Secure wallet top-up */
+.wallet-add-funds-card{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:18px 0;padding:18px;border:1px solid rgba(92,160,220,.24);border-radius:18px;background:linear-gradient(135deg,rgba(28,105,166,.12),rgba(255,255,255,.035))}
+.wallet-add-funds-card>div{display:grid;gap:5px}
+.wallet-add-funds-card>div strong{font-size:16px;color:var(--text-primary,#fff)}
+.wallet-add-funds-card>div small{color:var(--text-muted,#9aaec3)}
+.wallet-deposit-form{display:grid;gap:8px}
+.wallet-deposit-form>label{font-size:12px;font-weight:700;color:var(--text-muted,#9aaec3)}
+.wallet-deposit-input-row{display:flex;align-items:center;gap:8px}
+.wallet-deposit-input-row>span{font-weight:800;padding-left:10px}
+.wallet-deposit-input-row input{min-width:0;flex:1}
+.wallet-deposit-input-row button{white-space:nowrap;min-height:44px}
+.wallet-deposit-form .form-message{margin:0;min-height:18px}
+@media(max-width:520px){.wallet-deposit-input-row{flex-wrap:wrap}.wallet-deposit-input-row input{flex:1 1 55%}.wallet-deposit-input-row button{flex:1 1 100%}}

@@ -1639,7 +1639,8 @@ function showScreen(name, { updateUrl = true } = {}) {
   }
   if (name === 'withdrawals') { loadWallet(); loadWithdrawals(); }
   if (name === 'home') { loadHomeDashboard(); loadNumberOrders(); ordersTimer = setInterval(() => { if (!document.hidden) loadNumberOrders(); }, 30000); if (!inboxTimer) inboxTimer = setInterval(() => { if (!document.hidden) loadAllNumberInboxes(); }, 6000); }
-  if (name === 'admin') loadAdminDashboard();\n  if (name === 'store') loadStorefront();
+  if (name === 'admin') loadAdminDashboard();
+  if (name === 'store') loadStorefront();
   if (name === 'announcements') loadAnnouncements();
   if (name === 'developer-api') { loadDeveloperAccess(); loadDeveloperAnalytics(); }
   if (name === 'security') loadSecurityCentre();

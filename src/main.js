@@ -223,7 +223,30 @@ x-api-key: YOUR_MRLEO_API_KEY</code></pre>
 <section class="panel store-category-panel"><div class="section-heading"><div><p class="eyebrow">SHOP BY CATEGORY</p><h2>Explore the store</h2></div><button type="button" class="refresh" id="store-refresh">Refresh</button></div><div id="store-category-list" class="store-category-list"><div class="loading">Loading categories…</div></div></section>
 <section class="panel"><div class="section-heading"><div><p class="eyebrow">AVAILABLE PRODUCTS</p><h2 id="store-category-title">All products</h2></div></div><div id="store-product-list" class="store-product-grid"><div class="loading">Loading products…</div></div></section>
 </div>
-<div class="screen" id="screen-admin" data-screen="admin" hidden><section class="admin-hero"><span class="admin-kicker">MRLEO DIGITAL · CONTROL CENTER</span><h2>Admin Panel</h2><p id="admin-access-status">Checking secure admin access…</p><div class="admin-metrics"><article><small>PENDING WITHDRAWALS</small><strong id="admin-pending-count">—</strong></article><article><small>OPEN REVIEW QUEUE</small><strong id="admin-review-count">—</strong></article></div></section><section class="admin-actions"><button type="button" data-admin-go="withdrawals"><span>₦</span><strong>Withdrawal management</strong><small>Review, approve, reject and mark payments as paid.</small></button><button type="button" data-admin-go="announcements"><span>✦</span><strong>Announcements</strong><small>Publish updates that appear to all users.</small></button><button type="button" data-admin-go="developer-api"><span>API</span><strong>Developer API approvals</strong><small>Review developer access applications and manage approvals.</small></button><button type="button" data-admin-go="users"><span>◎</span><strong>User management</strong><small>Search accounts and review wallet, OTP and number activity.</small></button></section><section class="panel admin-analytics-panel" id="admin-analytics-panel" hidden><div class="section-heading"><div><p class="eyebrow">LIVE OVERVIEW</p><h2>Admin Analytics</h2></div><button class="refresh" id="refresh-admin-analytics" type="button">Refresh</button></div><div class="analytics-grid"><article><small>REGISTERED USERS</small><strong id="analytics-users">—</strong></article><article><small>NUMBERS ASSIGNED</small><strong id="analytics-numbers">—</strong></article><article><small>OTP REWARDS</small><strong id="analytics-otps">—</strong></article><article><small>PENDING WITHDRAWALS</small><strong id="analytics-pending">—</strong></article><article><small>APPROVED WITHDRAWALS</small><strong id="analytics-approved">—</strong></article><article><small>PAID WITHDRAWALS</small><strong id="analytics-paid">—</strong></article><article><small>ACTIVE ANNOUNCEMENTS</small><strong id="analytics-announcements">—</strong></article></div>
+<div class="screen" id="screen-admin" data-screen="admin" hidden><section class="admin-hero"><span class="admin-kicker">MRLEO DIGITAL · CONTROL CENTER</span><h2>Admin Panel</h2><p id="admin-access-status">Checking secure admin access…</p><div class="admin-metrics"><article><small>PENDING WITHDRAWALS</small><strong id="admin-pending-count">—</strong></article><article><small>OPEN REVIEW QUEUE</small><strong id="admin-review-count">—</strong></article></div></section><section class="panel admin-store-panel" id="admin-store-panel">
+<div class="section-heading"><div><p class="eyebrow">MARKETPLACE MANAGEMENT</p><h2>Products & stock</h2><small>Create listings and manage each stock unit separately.</small></div><button type="button" class="primary-action" id="admin-store-add">+ Add product</button></div>
+<div class="admin-store-layout">
+<form id="admin-store-product-form" class="admin-store-form">
+<h3 id="admin-store-product-title">Add product</h3><small id="admin-store-product-id">New product</small>
+<label>Product name<input name="name" required minlength="2" maxlength="120" placeholder="Enter product name"></label>
+<label>Category<select id="admin-store-category" name="category_id" required></select></label>
+<label>Description<textarea name="description" rows="3" maxlength="3000" placeholder="Describe what the customer receives"></textarea></label>
+<label>Price (NGN)<input name="price_ngn" type="number" min="0" step="0.01" required placeholder="0.00"></label>
+<label>Product image URL (optional)<input name="image_url" type="url" placeholder="https://..."></label>
+<label>Fulfilment<select name="fulfillment_type"><option value="manual">Manual fulfilment</option><option value="inventory">Individual stock units</option><option value="provider">Approved provider</option></select></label>
+<label class="admin-store-check"><input name="active" type="checkbox" checked> Publish product in Store</label>
+<button class="primary-action" type="submit">Save product</button>
+</form>
+<div class="admin-store-management">
+<div class="admin-store-products"><h3>Existing products</h3><div id="admin-store-products"><div class="loading">Loading products…</div></div></div>
+<div class="admin-store-stock-panel" id="admin-store-stock-panel" hidden>
+<h3>Individual stock units</h3><p>Add one unique label per line. You can remove or restore one exact unit below.</p>
+<form id="admin-store-stock-form"><textarea name="units" rows="3" placeholder="UNIT-001&#10;UNIT-002"></textarea><button type="submit">Add stock units</button></form>
+<button type="button" id="admin-store-out" class="admin-store-out">Mark product out of stock</button>
+<div id="admin-store-stock-list"><div class="empty-state">Select a product to manage its stock.</div></div>
+</div>
+</div></div>
+</section><section class="admin-actions"><button type="button" data-admin-go="withdrawals"><span>₦</span><strong>Withdrawal management</strong><small>Review, approve, reject and mark payments as paid.</small></button><button type="button" data-admin-go="announcements"><span>✦</span><strong>Announcements</strong><small>Publish updates that appear to all users.</small></button><button type="button" data-admin-go="developer-api"><span>API</span><strong>Developer API approvals</strong><small>Review developer access applications and manage approvals.</small></button><button type="button" data-admin-go="users"><span>◎</span><strong>User management</strong><small>Search accounts and review wallet, OTP and number activity.</small></button></section><section class="panel admin-analytics-panel" id="admin-analytics-panel" hidden><div class="section-heading"><div><p class="eyebrow">LIVE OVERVIEW</p><h2>Admin Analytics</h2></div><button class="refresh" id="refresh-admin-analytics" type="button">Refresh</button></div><div class="analytics-grid"><article><small>REGISTERED USERS</small><strong id="analytics-users">—</strong></article><article><small>NUMBERS ASSIGNED</small><strong id="analytics-numbers">—</strong></article><article><small>OTP REWARDS</small><strong id="analytics-otps">—</strong></article><article><small>PENDING WITHDRAWALS</small><strong id="analytics-pending">—</strong></article><article><small>APPROVED WITHDRAWALS</small><strong id="analytics-approved">—</strong></article><article><small>PAID WITHDRAWALS</small><strong id="analytics-paid">—</strong></article><article><small>ACTIVE ANNOUNCEMENTS</small><strong id="analytics-announcements">—</strong></article></div>
       <div class="analytics-advanced-grid">
         <article><small>ACTIVE TELEGRAM USERS · 24H</small><strong id="analytics-active-users">—</strong></article>
         <article><small>NEW USERS TODAY</small><strong id="analytics-new-users">—</strong></article>
@@ -1806,7 +1829,7 @@ async function loadAdminDashboard() {
     renderAdminWithdrawals(rows);
     document.querySelector('#admin-analytics-panel').hidden = false;
     document.querySelector('#admin-users-panel').hidden = false;
-    await loadAdminAnalytics();
+    await loadAdminAnalytics();\n    await loadAdminStore();
   } catch {
     document.querySelector('#admin-menu-link').hidden = true;
     document.querySelector('#announcement-admin').hidden = true;

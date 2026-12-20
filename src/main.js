@@ -35,7 +35,7 @@ document.querySelector('#app').innerHTML = `
     <div class="menu-brand"><img src="/mrleo-logo.svg" alt="MRLEO DIGITAL"><div><strong>MRLEO DIGITAL</strong><small>Connect · Access · Grow</small></div></div>
     <div class="menu-heading"><strong>MAIN</strong><button id="menu-close" aria-label="Close menu">×</button></div>
     <div class="menu-heading"><strong>ACCOUNT</strong></div>
-    <button class="menu-link" data-go="profile" data-icon="user">My Account</button>
+    <button class="menu-link" data-go="store" data-icon="shopping-bag">Store</button>\n    <button class="menu-link" data-go="profile" data-icon="user">My Account</button>
     <button class="menu-link" data-go="developer-api" data-icon="code">Developer API</button>
     <button class="menu-link" data-go="notifications" data-icon="bell">Notifications<span id="notification-dot" class="notification-dot" hidden aria-label="Unread notifications"></span></button>
     <div class="menu-heading"><strong>MORE</strong></div>
@@ -55,7 +55,7 @@ document.querySelector('#app').innerHTML = `
     </div>
   </nav><div id="menu-backdrop" class="menu-backdrop"></div>
   <nav class="mobile-bottom-nav" aria-label="Primary navigation">
-    <button type="button" data-mobile-go="home" class="is-active"><span class="mobile-nav-icon">⌂</span><small>Get Number</small></button>
+    <button type="button" data-mobile-go="store" class="is-active"><span class="mobile-nav-icon">▣</span><small>Store</small></button>
     <button type="button" data-mobile-go="radar"><span class="mobile-nav-icon">⌁</span><small>Radar</small></button>
     <button type="button" data-mobile-go="wallet" aria-label="Withdraw"><span class="mobile-nav-icon mobile-nav-wallet-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="15" rx="2.5"/><path d="M3 9h18M16 14h.01M7 6V4.8A1.8 1.8 0 0 1 8.8 3H19"/></svg></span><small>Withdraw</small></button>
     <button type="button" data-mobile-go="more"><span class="mobile-nav-icon">☰</span><small>More</small></button>
@@ -218,7 +218,12 @@ x-api-key: YOUR_MRLEO_API_KEY</code></pre>
 <section class="panel"><div class="section-heading"><div><p class="eyebrow">DEVICES</p><h2>Active sessions</h2></div><button class="refresh" id="refresh-security" type="button">Refresh</button></div><div id="security-sessions" class="security-list"><div class="loading">Loading sessions…</div></div><button class="security-danger" id="security-signout-others" type="button">Log out other devices</button><p class="security-note">Other devices may remain signed in until their current access token expires.</p></section>
 <section class="panel"><div class="section-heading"><div><p class="eyebrow">PASSWORD</p><h2>Change password</h2></div></div><form id="security-password-form" class="security-password-form"><label>Current password<input id="security-current-password" type="password" autocomplete="current-password" required minlength="8"></label><label>New password<input id="security-new-password" type="password" autocomplete="new-password" required minlength="10"></label><label>Confirm new password<input id="security-confirm-password" type="password" autocomplete="new-password" required minlength="10"></label><button class="primary-action" id="security-password-submit" type="submit">Update password</button><p class="form-message" id="security-password-message" role="status"></p></form></section>
 <section class="panel"><div class="section-heading"><div><p class="eyebrow">RECENT ACTIVITY</p><h2>Security events</h2></div></div><div id="security-events" class="security-list"><div class="loading">Loading security history…</div></div></section>
-</div><div class="screen" id="screen-admin" data-screen="admin" hidden><section class="admin-hero"><span class="admin-kicker">MRLEO DIGITAL · CONTROL CENTER</span><h2>Admin Panel</h2><p id="admin-access-status">Checking secure admin access…</p><div class="admin-metrics"><article><small>PENDING WITHDRAWALS</small><strong id="admin-pending-count">—</strong></article><article><small>OPEN REVIEW QUEUE</small><strong id="admin-review-count">—</strong></article></div></section><section class="admin-actions"><button type="button" data-admin-go="withdrawals"><span>₦</span><strong>Withdrawal management</strong><small>Review, approve, reject and mark payments as paid.</small></button><button type="button" data-admin-go="announcements"><span>✦</span><strong>Announcements</strong><small>Publish updates that appear to all users.</small></button><button type="button" data-admin-go="developer-api"><span>API</span><strong>Developer API approvals</strong><small>Review developer access applications and manage approvals.</small></button><button type="button" data-admin-go="users"><span>◎</span><strong>User management</strong><small>Search accounts and review wallet, OTP and number activity.</small></button></section><section class="panel admin-analytics-panel" id="admin-analytics-panel" hidden><div class="section-heading"><div><p class="eyebrow">LIVE OVERVIEW</p><h2>Admin Analytics</h2></div><button class="refresh" id="refresh-admin-analytics" type="button">Refresh</button></div><div class="analytics-grid"><article><small>REGISTERED USERS</small><strong id="analytics-users">—</strong></article><article><small>NUMBERS ASSIGNED</small><strong id="analytics-numbers">—</strong></article><article><small>OTP REWARDS</small><strong id="analytics-otps">—</strong></article><article><small>PENDING WITHDRAWALS</small><strong id="analytics-pending">—</strong></article><article><small>APPROVED WITHDRAWALS</small><strong id="analytics-approved">—</strong></article><article><small>PAID WITHDRAWALS</small><strong id="analytics-paid">—</strong></article><article><small>ACTIVE ANNOUNCEMENTS</small><strong id="analytics-announcements">—</strong></article></div>
+</div><div class="screen" id="screen-store" data-screen="store" hidden>
+<section class="store-hero"><p class="eyebrow">MRLEO DIGITAL MARKETPLACE</p><h1>Digital Store</h1><p>Browse products and services from our available categories.</p></section>
+<section class="panel store-category-panel"><div class="section-heading"><div><p class="eyebrow">SHOP BY CATEGORY</p><h2>Explore the store</h2></div><button type="button" class="refresh" id="store-refresh">Refresh</button></div><div id="store-category-list" class="store-category-list"><div class="loading">Loading categories…</div></div></section>
+<section class="panel"><div class="section-heading"><div><p class="eyebrow">AVAILABLE PRODUCTS</p><h2 id="store-category-title">All products</h2></div></div><div id="store-product-list" class="store-product-grid"><div class="loading">Loading products…</div></div></section>
+</div>
+<div class="screen" id="screen-admin" data-screen="admin" hidden><section class="admin-hero"><span class="admin-kicker">MRLEO DIGITAL · CONTROL CENTER</span><h2>Admin Panel</h2><p id="admin-access-status">Checking secure admin access…</p><div class="admin-metrics"><article><small>PENDING WITHDRAWALS</small><strong id="admin-pending-count">—</strong></article><article><small>OPEN REVIEW QUEUE</small><strong id="admin-review-count">—</strong></article></div></section><section class="admin-actions"><button type="button" data-admin-go="withdrawals"><span>₦</span><strong>Withdrawal management</strong><small>Review, approve, reject and mark payments as paid.</small></button><button type="button" data-admin-go="announcements"><span>✦</span><strong>Announcements</strong><small>Publish updates that appear to all users.</small></button><button type="button" data-admin-go="developer-api"><span>API</span><strong>Developer API approvals</strong><small>Review developer access applications and manage approvals.</small></button><button type="button" data-admin-go="users"><span>◎</span><strong>User management</strong><small>Search accounts and review wallet, OTP and number activity.</small></button></section><section class="panel admin-analytics-panel" id="admin-analytics-panel" hidden><div class="section-heading"><div><p class="eyebrow">LIVE OVERVIEW</p><h2>Admin Analytics</h2></div><button class="refresh" id="refresh-admin-analytics" type="button">Refresh</button></div><div class="analytics-grid"><article><small>REGISTERED USERS</small><strong id="analytics-users">—</strong></article><article><small>NUMBERS ASSIGNED</small><strong id="analytics-numbers">—</strong></article><article><small>OTP REWARDS</small><strong id="analytics-otps">—</strong></article><article><small>PENDING WITHDRAWALS</small><strong id="analytics-pending">—</strong></article><article><small>APPROVED WITHDRAWALS</small><strong id="analytics-approved">—</strong></article><article><small>PAID WITHDRAWALS</small><strong id="analytics-paid">—</strong></article><article><small>ACTIVE ANNOUNCEMENTS</small><strong id="analytics-announcements">—</strong></article></div>
       <div class="analytics-advanced-grid">
         <article><small>ACTIVE TELEGRAM USERS · 24H</small><strong id="analytics-active-users">—</strong></article>
         <article><small>NEW USERS TODAY</small><strong id="analytics-new-users">—</strong></article>
@@ -1551,7 +1556,7 @@ async function ensureProfileContent() {
 
 const screenNavigationStack = [];
 const screenRoutes = {
-  home: '/', numbers: '/numbers', country: '/country',
+  home: '/', store: '/store', numbers: '/numbers', country: '/country',
   radar: '/radar', 'top-users': '/top-users', announcements: '/announcements',
   notifications: '/notifications', 'developer-api': '/developer-api', help: '/help',
   profile: '/account', settings: '/settings', security: '/security',
@@ -1610,7 +1615,7 @@ function showScreen(name, { updateUrl = true } = {}) {
   }
   if (name === 'withdrawals') { loadWallet(); loadWithdrawals(); }
   if (name === 'home') { loadHomeDashboard(); loadNumberOrders(); ordersTimer = setInterval(() => { if (!document.hidden) loadNumberOrders(); }, 30000); if (!inboxTimer) inboxTimer = setInterval(() => { if (!document.hidden) loadAllNumberInboxes(); }, 6000); }
-  if (name === 'admin') loadAdminDashboard();
+  if (name === 'admin') loadAdminDashboard();\n  if (name === 'store') loadStorefront();
   if (name === 'announcements') loadAnnouncements();
   if (name === 'developer-api') { loadDeveloperAccess(); loadDeveloperAnalytics(); }
   if (name === 'security') loadSecurityCentre();
@@ -1698,6 +1703,95 @@ async function loadAdminAnalytics() {
     const updated = document.querySelector('#analytics-updated');
     if (updated) updated.textContent = 'Analytics temporarily unavailable. Try refreshing.';
   }
+}
+async function storeRequest(action, payload = {}) {
+  const {data,error} = await supabase.functions.invoke('store-api',{body:{action,...payload}});
+  if (error) {
+    let message = error.message || 'Store request failed.';
+    try { const body = await error.context?.clone?.().json(); if (body?.error) message = body.error; } catch {}
+    throw new Error(message);
+  }
+  if (data?.error) throw new Error(data.error);
+  return data;
+}
+let storeCatalogCache = {categories:[],products:[]};
+let selectedStoreCategory = '';
+let selectedAdminProduct = '';
+async function loadStorefront() {
+  const list = document.querySelector('#store-product-list');
+  if (!list) return;
+  list.innerHTML = '<div class="loading">Loading products…</div>';
+  try {
+    storeCatalogCache = await storeRequest('catalog');
+    renderStoreCategories();
+    renderStoreProducts();
+  } catch (error) {
+    list.innerHTML = '<div class="empty-state">'+escapeHTML(error.message || 'Unable to load the store.')+'</div>';
+  }
+}
+function renderStoreCategories() {
+  const node = document.querySelector('#store-category-list');
+  if (!node) return;
+  const roots = storeCatalogCache.categories.filter(c=>!c.parent_id);
+  const children = storeCatalogCache.categories.filter(c=>c.parent_id);
+  const categories = roots.flatMap(root=>[root,...children.filter(child=>child.parent_id===root.id)]);
+  node.innerHTML = '<button type="button" class="store-category-chip '+(!selectedStoreCategory?'active':'')+'" data-store-category="">All</button>' +
+    categories.map(c=>'<button type="button" class="store-category-chip '+(selectedStoreCategory===c.id?'active':'')+'" data-store-category="'+escapeHTML(c.id)+'">'+escapeHTML(c.name)+'</button>').join('');
+  node.querySelectorAll('[data-store-category]').forEach(button=>button.addEventListener('click',()=>{selectedStoreCategory=button.dataset.storeCategory;renderStoreCategories();renderStoreProducts();}));
+}
+function renderStoreProducts() {
+  const node=document.querySelector('#store-product-list'); if(!node)return;
+  const products=storeCatalogCache.products.filter(p=>!selectedStoreCategory||p.category_id===selectedStoreCategory);
+  const category=storeCatalogCache.categories.find(c=>c.id===selectedStoreCategory);
+  const title=document.querySelector('#store-category-title'); if(title)title.textContent=category?.name||'All products';
+  node.innerHTML=products.length?products.map(p=>{
+    const available=Number(p.available_stock||0)>0 && p.stock_state!=='out_of_stock';
+    return '<article class="store-product-card">'+(p.image_url?'<img src="'+escapeHTML(p.image_url)+'" alt="" loading="lazy">':'<div class="store-product-placeholder">MR</div>')+
+    '<div class="store-product-copy"><small>'+escapeHTML(storeCatalogCache.categories.find(c=>c.id===p.category_id)?.name||'Digital service')+'</small><h3>'+escapeHTML(p.name)+'</h3><p>'+escapeHTML(p.description||'')+'</p><strong>₦'+Number(p.price_ngn||0).toLocaleString('en-NG',{minimumFractionDigits:2,maximumFractionDigits:2})+'</strong><span class="store-stock '+(available?'in-stock':'out-stock')+'">'+(available?'Available':'Out of stock')+'</span></div></article>';
+  }).join(''):'<div class="empty-state">No products in this category yet. Please check back soon.</div>';
+}
+async function loadAdminStoreProducts() {
+  const list=document.querySelector('#admin-store-products'); if(!list)return;
+  list.innerHTML='<div class="loading">Loading store products…</div>';
+  try {
+    const rows=await storeRequest('adminListProducts');
+    list.innerHTML=rows.length?rows.map(p=>'<article class="admin-store-product"><div><strong>'+escapeHTML(p.name)+'</strong><small>'+escapeHTML(p.store_categories?.name||'Category')+' · ₦'+Number(p.price_ngn||0).toLocaleString('en-NG')+' · '+(p.active?'Published':'Hidden')+'</small></div><button type="button" data-edit-store-product="'+escapeHTML(p.id)+'">Edit / Stock</button></article>').join(''):'<div class="empty-state">No products yet. Add your first product above.</div>';
+    list.querySelectorAll('[data-edit-store-product]').forEach(button=>button.addEventListener('click',()=>openAdminStoreProduct(rows.find(p=>p.id===button.dataset.editStoreProduct))));
+  } catch(error) { list.innerHTML='<div class="empty-state">'+escapeHTML(error.message)+'</div>'; }
+}
+async function loadStoreCategoriesForAdmin() {
+  const data=await storeRequest('catalog');
+  const select=document.querySelector('#admin-store-category');
+  if(select)select.innerHTML=data.categories.map(c=>'<option value="'+escapeHTML(c.id)+'">'+escapeHTML(c.parent_id?'Social / '+c.name:c.name)+'</option>').join('');
+}
+function openAdminStoreProduct(product=null) {
+  const form=document.querySelector('#admin-store-product-form'); if(!form)return;
+  selectedAdminProduct=product?.id||'';
+  form.querySelector('[name="name"]').value=product?.name||'';
+  form.querySelector('[name="description"]').value=product?.description||'';
+  form.querySelector('[name="price_ngn"]').value=product?.price_ngn??'';
+  form.querySelector('[name="image_url"]').value=product?.image_url||'';
+  form.querySelector('[name="fulfillment_type"]').value=product?.fulfillment_type||'manual';
+  form.querySelector('[name="active"]').checked=product?.active??true;
+  const category=form.querySelector('[name="category_id"]'); if(category&&product?.category_id)category.value=product.category_id;
+  document.querySelector('#admin-store-product-title').textContent=product?'Edit product':'Add product';
+  document.querySelector('#admin-store-product-id').textContent=product?.id||'New product';
+  document.querySelector('#admin-store-stock-panel').hidden=!product;
+  if(product)loadAdminStock(product.id);
+}
+async function loadAdminStock(productId) {
+  const list=document.querySelector('#admin-store-stock-list'); if(!list)return;
+  list.innerHTML='<div class="loading">Loading individual stock units…</div>';
+  try {
+    const rows=await storeRequest('adminListStock',{product_id:productId});
+    list.innerHTML=rows.length?rows.map(item=>'<article class="admin-stock-row"><div><strong>'+escapeHTML(item.unit_label)+'</strong><small>'+escapeHTML(item.id)+' · '+escapeHTML(item.status)+'</small></div>'+(item.status==='available'?'<button type="button" data-remove-stock="'+escapeHTML(item.id)+'">Remove this unit</button>':item.status==='removed'?'<button type="button" data-restore-stock="'+escapeHTML(item.id)+'">Restore</button>':'<span>Not removable</span>')+'</article>').join(''):'<div class="empty-state">No stock units recorded for this product.</div>';
+    list.querySelectorAll('[data-remove-stock]').forEach(button=>button.addEventListener('click',async()=>{const item=rows.find(x=>x.id===button.dataset.removeStock);if(!confirm('Remove only stock unit “'+item.unit_label+'”? The product and old orders will remain.'))return;button.disabled=true;try{await storeRequest('removeStock',{product_id:productId,inventory_item_id:item.id});await loadAdminStock(productId);}catch(e){alert(e.message);button.disabled=false;}}));
+    list.querySelectorAll('[data-restore-stock]').forEach(button=>button.addEventListener('click',async()=>{button.disabled=true;try{await storeRequest('restoreStock',{product_id:productId,inventory_item_id:button.dataset.restoreStock});await loadAdminStock(productId);}catch(e){alert(e.message);button.disabled=false;}}));
+  } catch(error) { list.innerHTML='<div class="empty-state">'+escapeHTML(error.message)+'</div>'; }
+}
+async function loadAdminStore() {
+  await loadStoreCategoriesForAdmin();
+  await loadAdminStoreProducts();
 }
 async function loadAdminDashboard() {
   try {
@@ -2204,3 +2298,28 @@ if (isTelegramWebApp) {
     }
   });
 }
+\n
+// MRLEO DIGITAL store controls
+document.querySelector('#store-refresh')?.addEventListener('click',loadStorefront);
+document.querySelector('#admin-store-add')?.addEventListener('click',()=>openAdminStoreProduct());
+document.querySelector('#admin-store-product-form')?.addEventListener('submit',async event=>{
+  event.preventDefault(); const form=event.currentTarget; const button=form.querySelector('[type="submit"]'); button.disabled=true;
+  const data=new FormData(form);
+  try {
+    await storeRequest('saveProduct',{id:selectedAdminProduct||undefined,name:data.get('name'),category_id:data.get('category_id'),description:data.get('description'),price_ngn:Number(data.get('price_ngn')),image_url:data.get('image_url'),fulfillment_type:data.get('fulfillment_type'),active:form.querySelector('[name="active"]').checked});
+    alert('Product saved.'); await loadAdminStoreProducts();
+  } catch(error) { alert(error.message||'Unable to save product.'); } finally {button.disabled=false;}
+});
+document.querySelector('#admin-store-stock-form')?.addEventListener('submit',async event=>{
+  event.preventDefault(); const productId=selectedAdminProduct; if(!productId)return;
+  const input=event.currentTarget.querySelector('[name="units"]');
+  const units=input.value.split(/\\r?\\n/).map(v=>v.trim()).filter(Boolean);
+  if(!units.length){alert('Enter one unique stock label per line.');return;}
+  try {const result=await storeRequest('addStock',{product_id:productId,units});alert(result.added+' stock unit(s) added.');input.value='';await loadAdminStock(productId);await loadAdminStoreProducts();}
+  catch(error){alert(error.message||'Unable to add stock.');}
+});
+document.querySelector('#admin-store-out')?.addEventListener('click',async()=>{
+  if(!selectedAdminProduct)return;
+  if(!confirm('Mark this product out of stock? The listing will stay visible.'))return;
+  try{await storeRequest('setStockState',{product_id:selectedAdminProduct,stock_state:'out_of_stock'});await loadAdminStock(selectedAdminProduct);alert('Product marked out of stock.');}catch(e){alert(e.message);}
+});

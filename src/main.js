@@ -2345,7 +2345,7 @@ document.addEventListener('submit',async event=>{
   if(event.target.matches('#admin-store-stock-form')){
     event.preventDefault();const productId=selectedAdminProduct;if(!productId)return;
     const input=event.target.querySelector('[name="units"]');
-    const units=input.value.split(/\\r?\\n/).map(v=>v.trim()).filter(Boolean);
+    const units=input.value.split(/\r?\n/).map(v=>v.trim()).filter(Boolean);
     if(!units.length){alert('Enter one unique stock label per line.');return;}
     try{const result=await storeRequest('addStock',{product_id:productId,units});alert(result.added+' stock unit(s) added.');input.value='';await loadAdminStock(productId);await loadAdminStoreProducts();}
     catch(error){alert(error.message||'Unable to add stock.');}

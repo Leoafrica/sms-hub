@@ -54,7 +54,7 @@ document.querySelector('#app').innerHTML = `
   </nav><div id="menu-backdrop" class="menu-backdrop"></div>
   <nav class="mobile-bottom-nav" aria-label="Primary navigation">
     <button type="button" data-mobile-go="store" class="is-active"><span class="mobile-nav-icon">▣</span><small>Store</small></button>
-    <button type="button" data-mobile-go="wallet" aria-label="Withdraw"><span class="mobile-nav-icon mobile-nav-wallet-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="15" rx="2.5"/><path d="M3 9h18M16 14h.01M7 6V4.8A1.8 1.8 0 0 1 8.8 3H19"/></svg></span><small>Withdraw</small></button>
+    <button type="button" data-mobile-go="wallet" aria-label="Withdraw"><span class="mobile-nav-icon mobile-nav-wallet-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="15" rx="2.5"/><path d="M3 9h18M16 14h.01M7 6V4.8A1.8 1.8 0 0 1 8.8 3H19"/></svg></span><small>Wallet</small></button>
     <button type="button" data-mobile-go="more"><span class="mobile-nav-icon">☰</span><small>More</small></button>
   </nav>
   <main>
@@ -218,7 +218,7 @@ x-api-key: YOUR_MRLEO_API_KEY</code></pre>
     <div class="screen" id="screen-withdrawals" data-screen="withdrawals" hidden>
     <section class="wallet-hero-panel">
       <div class="wallet-page-heading">
-        <div><p class="eyebrow">MRLEO DIGITAL · PAYOUTS</p><h1>Withdrawals</h1><p>Your balance, payout method and withdrawal requests — every request is reviewed before payment.</p></div>
+        <div><p class="eyebrow">MRLEO DIGITAL · WALLET</p><h1>Your Wallet</h1><p>Manage your balance, add money securely and review your withdrawal requests.</p></div>
         <button class="refresh" id="refresh-wallet" type="button" aria-label="Refresh wallet">↻</button>
       </div>
       <div class="wallet-capital-card">

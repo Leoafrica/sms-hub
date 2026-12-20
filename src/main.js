@@ -2325,7 +2325,7 @@ if (isTelegramWebApp) {
     }
   });
 }
-\n
+
 // MRLEO DIGITAL store controls use delegation because the dashboard is rendered after login.
 document.addEventListener('click',async event=>{
   const refresh=event.target.closest('#store-refresh');

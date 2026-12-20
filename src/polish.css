@@ -669,8 +669,6 @@ table{max-width:100%}
 
 /* Retire the legacy number-reward and payout interface during marketplace migration. */
 .mobile-bottom-nav [data-mobile-go="radar"],
-.mobile-bottom-nav [data-mobile-go="wallet"],
-#screen-withdrawals,
 #withdrawal-admin-panel,
 #admin-analytics-panel,
 .admin-hero .admin-metrics,
@@ -683,9 +681,11 @@ table{max-width:100%}
 #screen-numbers,
 #screen-top-users,
 #screen-developer-api,
-#screen-withdrawals,
-.mobile-bottom-nav [data-mobile-go="radar"],
-.mobile-bottom-nav [data-mobile-go="wallet"] { display:none !important; }
+.mobile-bottom-nav [data-mobile-go="radar"] { display:none !important; }
+
+/* Keep the customer wallet accessible during the Social Store transition. */
+#screen-withdrawals { display:block; }
+.mobile-bottom-nav [data-mobile-go="wallet"] { display:flex !important; }
 #screen-store { display:block; }
 
 

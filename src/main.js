@@ -1831,7 +1831,8 @@ async function loadAdminDashboard() {
     renderAdminWithdrawals(rows);
     document.querySelector('#admin-analytics-panel').hidden = false;
     document.querySelector('#admin-users-panel').hidden = false;
-    await loadAdminAnalytics();\n    await loadAdminStore();
+    await loadAdminAnalytics();
+    await loadAdminStore();
   } catch {
     document.querySelector('#admin-menu-link').hidden = true;
     document.querySelector('#announcement-admin').hidden = true;

@@ -1587,10 +1587,10 @@ const screenRoutes = {
 };
 const screenFromPath = pathname => {
   const path = pathname.replace(/\/+$/, '') || '/';
-  return Object.keys(screenRoutes).find(screen => screenRoutes[screen] === path) || 'home';
+  const matched = Object.keys(screenRoutes).find(screen => screenRoutes[screen] === path);\n  return !matched || matched === 'home' ? 'store' : matched;
 };
 function showScreen(name, { updateUrl = true } = {}) {
-  if (name === 'get-number') name = 'home';
+  if (name === 'get-number') name = 'store';
   const currentScreen = document.querySelector('[data-screen].active')?.dataset.screen || screenFromPath(window.location.pathname);
   if (updateUrl) {
     const nextPath = screenRoutes[name] || '/';
@@ -1983,7 +1983,7 @@ async function initializeDashboard(user = null) {
     const backButton = event.target.closest('[data-screen-back]');
     if (!backButton) return;
     if (screenNavigationStack.length) window.history.back();
-    else showScreen('home');
+    else showScreen('store');
   });
   document.querySelector('#menu-toggle').addEventListener('click', openMenu);
   document.querySelector('#menu-close').addEventListener('click', closeMenu);
@@ -2125,7 +2125,7 @@ async function initializeDashboard(user = null) {
     || localStorage.getItem('mrleo-last-screen');
   const hasSavedScreen = savedScreen && savedScreen !== 'admin' && document.querySelector(`[data-screen="${savedScreen}"]`);
   const routeScreen = screenFromPath(window.location.pathname);
-  const initialScreen = hasSavedScreen ? savedScreen : routeScreen;
+  const restoredScreen = hasSavedScreen ? savedScreen : routeScreen;\n  const initialScreen = restoredScreen === 'home' ? 'store' : restoredScreen;
   showScreen(initialScreen, { updateUrl: false });
   window.history.replaceState({ mrleoScreen: initialScreen }, '', screenRoutes[initialScreen] || '/');
   // Preload available services on every fresh dashboard entry, even when the

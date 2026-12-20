@@ -1587,7 +1587,8 @@ const screenRoutes = {
 };
 const screenFromPath = pathname => {
   const path = pathname.replace(/\/+$/, '') || '/';
-  const matched = Object.keys(screenRoutes).find(screen => screenRoutes[screen] === path);\n  return !matched || matched === 'home' ? 'store' : matched;
+  const matched = Object.keys(screenRoutes).find(screen => screenRoutes[screen] === path);
+  return !matched || matched === 'home' ? 'store' : matched;
 };
 function showScreen(name, { updateUrl = true } = {}) {
   if (name === 'get-number') name = 'store';

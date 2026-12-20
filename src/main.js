@@ -231,6 +231,14 @@ x-api-key: YOUR_MRLEO_API_KEY</code></pre>
           <article><small>MIN. PAYOUT</small><strong id="wallet-minimum-payout">Loading…</strong></article>
         </div>
       </div>
+      <div class="wallet-add-funds-card">
+        <div><p class="eyebrow">WALLET FUNDING</p><strong>Add money to your wallet</strong><small>Pay securely with Flutterwave. Minimum deposit ₦500.</small></div>
+        <form id="wallet-deposit-form" class="wallet-deposit-form">
+          <label for="wallet-deposit-amount">Amount (NGN)</label>
+          <div class="wallet-deposit-input-row"><span>₦</span><input id="wallet-deposit-amount" type="number" min="500" max="5000000" step="1" inputmode="numeric" placeholder="5000" required><button class="primary-action" id="wallet-add-money" type="submit">Add Money <span>→</span></button></div>
+          <p id="wallet-deposit-message" class="form-message" role="status" aria-live="polite"></p>
+        </form>
+      </div>
       <div class="wallet-payout-card">
         <span class="wallet-payout-icon">▣</span>
         <div><small>PAYOUT METHOD</small><strong>Binance ID</strong><p id="wallet-payout-address">Save your Binance ID in withdrawal settings.</p></div>
@@ -346,6 +354,63 @@ async function loadWallet() {
   } catch {
     balanceElement.textContent = 'Unavailable';
   }
+}
+
+
+async function startWalletDeposit(event) {
+  event?.preventDefault();
+  const amount = Number(document.querySelector('#wallet-deposit-amount')?.value);
+  const button = document.querySelector('#wallet-add-money');
+  const message = document.querySelector('#wallet-deposit-message');
+  if (!Number.isSafeInteger(amount) || amount < 500 || amount > 5000000) {
+    if (message) message.textContent = 'Enter an amount from ₦500 to ₦5,000,000.';
+    return;
+  }
+  if (button) { button.disabled = true; button.textContent = 'Opening checkout…'; }
+  if (message) message.textContent = 'Preparing your secure payment…';
+  try {
+    const {data,error} = await supabase.functions.invoke('wallet-payments', {body:{action:'start',amount_ngn:amount}});
+    if (error) {
+      let detail = error.message || 'Unable to start payment.';
+      try { const body = await error.context?.clone?.().json(); if (body?.error) detail = body.error; } catch {}
+      throw new Error(detail);
+    }
+    if (!data?.checkout_url) throw new Error(data?.error || 'Payment checkout was not returned.');
+    window.location.assign(data.checkout_url);
+  } catch (error) {
+    if (message) message.textContent = error.message || 'Payment could not be started. Please try again.';
+    if (button) { button.disabled = false; button.innerHTML = 'Add Money <span>→</span>'; }
+  }
+}
+
+async function handleWalletPaymentReturn() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('wallet_payment') !== 'return') return;
+  const txRef = params.get('tx_ref') || '';
+  const transactionId = params.get('transaction_id') || '';
+  const paymentStatus = (params.get('status') || '').toLowerCase();
+  const message = document.querySelector('#wallet-deposit-message');
+  if (paymentStatus === 'successful' && txRef && transactionId) {
+    if (message) message.textContent = 'Payment received. Verifying with Flutterwave…';
+    try {
+      const {data,error} = await supabase.functions.invoke('wallet-payments', {body:{action:'verify',tx_ref:txRef,transaction_id:transactionId}});
+      if (error) {
+        let detail = error.message || 'Payment verification failed.';
+        try { const body = await error.context?.clone?.().json(); if (body?.error) detail = body.error; } catch {}
+        throw new Error(detail);
+      }
+      if (!data?.verified) throw new Error(data?.error || 'Payment has not been verified.');
+      if (message) message.textContent = 'Payment successful. Your wallet has been credited.';
+      await loadWallet();
+    } catch (error) {
+      if (message) message.textContent = error.message || 'We could not verify the payment yet. Contact support before paying again.';
+    }
+  } else if (message) {
+    message.textContent = 'Payment was not completed. Your wallet has not been credited.';
+  }
+  for (const key of ['wallet_payment','status','tx_ref','transaction_id','flw_ref']) params.delete(key);
+  const query = params.toString();
+  window.history.replaceState({}, '', window.location.pathname + (query ? '?' + query : '') + window.location.hash);
 }
 
 
@@ -1891,6 +1956,7 @@ async function loadTopUsers() {
 }
 
 async function initializeDashboard(user = null) {
+  await handleWalletPaymentReturn();
   // Recover the authenticated Supabase user if the caller did not pass it through.
   if (!user && !isTelegramWebApp) {
     try {
@@ -1959,6 +2025,7 @@ async function initializeDashboard(user = null) {
   document.querySelector('#settings-language').addEventListener('change',event=>{localStorage.setItem('mrleo-language',event.target.value);applyLanguage();});
   document.querySelector('#settings-account-link').addEventListener('click',()=>showScreen('profile'));
   document.querySelector('#refresh-wallet').addEventListener('click', loadWallet);
+  document.querySelector('#wallet-deposit-form')?.addEventListener('submit', startWalletDeposit);
   document.querySelector('#refresh-ranges').addEventListener('click', loadRanges);
   document.querySelector('#available-search')?.addEventListener('input', () => { const query = document.querySelector('#available-search').value; const countrySearch = document.querySelector('#country-search'); if (countrySearch) countrySearch.value = query; applyAvailableServiceFilters(); });
   document.querySelector('#available-sort')?.addEventListener('change', () => { applyAvailableCountrySearch(); applyCountrySearch(); });

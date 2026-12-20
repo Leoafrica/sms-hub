@@ -2322,27 +2322,32 @@ if (isTelegramWebApp) {
   });
 }
 \n
-// MRLEO DIGITAL store controls
-document.querySelector('#store-refresh')?.addEventListener('click',loadStorefront);
-document.querySelector('#admin-store-add')?.addEventListener('click',()=>openAdminStoreProduct());
-document.querySelector('#admin-store-product-form')?.addEventListener('submit',async event=>{
-  event.preventDefault(); const form=event.currentTarget; const button=form.querySelector('[type="submit"]'); button.disabled=true;
-  const data=new FormData(form);
-  try {
-    await storeRequest('saveProduct',{id:selectedAdminProduct||undefined,name:data.get('name'),category_id:data.get('category_id'),description:data.get('description'),price_ngn:Number(data.get('price_ngn')),image_url:data.get('image_url'),fulfillment_type:data.get('fulfillment_type'),active:form.querySelector('[name="active"]').checked});
-    alert('Product saved.'); await loadAdminStoreProducts();
-  } catch(error) { alert(error.message||'Unable to save product.'); } finally {button.disabled=false;}
+// MRLEO DIGITAL store controls use delegation because the dashboard is rendered after login.
+document.addEventListener('click',async event=>{
+  const refresh=event.target.closest('#store-refresh');
+  if(refresh){loadStorefront();return;}
+  const add=event.target.closest('#admin-store-add');
+  if(add){openAdminStoreProduct();return;}
+  const out=event.target.closest('#admin-store-out');
+  if(out){
+    if(!selectedAdminProduct)return;
+    if(!confirm('Mark this product out of stock? The listing will stay visible.'))return;
+    try{await storeRequest('setStockState',{product_id:selectedAdminProduct,stock_state:'out_of_stock'});await loadAdminStock(selectedAdminProduct);alert('Product marked out of stock.');}catch(e){alert(e.message);}
+  }
 });
-document.querySelector('#admin-store-stock-form')?.addEventListener('submit',async event=>{
-  event.preventDefault(); const productId=selectedAdminProduct; if(!productId)return;
-  const input=event.currentTarget.querySelector('[name="units"]');
-  const units=input.value.split(/\\r?\\n/).map(v=>v.trim()).filter(Boolean);
-  if(!units.length){alert('Enter one unique stock label per line.');return;}
-  try {const result=await storeRequest('addStock',{product_id:productId,units});alert(result.added+' stock unit(s) added.');input.value='';await loadAdminStock(productId);await loadAdminStoreProducts();}
-  catch(error){alert(error.message||'Unable to add stock.');}
-});
-document.querySelector('#admin-store-out')?.addEventListener('click',async()=>{
-  if(!selectedAdminProduct)return;
-  if(!confirm('Mark this product out of stock? The listing will stay visible.'))return;
-  try{await storeRequest('setStockState',{product_id:selectedAdminProduct,stock_state:'out_of_stock'});await loadAdminStock(selectedAdminProduct);alert('Product marked out of stock.');}catch(e){alert(e.message);}
+document.addEventListener('submit',async event=>{
+  if(event.target.matches('#admin-store-product-form')){
+    event.preventDefault();const form=event.target;const button=form.querySelector('[type="submit"]');button.disabled=true;
+    const data=new FormData(form);
+    try{await storeRequest('saveProduct',{id:selectedAdminProduct||undefined,name:data.get('name'),category_id:data.get('category_id'),description:data.get('description'),price_ngn:Number(data.get('price_ngn')),image_url:data.get('image_url'),fulfillment_type:data.get('fulfillment_type'),active:form.querySelector('[name="active"]').checked});alert('Product saved.');await loadAdminStoreProducts();}
+    catch(error){alert(error.message||'Unable to save product.');}finally{button.disabled=false;}
+  }
+  if(event.target.matches('#admin-store-stock-form')){
+    event.preventDefault();const productId=selectedAdminProduct;if(!productId)return;
+    const input=event.target.querySelector('[name="units"]');
+    const units=input.value.split(/\\r?\\n/).map(v=>v.trim()).filter(Boolean);
+    if(!units.length){alert('Enter one unique stock label per line.');return;}
+    try{const result=await storeRequest('addStock',{product_id:productId,units});alert(result.added+' stock unit(s) added.');input.value='';await loadAdminStock(productId);await loadAdminStoreProducts();}
+    catch(error){alert(error.message||'Unable to add stock.');}
+  }
 });

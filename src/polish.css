@@ -1174,3 +1174,46 @@ a,.screen a,.screen .link{color:var(--mr-blue)!important}
  #screen-withdrawals .wallet-summary-grid strong{font-size:15px}
  #screen-withdrawals .wallet-payout-card,#screen-withdrawals .wallet-security-note{align-items:flex-start;padding:13px}
 }
+
+
+/* Final cross-screen consistency and navigation polish */
+#side-menu .menu-heading{
+  display:flex!important;align-items:center;justify-content:space-between;
+  margin:17px 4px 7px;padding:0 8px;color:#9bbbd3!important
+}
+#side-menu .menu-heading strong{color:#9bbbd3!important;font-size:9px;font-weight:900;letter-spacing:.14em}
+#side-menu .menu-heading button{display:grid;place-items:center;width:30px;height:30px;border:1px solid #294761;border-radius:9px;background:#102d4d;color:#eaf6ff;font-size:20px}
+#side-menu .menu-link{min-height:46px;margin:3px 0;padding:10px 12px;border:1px solid transparent;font-size:13px}
+#side-menu .menu-link[data-go="home"]:before{content:"⌂"}
+#side-menu .menu-link[data-go="radar"]:before{content:"◉"}
+#side-menu .menu-link[data-go="withdrawals"]:before{content:"↗"}
+#side-menu .menu-link.active{border-color:rgba(56,189,248,.25)!important;background:linear-gradient(100deg,#12395a,#10466b)!important;color:#fff!important}
+#side-menu .menu-link:focus-visible{outline:3px solid rgba(56,189,248,.5)!important;outline-offset:2px}
+.mobile-bottom-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.mobile-bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:7px 3px}
+.mobile-bottom-nav button small{font-size:10px;font-weight:800;white-space:nowrap}
+.mobile-bottom-nav button.is-active{box-shadow:inset 0 0 0 1px rgba(22,139,208,.12)}
+#screen-withdrawals .wallet-request-panel,#screen-withdrawals>.panel{border-top:3px solid #38bdf8!important}
+#screen-withdrawals .wallet-request-panel .section-heading h2{color:#102b49!important}
+#screen-withdrawals .wallet-payout-card,#screen-withdrawals .wallet-security-note{backdrop-filter:blur(8px)}
+#screen-withdrawals .withdrawal-form button{transition:transform .16s ease,filter .16s ease}
+#screen-withdrawals .withdrawal-form button:active{transform:scale(.985)}
+#screen-home .get-number-entry-panel .section-heading h2,
+#screen-home .get-number-inbox-panel .section-heading h2,
+#screen-radar .radar-panel h3,
+#screen-developer-api .section-heading h2{letter-spacing:-.035em}
+#screen-home .get-number-entry-panel,#screen-home .get-number-inbox-panel,
+#screen-radar .radar-panel,#screen-developer-api .developer-docs{overflow:hidden}
+.topbar-notification-button{transition:background .18s ease,border-color .18s ease}
+.topbar-notification-button:hover{border-color:#38bdf8!important;background:#12395a!important}
+.menu-footer-links{row-gap:9px}
+@media(max-width:700px){
+ #side-menu{width:min(86vw,340px)}
+ #side-menu .menu-heading{margin-top:14px}
+ .mobile-bottom-nav{left:9px!important;right:9px!important}
+ .mobile-bottom-nav button small{font-size:9px}
+}
+@media(max-width:360px){
+ .mobile-bottom-nav button small{font-size:8px}
+ .mobile-bottom-nav button{padding-inline:1px}
+}

@@ -749,3 +749,69 @@ table{max-width:100%}
   .screen-back-row{margin-bottom:14px}
   .screen-back-button{min-height:40px;padding-right:13px;font-size:12px}
 }
+
+
+/* MRLEO DIGITAL — plain white and black visual theme */
+:root{
+  color-scheme:light!important;
+  --mrleo-navy:#000!important;--mrleo-navy-2:#000!important;
+  --mrleo-blue:#000!important;--mrleo-sky:#000!important;
+  --mrleo-ice:#fff!important;--mrleo-ink:#000!important;
+  --mrleo-muted:#333!important;--mrleo-border:#d8d8d8!important;
+}
+html,body,#app,.screen,main{background:#fff!important;color:#000!important}
+body,.screen p,.screen span,.screen small,.screen label,.screen h1,.screen h2,.screen h3,.screen h4,.screen strong,.screen b,.screen a,
+.topbar,.side-menu,.menu-brand,.menu-heading,.menu-link,.menu-footer,
+.panel,.card,.stat-card,.number-stat-card,.service-card,.home-number-entry,
+.home-order-history,.available-directory-panel,.profile-section,.developer-docs,
+.developer-request-panel,.home-activity-card,.home-quick-card,.radar-analytics-card,
+.get-number-entry-panel,.get-number-inbox-panel,.available-number-hero,.radar-hero,.developer-hero{
+  background:#fff!important;color:#000!important;
+}
+.topbar,.side-menu,.panel,.card,.stat-card,.number-stat-card,.service-card,
+.home-number-entry,.home-order-history,.available-directory-panel,.profile-section,
+.developer-docs,.developer-request-panel,.home-activity-card,.home-quick-card,
+.radar-analytics-card,.get-number-entry-panel,.get-number-inbox-panel,
+.available-number-hero,.radar-hero,.developer-hero{
+  border-color:#d8d8d8!important;box-shadow:none!important;
+}
+.topbar,.side-menu,.mobile-bottom-nav{background:#fff!important;border-color:#d8d8d8!important}
+.menu-link,.menu-link:hover,.menu-link.active,.menu-footer-links a,.menu-footer-support,
+#topbar-actions .profile-open,#topbar-actions .profile-top-details small,
+#topbar-actions .topbar-signout{background:#fff!important;color:#000!important;border-color:#d8d8d8!important}
+.home-number-hero,#screen-get-number .get-number-entry-panel{
+  background:#fff!important;color:#000!important;border:1px solid #d8d8d8!important;
+  box-shadow:none!important;
+}
+.home-number-hero *,.get-number-entry-panel *{color:#000!important}
+button,.screen button,.screen input,.screen select,.screen textarea,
+.home-range-chip,.home-range-options button,.service-card,.screen-back-button,
+.available-back-button,.mobile-bottom-nav button,.primary-action,.get-number-submit{
+  background:#fff!important;color:#000!important;border:1px solid #cfcfcf!important;
+  box-shadow:none!important;
+}
+button:hover,button:focus-visible,.home-range-chip:hover,.home-range-chip:focus-visible,
+.home-range-chip.active,.home-range-options .active,.mobile-bottom-nav button.is-active,
+.menu-link.active{
+  background:#fff!important;color:#000!important;border-color:#000!important;
+  outline-color:#000!important;
+}
+input::placeholder,textarea::placeholder{color:#555!important;opacity:1}
+a,.screen a,.screen .link{color:#000!important}
+.badge,.pill,.status-badge,.provider-range-source{background:#fff!important;color:#000!important;border:1px solid #d0d0d0!important}
+#screen-get-number .get-number-entry-panel .selected-range-preview,
+#screen-get-number .get-number-entry-panel .home-range-options button,
+#screen-get-number .get-number-entry-panel .home-range-options [data-home-range]{
+  background:#fff!important;color:#000!important;border-color:#ccc!important;
+}
+#screen-get-number .get-number-entry-panel #get-number-range{background:#fff!important;color:#000!important;border-color:#999!important}
+#screen-get-number .get-number-entry-panel .get-number-submit{background:#fff!important;color:#000!important;border:1px solid #000!important}
+#screen-get-number .get-number-entry-panel #get-number-status{color:#000!important}
+.mobile-bottom-nav{background:#fff!important;border:1px solid #d8d8d8!important}
+.mobile-bottom-nav button,.mobile-bottom-nav button.is-active,
+.mobile-bottom-nav button.is-active .mobile-nav-icon{background:#fff!important;color:#000!important}
+.dark-theme,.dark-theme body,.dark-theme #app,.dark-theme .screen,
+.dark-theme .topbar,.dark-theme .side-menu,.dark-theme .panel,.dark-theme .card,
+.dark-theme .service-card,.dark-theme .mobile-bottom-nav{background:#fff!important;color:#000!important}
+.dark-theme *{color:#000!important}
+.dark-theme button,.dark-theme input,.dark-theme select,.dark-theme textarea{background:#fff!important;color:#000!important;border-color:#ccc!important}

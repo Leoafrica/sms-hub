@@ -656,3 +656,96 @@ table{max-width:100%}
   .mobile-bottom-nav small{font-size:7px}
   .service-grid{gap:6px}
 }
+
+
+/* Unified back navigation — secondary screens and nested number-selection steps. */
+.screen-back-row{
+  display:flex;
+  align-items:center;
+  min-height:42px;
+  margin:0 0 18px;
+  padding:0;
+}
+.screen-back-button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  min-height:42px;
+  padding:0 15px 0 11px;
+  border:1px solid #c9dfef;
+  border-radius:13px;
+  background:linear-gradient(180deg,#fff 0%,#f0f8fe 100%);
+  color:#145b88;
+  font-family:inherit;
+  font-size:13px;
+  font-weight:700;
+  line-height:1;
+  letter-spacing:.005em;
+  box-shadow:0 3px 10px rgba(7,48,82,.055);
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  transition:background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+.screen-back-button .back-button-icon{
+  display:grid;
+  width:23px;
+  height:23px;
+  place-items:center;
+  border-radius:8px;
+  background:#e3f3fd;
+  color:#087fc3;
+}
+.screen-back-button .back-button-icon svg{
+  display:block;
+  width:15px;
+  height:15px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:2;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.screen-back-button:hover{
+  border-color:#8fc7e8;
+  background:#eaf6fe;
+  color:#074b78;
+  box-shadow:0 5px 14px rgba(7,75,120,.1);
+}
+.screen-back-button:active{transform:translateY(1px);box-shadow:0 2px 6px rgba(7,48,82,.06)}
+.screen-back-button:focus-visible{outline:3px solid rgba(56,189,248,.55);outline-offset:3px}
+.available-back-button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:40px;
+  padding:0 14px;
+  border:1px solid #c9dfef;
+  border-radius:12px;
+  background:#f3f9fe;
+  color:#145b88;
+  font-family:inherit;
+  font-size:12px;
+  font-weight:700;
+  line-height:1.2;
+  box-shadow:0 2px 8px rgba(7,48,82,.045);
+  transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+.available-back-button:hover{background:#e6f4fd;border-color:#91c8e8}
+.available-back-button:active{transform:translateY(1px)}
+.dark-theme .screen-back-button,.dark-theme .available-back-button{
+  border-color:#315875;
+  background:linear-gradient(180deg,#173650,#102a42);
+  color:#d5efff;
+  box-shadow:0 3px 10px rgba(0,0,0,.16);
+}
+.dark-theme .screen-back-button .back-button-icon{background:#214b69;color:#8bd5ff}
+.dark-theme .screen-back-button:hover,.dark-theme .available-back-button:hover{
+  border-color:#4b86ac;
+  background:#1b4564;
+}
+@media(max-width:600px){
+  .screen-back-row{margin-bottom:14px}
+  .screen-back-button{min-height:40px;padding-right:13px;font-size:12px}
+}

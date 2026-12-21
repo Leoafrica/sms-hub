@@ -622,13 +622,19 @@ function getFavouriteApps(){try{return JSON.parse(localStorage.getItem('mrleo-fa
 function renderServicePicker() {
   const picker = document.querySelector('#service-picker');
   const serviceCounts = new Map();
+  // Only show the customer-facing apps approved for the public catalogue.
+  // Provider ranges for other services remain untouched and are simply hidden.
+  const popularServiceOrder = [
+    'WhatsApp', 'Telegram', 'Facebook', 'Instagram', 'TikTok',
+    'Google', 'X', 'WeChat', 'imo', 'Netflix', 'LinkedIn', 'Discord'
+  ];
+  const allowedServices = new Set(popularServiceOrder.map(name => name.toLowerCase()));
   allRanges.forEach(item => {
     const raw = getServiceKey(item);
     const label = getServiceLabel(raw);
-    if (!label || /^(other|unknown|null|undefined)$/i.test(label)) return;
+    if (!label || !allowedServices.has(label.toLowerCase())) return;
     serviceCounts.set(label, (serviceCounts.get(label) || 0) + 1);
   });
-  const popularServiceOrder = ['WhatsApp', 'Telegram', 'Facebook', 'Instagram', 'TikTok', 'Google', 'X', 'WeChat', 'imo'];
   const services = [...serviceCounts.keys()].sort((a, b) => {
     const aIndex = popularServiceOrder.findIndex(name => name.toLowerCase() === a.toLowerCase());
     const bIndex = popularServiceOrder.findIndex(name => name.toLowerCase() === b.toLowerCase());

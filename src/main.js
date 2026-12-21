@@ -948,7 +948,7 @@ function showCountryRangesForService(countryKey) {
           ${getProviderRangeLabel(item) ? `<small class="provider-range-label">${escapeHTML(getProviderRangeLabel(item))}</small>` : ''}
           <small>${Number(item.hits || 0)} uses</small>
         </div>
-        <button class="select-number copy-range" type="button" data-range="${escapeHTML(item.range || '')}" data-provider="${escapeHTML(item.provider || 'zenex')}" data-service="${escapeHTML(getServiceLabel(selectedService))}">Select range</button>
+        <button class="select-number copy-range" type="button" data-range="${escapeHTML(item.range || '')}" data-provider="${escapeHTML(item.provider || 'zenex')}" data-service="${escapeHTML(getServiceLabel(selectedService))}">Get Number →</button>
       </article>`).join('') || '<div class="empty-state">No number ranges are currently available for this country.</div>'}`;
 }
 

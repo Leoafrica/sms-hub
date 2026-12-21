@@ -126,7 +126,7 @@ document.querySelector('#app').innerHTML = `
           <div id="radar-carrier-legend" class="radar-carrier-legend"></div>
         </article>
         <article class="radar-analytics-card radar-ranges-card">
-          <div class="radar-analytics-heading"><div><small>BUSIEST PREFIXES</small><h3>Top Hit Ranges</h3></div><span class="radar-period-pill">SELECTED WINDOW</span></div>
+          <div class="radar-analytics-heading"><div><small>BUSIEST PREFIXES</small><h3>Top Hit Ranges</h3></div><span class="radar-period-pill">LAST 24 HOURS</span></div>
           <div id="radar-top-ranges" class="radar-hit-ranges"><span class="radar-ranking-empty">Waiting for activity…</span></div>
         </article>
       </section>
@@ -1342,8 +1342,8 @@ async function loadFeed() {
       const carrier = String(item.carrier || item.network || item.operator || item.mobile_network || '').trim();
       if (carrier) carrierCounts.set(carrier, (carrierCounts.get(carrier) || 0) + 1);
     });
-    selectedFeed.forEach(item => {
-      const digits = String(item.number || '').replace(/\D/g, '');
+    dailyFeed.forEach(item => {
+      const digits = String(item.number || item.range || item.phone_range || '').replace(/\D/g, '');
       if (digits.length >= 7) {
         const prefix = digits.slice(0, 7);
         rangeCounts.set(prefix, (rangeCounts.get(prefix) || 0) + 1);
@@ -1387,7 +1387,7 @@ async function loadFeed() {
     }
     if (rangesList) {
       const entries = [...rangeCounts.entries()].sort((a,b) => b[1]-a[1]).slice(0,10);
-      rangesList.innerHTML = entries.length ? entries.map(([prefix,count]) => '<div class="radar-hit-range"><span class="radar-range-bullet"></span><strong>' + escapeHTML(prefix) + 'XXX</strong><b>' + count.toLocaleString() + ' Hits</b></div>').join('') : '<span class="radar-ranking-empty">No hits in the selected period</span>';
+      rangesList.innerHTML = entries.length ? entries.map(([prefix,count]) => '<div class="radar-hit-range"><span class="radar-range-bullet"></span><strong>' + escapeHTML(prefix) + 'XXX</strong><b>' + count.toLocaleString() + ' Hits</b></div>').join('') : '<span class="radar-ranking-empty">No number-range activity in the last 24 hours</span>';
     }
     const dailyCountryCounts = new Map();
     const dailyRangeCounts = new Map();

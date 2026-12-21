@@ -815,3 +815,30 @@ a,.screen a,.screen .link{color:#000!important}
 .dark-theme .service-card,.dark-theme .mobile-bottom-nav{background:#fff!important;color:#000!important}
 .dark-theme *{color:#000!important}
 .dark-theme button,.dark-theme input,.dark-theme select,.dark-theme textarea{background:#fff!important;color:#000!important;border-color:#ccc!important}
+
+
+/* Safe reset control for the Number & OTP display */
+.get-number-inbox-panel .section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.clear-inbox-button {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #222;
+  border-radius: 12px;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.clear-inbox-button:active { transform: scale(.98); }
+@media (max-width: 420px) {
+  .get-number-inbox-panel .section-heading { align-items: flex-start; }
+  .clear-inbox-button { padding: 0 10px; font-size: 12px; }
+}

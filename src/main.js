@@ -534,14 +534,17 @@ function getServiceLabel(key) {
     ig: 'Instagram', insta: 'Instagram', instagram: 'Instagram',
     wechat: 'WeChat', wx: 'WeChat',
     imo: 'imo',
-    x: 'X', twitter: 'X', tw: 'X', xcom: 'X'
+    x: 'X (Twitter)', twitter: 'X (Twitter)', tw: 'X (Twitter)', xcom: 'X (Twitter)'
   };
   if (aliases[normalized]) return aliases[normalized];
+  if (normalized.includes('twitter') || normalized.includes('x.com')) return 'X (Twitter)';
   if (normalized.includes('instagram')) return 'Instagram';
   return value.replace(/[_-]+/g, ' ').replace(/\b\w/g, char => char.toUpperCase());
 }
 function getServiceIcon(label) {
   const name = String(label || '').toLowerCase().replace(/[\s_-]+/g, '');
+  if (name === 'x(twitter)' || name === 'twitter' || name === 'x') return 'https://cdn.simpleicons.org/x/000000';
+  if (name === 'netflix') return 'https://cdn.simpleicons.org/netflix/E50914';
   const aliases = {
     twitter: 'x', xcom: 'x', fb: 'facebook', wa: 'whatsapp',
     tg: 'telegram', ig: 'instagram', tt: 'tiktok', wx: 'wechat',
@@ -626,7 +629,7 @@ function renderServicePicker() {
   // Provider ranges for other services remain untouched and are simply hidden.
   const popularServiceOrder = [
     'WhatsApp', 'Telegram', 'Facebook', 'Instagram', 'TikTok',
-    'Google', 'X', 'WeChat', 'imo', 'Netflix', 'LinkedIn', 'Discord'
+    'Google', 'X (Twitter)', 'WeChat', 'imo', 'Netflix', 'LinkedIn', 'Discord'
   ];
   const allowedServices = new Set(popularServiceOrder.map(name => name.toLowerCase()));
   allRanges.forEach(item => {

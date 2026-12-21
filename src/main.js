@@ -115,18 +115,6 @@ document.querySelector('#app').innerHTML = `
           <button type="button" data-radar-window="24h">24 hours</button>
         </div>
       </section>
-      <section class="radar-daily-highlights" aria-label="Top activity in the last 24 hours">
-        <article class="radar-daily-card">
-          <div class="radar-daily-card-icon">🌍</div>
-          <div class="radar-daily-card-copy"><small>TOP COUNTRY · LAST 24H</small><strong id="radar-best-country">—</strong><span id="radar-best-country-count">Waiting for activity</span></div>
-          <span class="radar-daily-card-rank">01</span>
-        </article>
-        <article class="radar-daily-card">
-          <div class="radar-daily-card-icon">⌁</div>
-          <div class="radar-daily-card-copy"><small>TOP NUMBER RANGE · LAST 24H</small><strong id="radar-best-range">—</strong><span id="radar-best-range-count">Waiting for activity</span></div>
-          <span class="radar-daily-card-rank">02</span>
-        </article>
-      </section>
       <section class="radar-analytics-grid" aria-label="Live network analytics">
         <article class="radar-analytics-card radar-apps-card">
           <div class="radar-analytics-heading"><div><small>NETWORK ACTIVITY</small><h3>Top Apps</h3></div><span class="radar-live-mini">● LIVE</span></div>

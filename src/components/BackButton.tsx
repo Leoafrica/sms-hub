@@ -5,8 +5,14 @@ export function BackButton() {
       className="screen-back-button"
       data-screen-back
       aria-label="Go back to the previous page"
+      title="Go back"
     >
-      <span aria-hidden="true">←</span> Back
+      <span className="back-button-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="m15 18-6-6 6-6" />
+        </svg>
+      </span>
+      <span>Back</span>
     </button>
   );
 }

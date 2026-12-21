@@ -1085,3 +1085,14 @@ a,.screen a,.screen .link{color:var(--mr-blue)!important}
  .service-card-copy strong{font-size:11px!important}
  .mobile-bottom-nav{left:7px!important;right:7px!important}
 }
+
+
+/* FIX: restore readable text inside the dark dashboard and Radar hero banners */
+.home-number-hero,#screen-home .home-number-hero,#screen-radar .radar-hero{isolation:isolate!important}
+.home-number-hero>*,#screen-radar .radar-hero>*{background-color:transparent!important;background-image:none!important;box-shadow:none!important}
+#screen-home .home-number-hero .eyebrow,#screen-home .home-number-hero h1,#screen-home .home-number-hero p:last-child{display:block!important;background:transparent!important;color:#fff!important;opacity:1!important;visibility:visible!important}
+#screen-home .home-number-hero p:last-child{color:#d4e5f4!important}
+#screen-radar .radar-hero .radar-kicker,#screen-radar .radar-hero h2,#screen-radar .radar-hero p,#screen-radar .radar-hero-bottom,#screen-radar .radar-hero-bottom span{background:transparent!important;background-image:none!important;color:#fff!important;opacity:1!important;visibility:visible!important;-webkit-text-fill-color:currentColor!important}
+#screen-radar .radar-hero .radar-kicker{color:#a9dfff!important}
+#screen-radar .radar-hero p{color:#d4e5f4!important}
+#screen-radar .radar-hero-bottom{color:#c7d8e9!important}

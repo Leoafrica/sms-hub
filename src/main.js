@@ -87,7 +87,7 @@ document.querySelector('#app').innerHTML = `
         <small id="get-number-status" aria-live="polite"></small>
       </div>
     </section>
-    <section class="panel get-number-inbox-panel"><div class="section-heading"><div><p class="eyebrow">NUMBER & OTP</p><h2>Your number</h2><small>Your assigned number and verification code will appear here.</small></div></div><div id="inbox" class="empty-state">Choose a range to request your number.</div></section>
+    <section class="panel get-number-inbox-panel"><div class="section-heading"><div><p class="eyebrow">NUMBER & OTP</p><h2>Your number</h2><small>Your assigned number and verification code will appear here.</small></div><button type="button" class="clear-inbox-button" id="clear-inbox-numbers">Clear numbers</button></div><div id="inbox" class="empty-state">Choose a range to request your number.</div></section>
 
     </div>
     <div class="screen" id="screen-numbers" data-screen="numbers" hidden>
@@ -1042,6 +1042,7 @@ async function loadRanges() {
 }
 
 let activeNumberOrders = [];
+let numberInboxDisplayCleared = false;
 const numberInboxLocks = new Set();
 const numberOtpReceived = new Set();
 
@@ -1085,6 +1086,7 @@ async function provisionNumber(range, button, provider = 'zenex') {
     selectedNumber = number;
     try { await navigator.clipboard.writeText(number); } catch { /* Clipboard may require a fresh user gesture. */ }
     numberOtpReceived.delete(number);
+    numberInboxDisplayCleared = false;
     await loadNumberOrders();
     tg?.HapticFeedback?.notificationOccurred('success');
   } catch (error) {
@@ -1181,7 +1183,7 @@ async function loadNumberOrders() {
       .sort((a,b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime())
       .slice(0,10);
     if (activeNumberOrders[0]) selectedNumber = String(activeNumberOrders[0].number);
-    renderNumberOrderCards(activeNumberOrders);
+    if (!numberInboxDisplayCleared) renderNumberOrderCards(activeNumberOrders);
     await loadAllNumberInboxes();
   } catch {
     const inbox = document.querySelector('#inbox');
@@ -1902,6 +1904,13 @@ async function initializeDashboard(user = null) {
     applyAvailableServiceFilters();
   }));
   document.querySelector('#refresh-orders')?.addEventListener('click', loadNumberOrders);
+  document.querySelector('#clear-inbox-numbers')?.addEventListener('click', () => {
+    if (!activeNumberOrders.length && !document.querySelector('#inbox .assigned-number-card')) return;
+    if (!window.confirm('Clear the numbers shown here? Your number history, ownership and wallet records will remain safe.')) return;
+    numberInboxDisplayCleared = true;
+    const inbox = document.querySelector('#inbox');
+    if (inbox) inbox.innerHTML = '<div class="empty-state">Numbers cleared from this screen. Your history and number ownership are unchanged.</div>';
+  });
   document.querySelector('#reset-order-filter')?.addEventListener('click', () => {
      activeOrderFilter = 'all';
      document.querySelectorAll('[data-order-filter]').forEach(item => item.classList.toggle('active', item.dataset.orderFilter === 'all'));

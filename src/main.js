@@ -1055,12 +1055,11 @@ function renderNumberOrderCards(orders) {
   inbox.innerHTML = orders.map(order => {
     const id = String(order.id || order.number);
     const expiry = order.expires_at || new Date(new Date(order.created_at).getTime() + (String(order.provider).toLowerCase() === 'mknetwork' ? 15 : 20) * 60000).toISOString();
-    const providerLabel = String(order.provider || 'zenex').toLowerCase() === 'mknetwork' ? 'MK Network' : 'Zenex';
     const otpReceived = order.status === 'success';
     return `
       <article class="assigned-number-card" data-number-card="${escapeHTML(id)}" data-number="${escapeHTML(order.number)}" data-otp-received="false">
         <div class="assigned-number-card-top">
-          <div><small>YOUR ASSIGNED NUMBER</small><strong>${escapeHTML(order.number)}</strong><span>${escapeHTML(providerLabel)}</span></div>
+          <div><small>YOUR ASSIGNED NUMBER</small><strong>${escapeHTML(order.number)}</strong></div>
           <button type="button" class="copy-button" data-copy-number="${escapeHTML(order.number)}">Copy</button>
         </div>
         <div class="assigned-number-expiry-row"><span>Time remaining</span><strong data-order-expiry="${escapeHTML(expiry)}">${formatOrderCountdown(expiry)} remaining</strong></div>

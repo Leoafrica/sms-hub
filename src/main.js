@@ -34,6 +34,8 @@ document.querySelector('#app').innerHTML = `
   <nav id="side-menu" class="side-menu" aria-hidden="true">
     <div class="menu-brand"><img src="/mrleo-logo.svg" alt="MRLEO DIGITAL"><div><strong>MRLEO DIGITAL</strong><small>Connect · Access · Grow</small></div></div>
     <div class="menu-heading"><strong>MAIN</strong><button id="menu-close" aria-label="Close menu">×</button></div>
+    <button class="menu-link" data-go="home" data-icon="home">Get Number</button>
+    <button class="menu-link" data-go="radar" data-icon="radar">Live Radar</button>
     <div class="menu-heading"><strong>ACCOUNT</strong></div>
     <button class="menu-link" data-go="withdrawals" data-icon="withdraw">Withdraw</button>
     <button class="menu-link" data-go="profile" data-icon="user">My Account</button>

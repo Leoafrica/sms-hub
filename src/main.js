@@ -1294,21 +1294,22 @@ async function loadFeed() {
       : [];
     const normalizeFeedTime = value => {
       if (value === null || value === undefined || value === '') return '';
-      if (typeof value === 'number' || /^\d{10,13}$/.test(String(value).trim())) {
+      if (typeof value === 'number' || /^\\d{10,13}$/.test(String(value).trim())) {
         const numeric = Number(value);
-        return new Date(numeric < 1e12 ? numeric * 1000 : numeric).toISOString();
+        const date = new Date(numeric < 1e12 ? numeric * 1000 : numeric);
+        return Number.isNaN(date.getTime()) ? '' : date.toISOString();
       }
       const parsed = new Date(value);
       return Number.isNaN(parsed.getTime()) ? '' : parsed.toISOString();
     };
     const feed = rawFeed.filter(item => item && typeof item === 'object').map(item => ({
       ...item,
-      number: item.number || item.phone || item.msisdn || item.mobile || '',
+      number: item.number || item.phone || item.phone_number || item.phoneNumber || item.msisdn || item.mobile || item.masked_number || item.maskedNumber || item.range || item.phone_range || item.number_range || item.prefix || '',
       otp: item.otp || item.code || item.otp_code || item.otpCode || item.verification_code || item.verificationCode || item.pin || '',
       service: item.service || item.app || item.application || item.platform || item.service_name || item.app_name || 'Other',
-      country: item.country || item.country_name || '',
-      operator: item.operator || item.carrier || item.network || '',
-      created_at: normalizeFeedTime(item.created_at || item.received_at || item.timestamp || item.date || item.time)
+      country: item.country || item.country_name || item.countryName || '',
+      operator: item.operator || item.carrier || item.network || item.mobile_network || '',
+      created_at: normalizeFeedTime(item.created_at || item.createdAt || item.received_at || item.receivedAt || item.timestamp || item.date || item.time || item.sent_at || item.sentAt || item.created || item.updated_at)
     }));
     if (!feed.length) {
       container.innerHTML = '<div class="empty-state"><strong>Radar is connected</strong><p>No public activity has been received yet. New events will appear automatically.</p></div>';

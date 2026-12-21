@@ -138,7 +138,7 @@ document.querySelector('#app').innerHTML = `
           <div id="radar-carrier-legend" class="radar-carrier-legend"></div>
         </article>
         <article class="radar-analytics-card radar-ranges-card">
-          <div class="radar-analytics-heading"><div><small>BUSIEST PREFIXES</small><h3>Top Hit Ranges</h3></div><span class="radar-period-pill">LAST 30M</span></div>
+          <div class="radar-analytics-heading"><div><small>BUSIEST PREFIXES</small><h3>Top Hit Ranges</h3></div><span class="radar-period-pill">SELECTED WINDOW</span></div>
           <div id="radar-top-ranges" class="radar-hit-ranges"><span class="radar-ranking-empty">Waiting for activity…</span></div>
         </article>
       </section>
@@ -1354,7 +1354,7 @@ async function loadFeed() {
       if (carrier) carrierCounts.set(carrier, (carrierCounts.get(carrier) || 0) + 1);
     });
     selectedFeed.forEach(item => {
-      const digits = String(item.number || '').replace(/\\D/g, '');
+      const digits = String(item.number || '').replace(/\D/g, '');
       if (digits.length >= 7) {
         const prefix = digits.slice(0, 7);
         rangeCounts.set(prefix, (rangeCounts.get(prefix) || 0) + 1);
@@ -1406,7 +1406,7 @@ async function loadFeed() {
       const countryInfo = getCountryFromRange({ country: item.country || '', range: item.number || '' });
       const countryName = countryInfo.name || item.country || '';
       if (countryName && countryName !== 'Unknown country') dailyCountryCounts.set(countryName, (dailyCountryCounts.get(countryName) || 0) + 1);
-      const digits = String(item.number || '').replace(/\\D/g, '');
+      const digits = String(item.number || '').replace(/\D/g, '');
       if (digits.length >= 7) {
         const prefix = digits.slice(0, 7);
         dailyRangeCounts.set(prefix, (dailyRangeCounts.get(prefix) || 0) + 1);
@@ -1422,7 +1422,9 @@ async function loadFeed() {
     if (bestCountryCountEl) bestCountryCountEl.textContent = bestCountry ? bestCountry[1].toLocaleString() + ' verification codes' : 'No verified country activity in 24 hours';
     if (bestRangeEl) bestRangeEl.textContent = bestRange ? bestRange[0] + 'XXX' : 'No range data';
     if (bestRangeCountEl) bestRangeCountEl.textContent = bestRange ? bestRange[1].toLocaleString() + ' verification codes' : 'No number-range activity in 24 hours';
-    container.innerHTML = selectedFeed.slice(0, 50).map(item => {
+    if (!selectedFeed.length) {
+      container.innerHTML = '<div class="empty-state"><strong>No activity in this time range</strong><p>Choose a wider window to see more public verification events.</p></div>';
+    } else container.innerHTML = selectedFeed.slice(0, 50).map(item => {
       const service = getFeedServiceLabel(item);
       const icon = getServiceIcon(service);
       const country = getCountryFromRange({ country: item.country || '', range: item.number || '' });

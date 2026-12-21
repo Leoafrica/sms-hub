@@ -106,6 +106,27 @@ document.querySelector('#app').innerHTML = `
         <article><small>ACTIVE APPS</small><strong id="radar-metric-apps">—</strong><span>Services detected</span></article>
         <article><small>COUNTRIES</small><strong id="radar-metric-countries">—</strong><span>Locations detected</span></article>
       </section>
+      <section class="radar-controls" aria-label="Radar time range">
+        <div class="radar-controls-copy"><small>ACTIVITY WINDOW</small><strong>Explore network activity</strong></div>
+        <div class="radar-time-filters" role="group" aria-label="Filter activity by time">
+          <button type="button" data-radar-window="10m">10 min</button>
+          <button type="button" data-radar-window="30m" class="is-active" aria-pressed="true">30 min</button>
+          <button type="button" data-radar-window="1h">1 hour</button>
+          <button type="button" data-radar-window="24h">24 hours</button>
+        </div>
+      </section>
+      <section class="radar-daily-highlights" aria-label="Top activity in the last 24 hours">
+        <article class="radar-daily-card">
+          <div class="radar-daily-card-icon">🌍</div>
+          <div class="radar-daily-card-copy"><small>TOP COUNTRY · LAST 24H</small><strong id="radar-best-country">—</strong><span id="radar-best-country-count">Waiting for activity</span></div>
+          <span class="radar-daily-card-rank">01</span>
+        </article>
+        <article class="radar-daily-card">
+          <div class="radar-daily-card-icon">⌁</div>
+          <div class="radar-daily-card-copy"><small>TOP NUMBER RANGE · LAST 24H</small><strong id="radar-best-range">—</strong><span id="radar-best-range-count">Waiting for activity</span></div>
+          <span class="radar-daily-card-rank">02</span>
+        </article>
+      </section>
       <section class="radar-analytics-grid" aria-label="Live network analytics">
         <article class="radar-analytics-card radar-apps-card">
           <div class="radar-analytics-heading"><div><small>NETWORK ACTIVITY</small><h3>Top Apps</h3></div><span class="radar-live-mini">● LIVE</span></div>
@@ -1242,10 +1263,26 @@ function getSmsOtp(message = {}) {
 }
 
 
+let radarTimeWindow = '30m';
+
 async function loadFeed() {
   const container = document.querySelector('#feed');
   const updated = document.querySelector('#feed-updated');
   if (!container || feedLoading) return;
+  if (!window.__mrleoRadarFilterBound) {
+    document.querySelectorAll('[data-radar-window]').forEach(button => {
+      button.addEventListener('click', () => {
+        radarTimeWindow = button.dataset.radarWindow || '30m';
+        document.querySelectorAll('[data-radar-window]').forEach(option => {
+          const active = option === button;
+          option.classList.toggle('is-active', active);
+          option.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        loadFeed();
+      });
+    });
+    window.__mrleoRadarFilterBound = true;
+  }
   feedLoading = true;
   try {
     const response = await callEndpoint('getFeed');
@@ -1285,14 +1322,23 @@ async function loadFeed() {
     const rangeCounts = new Map();
     const services = new Set();
     const countries = new Set();
-    const thirtyMinutesAgo = Date.now() - 30 * 60 * 1000;
-    const recentFeed = feed.filter(item => {
+    const windowMinutes = ({ '10m': 10, '30m': 30, '1h': 60, '24h': 1440 })[radarTimeWindow] || 30;
+    const windowStart = Date.now() - windowMinutes * 60 * 1000;
+    const getEventDate = item => {
       const value = item.created_at || item.received_at || item.timestamp || item.date || item.time || '';
-      if (!value) return false;
+      if (!value) return null;
       const date = new Date(typeof value === 'number' && value < 1e12 ? value * 1000 : value);
-      return !Number.isNaN(date.getTime()) && date.getTime() >= thirtyMinutesAgo;
+      return Number.isNaN(date.getTime()) ? null : date;
+    };
+    const selectedFeed = feed.filter(item => {
+      const date = getEventDate(item);
+      return date && date.getTime() >= windowStart && date.getTime() <= Date.now();
     });
-    feed.forEach(item => {
+    const dailyFeed = feed.filter(item => {
+      const date = getEventDate(item);
+      return date && date.getTime() >= Date.now() - 24 * 60 * 60 * 1000 && date.getTime() <= Date.now();
+    });
+    selectedFeed.forEach(item => {
       const serviceName = getFeedServiceLabel(item);
       const countryInfo = getCountryFromRange({ country: item.country || '', range: item.number || '' });
       const countryName = countryInfo.name || item.country || 'Unknown country';
@@ -1307,7 +1353,7 @@ async function loadFeed() {
       const carrier = String(item.carrier || item.network || item.operator || item.mobile_network || '').trim();
       if (carrier) carrierCounts.set(carrier, (carrierCounts.get(carrier) || 0) + 1);
     });
-    recentFeed.forEach(item => {
+    selectedFeed.forEach(item => {
       const digits = String(item.number || '').replace(/\\D/g, '');
       if (digits.length >= 7) {
         const prefix = digits.slice(0, 7);
@@ -1317,7 +1363,7 @@ async function loadFeed() {
     const metricEvents = document.querySelector('#radar-metric-events');
     const metricApps = document.querySelector('#radar-metric-apps');
     const metricCountries = document.querySelector('#radar-metric-countries');
-    if (metricEvents) metricEvents.textContent = feed.length.toLocaleString();
+    if (metricEvents) metricEvents.textContent = selectedFeed.length.toLocaleString();
     if (metricApps) metricApps.textContent = services.size.toLocaleString();
     if (metricCountries) metricCountries.textContent = countries.size.toLocaleString();
     const topApps = [...appCounts.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 10);
@@ -1352,9 +1398,31 @@ async function loadFeed() {
     }
     if (rangesList) {
       const entries = [...rangeCounts.entries()].sort((a,b) => b[1]-a[1]).slice(0,10);
-      rangesList.innerHTML = entries.length ? entries.map(([prefix,count]) => '<div class="radar-hit-range"><span class="radar-range-bullet"></span><strong>' + escapeHTML(prefix) + 'XXX</strong><b>' + count.toLocaleString() + ' Hits</b></div>').join('') : '<span class="radar-ranking-empty">No hits in the last 30 minutes</span>';
+      rangesList.innerHTML = entries.length ? entries.map(([prefix,count]) => '<div class="radar-hit-range"><span class="radar-range-bullet"></span><strong>' + escapeHTML(prefix) + 'XXX</strong><b>' + count.toLocaleString() + ' Hits</b></div>').join('') : '<span class="radar-ranking-empty">No hits in the selected period</span>';
     }
-    container.innerHTML = feed.slice(0, 50).map(item => {
+    const dailyCountryCounts = new Map();
+    const dailyRangeCounts = new Map();
+    dailyFeed.forEach(item => {
+      const countryInfo = getCountryFromRange({ country: item.country || '', range: item.number || '' });
+      const countryName = countryInfo.name || item.country || '';
+      if (countryName && countryName !== 'Unknown country') dailyCountryCounts.set(countryName, (dailyCountryCounts.get(countryName) || 0) + 1);
+      const digits = String(item.number || '').replace(/\\D/g, '');
+      if (digits.length >= 7) {
+        const prefix = digits.slice(0, 7);
+        dailyRangeCounts.set(prefix, (dailyRangeCounts.get(prefix) || 0) + 1);
+      }
+    });
+    const bestCountry = [...dailyCountryCounts.entries()].sort((a,b) => b[1]-a[1])[0];
+    const bestRange = [...dailyRangeCounts.entries()].sort((a,b) => b[1]-a[1])[0];
+    const bestCountryEl = document.querySelector('#radar-best-country');
+    const bestCountryCountEl = document.querySelector('#radar-best-country-count');
+    const bestRangeEl = document.querySelector('#radar-best-range');
+    const bestRangeCountEl = document.querySelector('#radar-best-range-count');
+    if (bestCountryEl) bestCountryEl.textContent = bestCountry ? bestCountry[0] : 'No country data';
+    if (bestCountryCountEl) bestCountryCountEl.textContent = bestCountry ? bestCountry[1].toLocaleString() + ' verification codes' : 'No verified country activity in 24 hours';
+    if (bestRangeEl) bestRangeEl.textContent = bestRange ? bestRange[0] + 'XXX' : 'No range data';
+    if (bestRangeCountEl) bestRangeCountEl.textContent = bestRange ? bestRange[1].toLocaleString() + ' verification codes' : 'No number-range activity in 24 hours';
+    container.innerHTML = selectedFeed.slice(0, 50).map(item => {
       const service = getFeedServiceLabel(item);
       const icon = getServiceIcon(service);
       const country = getCountryFromRange({ country: item.country || '', range: item.number || '' });

@@ -1217,3 +1217,53 @@ a,.screen a,.screen .link{color:var(--mr-blue)!important}
  .mobile-bottom-nav button small{font-size:8px}
  .mobile-bottom-nav button{padding-inline:1px}
 }
+
+ 
+/* Laptop navigation fix: prevent the fixed menu rail from covering page content. */
+@media (min-width:1200px){
+  .side-menu{
+    width:248px!important;
+    max-width:248px!important;
+    padding:18px 13px 22px!important;
+  }
+  .topbar{
+    margin-left:248px!important;
+    width:calc(100% - 248px)!important;
+  }
+  main{
+    margin-left:248px!important;
+    margin-right:0!important;
+    width:calc(100% - 248px)!important;
+    max-width:none!important;
+    padding-left:clamp(22px,2.5vw,38px)!important;
+    padding-right:clamp(22px,2.5vw,38px)!important;
+  }
+}
+@media (min-width:901px) and (max-width:1199px){
+  .side-menu{
+    left:0!important;right:auto!important;
+    width:min(340px,calc(100vw - 28px))!important;
+    max-width:calc(100vw - 28px)!important;
+    height:100dvh!important;
+    overflow-y:auto!important;
+    transform:translateX(-110%)!important;
+    z-index:120!important;
+  }
+  .side-menu.open{transform:translateX(0)!important}
+  #menu-toggle.menu-toggle{
+    display:grid!important;
+    flex:0 0 44px!important;
+  }
+  .topbar{
+    width:100%!important;
+    margin:0!important;
+    padding-inline:clamp(18px,3vw,32px)!important;
+  }
+  main{
+    width:min(calc(100% - 48px),1040px)!important;
+    max-width:1040px!important;
+    margin-inline:auto!important;
+    padding:26px 0 52px!important;
+  }
+  #menu-backdrop{z-index:110!important}
+}

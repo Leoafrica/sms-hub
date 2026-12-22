@@ -1267,3 +1267,11 @@ a,.screen a,.screen .link{color:var(--mr-blue)!important}
   }
   #menu-backdrop{z-index:110!important}
 }
+
+
+/* Restore native mobile pull-to-refresh at the top of the page. */
+@media (max-width: 700px) {
+  html, body, #app {
+    overscroll-behavior-y: auto !important;
+  }
+}

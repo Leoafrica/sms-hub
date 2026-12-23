@@ -109,11 +109,17 @@ const RADAR_CARRIER_ALIASES: Record<string,string> = {
   "turk telekom":"Türk Telekom","stc":"stc","zain":"Zain","du":"du"
 };
 function radarText(value: unknown): string {
-  return typeof value === "string" || typeof value === "number" ? String(value).trim() : "";
+  if (typeof value === "string" || typeof value === "number") return String(value).trim();
+  if (value && typeof value === "object") {
+    const nested = value as Record<string, unknown>;
+    return radarText(nested.name || nested.label || nested.title || nested.key || nested.code);
+  }
+  return "";
 }
 function radarService(item: any): string {
   const values = [item?.service,item?.app,item?.application,item?.platform,item?.service_name,item?.app_name,item?.application_name,item?.product,item?.sender,item?.message,item?.sms,item?.body,item?.text,item?.content]
     .map(radarText).filter(Boolean).join(" ").toLowerCase().replace(/[._-]+/g," ");
+  const normalized = " " + values.replace(/[^a-z0-9]+/g," ").trim() + " ";
   const aliases: Record<string,string[]> = {
     "WhatsApp":["whatsapp","whats app"],"Telegram":["telegram"],"Facebook":["facebook"],
     "Instagram":["instagram"],"TikTok":["tiktok"],"Google":["google","gmail"],
@@ -121,7 +127,7 @@ function radarService(item: any): string {
     "Netflix":["netflix"],"LinkedIn":["linkedin"],"Discord":["discord"]
   };
   for (const name of RADAR_SERVICE_NAMES) {
-    if (aliases[name].some(alias => values.includes(alias))) return name;
+    if (aliases[name].some(alias => normalized.includes(" " + alias.replace(/[^a-z0-9]+/g," ").trim() + " "))) return name;
   }
   return "Other";
 }

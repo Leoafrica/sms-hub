@@ -128,10 +128,6 @@ document.querySelector('#app').innerHTML = `
           <div id="radar-carrier-chart" class="radar-carrier-chart"><div class="radar-donut-empty">Waiting for carrier data</div></div>
           <div id="radar-carrier-legend" class="radar-carrier-legend"></div>
         </article>
-        <article class="radar-analytics-card radar-ranges-card">
-          <div class="radar-analytics-heading"><div><small>BUSIEST PREFIXES</small><h3>Top Hit Ranges</h3></div><span class="radar-period-pill">LAST 24 HOURS</span></div>
-          <div id="radar-top-ranges" class="radar-hit-ranges"><span class="radar-ranking-empty">Waiting for activity…</span></div>
-        </article>
       </section>
       <section class="panel radar-panel">
         <div class="radar-toolbar">
@@ -195,7 +191,7 @@ x-api-key: YOUR_MRLEO_API_KEY</code></pre>
         <div class="developer-reference-heading"><div><p class="eyebrow">AVAILABLE ACTIONS</p><h3>API reference</h3></div><span>4 actions</span></div>
         <div class="developer-endpoints">
           <article><div class="developer-endpoint-top"><strong>getRanges</strong><span>READ</span></div><p>Returns currently available number ranges from the provider catalogue.</p><pre><code>{ "action": "getRanges" }</code></pre></article>
-          <article><div class="developer-endpoint-top"><strong>getFeed</strong><span>READ</span></div><p>Returns public activity from the MRLEO SMS Radar feed.</p><pre><code>{ "action": "getFeed" }</code></pre></article>
+          <article><div class="developer-endpoint-top"><strong>getFeed</strong><span>READ</span></div><p>Returns privacy-safe public activity. Phone numbers are masked to country code and final two digits. OTPs and message text are never returned.</p><pre><code>{ "action": "getFeed" }</code></pre><pre><code>{ "service": "WhatsApp", "country": "NG", "time": "2026-12-23T12:00:00.000Z", "masked_number": "+234••42", "carrier": "MTN" }</code></pre></article>
           <article><div class="developer-endpoint-top"><strong>provisionNumber</strong><span>CREATE</span></div><p>Requests a number from a range. The returned number is assigned to your developer account.</p><pre><code>{ "action": "provisionNumber", "range": "RANGE_ID" }</code></pre></article>
           <article><div class="developer-endpoint-top"><strong>getInbox</strong><span>READ</span></div><p>Checks messages for a number already assigned to your account. Unassigned numbers are rejected.</p><pre><code>{ "action": "getInbox", "number": "+123456789" }</code></pre></article>
         </div>
@@ -609,28 +605,8 @@ function getServiceIconFallback(label) {
 }
 
 function getFeedServiceLabel(item) {
-  const candidates = [
-    item?.service, item?.app, item?.application, item?.platform,
-    item?.service_name, item?.app_name, item?.application_name,
-    item?.product, item?.sender
-  ];
-  for (const candidate of candidates) {
-    const value = candidate && typeof candidate === 'object'
-      ? (candidate.name || candidate.label || candidate.title || candidate.key || candidate.code || '')
-      : candidate;
-    const label = String(value || '').trim();
-    if (label && !/^(sms|message|unknown|other|null|undefined)$/i.test(label)) return getServiceLabel(label);
-  }
-  const message = [item?.message, item?.sms, item?.body, item?.text, item?.content]
-    .filter(value => typeof value === 'string').join(' ');
-  const knownApps = [
-    ['WhatsApp', /whats\s?app/i], ['Facebook', /facebook/i], ['TikTok', /tiktok/i],
-    ['Instagram', /instagram/i], ['Telegram', /telegram/i], ['WeChat', /wechat/i],
-    ['imo', /\bimo\b/i], ['X', /(?:\btwitter\b|\bx\.com\b)/i],
-    ['AuthMSG', /auth\s?msg/i], ['Alipay', /alipay/i], ['Didi', /\bdidi\b/i]
-  ];
-  const match = knownApps.find(([, pattern]) => pattern.test(message));
-  return match ? match[0] : 'Other';
+  const allowed = new Set(['WhatsApp','Telegram','Facebook','Instagram','TikTok','Google','X (Twitter)','WeChat','imo','Netflix','LinkedIn','Discord']);
+  return allowed.has(item?.service) ? item.service : 'Other';
 }
 
 function getFavouriteApps(){try{return JSON.parse(localStorage.getItem('mrleo-favourite-apps')||'[]')}catch{return []}}
@@ -1293,15 +1269,15 @@ async function loadFeed() {
       const parsed = new Date(value);
       return Number.isNaN(parsed.getTime()) ? '' : parsed.toISOString();
     };
+    const allowedServices = new Set(['WhatsApp','Telegram','Facebook','Instagram','TikTok','Google','X (Twitter)','WeChat','imo','Netflix','LinkedIn','Discord']);
     const feed = rawFeed.filter(item => item && typeof item === 'object').map(item => ({
-      ...item,
-      number: item.number || item.phone || item.phone_number || item.phoneNumber || item.msisdn || item.mobile || item.masked_number || item.maskedNumber || item.range || item.phone_range || item.number_range || item.prefix || '',
-      otp: item.otp || item.code || item.otp_code || item.otpCode || item.verification_code || item.verificationCode || item.pin || '',
-      service: item.service || item.app || item.application || item.platform || item.service_name || item.app_name || 'Other',
-      country: item.country || item.country_name || item.countryName || '',
-      operator: item.operator || item.carrier || item.network || item.mobile_network || '',
-      created_at: normalizeFeedTime(item.created_at || item.createdAt || item.received_at || item.receivedAt || item.timestamp || item.date || item.time || item.sent_at || item.sentAt || item.created || item.updated_at)
+      service: allowedServices.has(item.service) ? item.service : 'Other',
+      country: typeof item.country === 'string' ? item.country : '',
+      carrier: typeof item.carrier === 'string' ? item.carrier : '',
+      masked_number: typeof item.masked_number === 'string' ? item.masked_number : '',
+      created_at: normalizeFeedTime(item.time)
     }));
+;
     if (!feed.length) {
       container.innerHTML = '<div class="empty-state"><strong>Radar is connected</strong><p>No public activity has been received yet. New events will appear automatically.</p></div>';
       ['radar-metric-events','radar-metric-apps','radar-metric-countries'].forEach(id => { const el=document.getElementById(id); if(el) el.textContent='0'; });
@@ -1311,7 +1287,6 @@ async function loadFeed() {
     const countryCounts = new Map();
     const appCounts = new Map();
     const carrierCounts = new Map();
-    const rangeCounts = new Map();
     const services = new Set();
     const countries = new Set();
     const windowMinutes = ({ '10m': 10, '30m': 30, '1h': 60, '24h': 1440 })[radarTimeWindow] || 30;
@@ -1326,10 +1301,6 @@ async function loadFeed() {
       const date = getEventDate(item);
       return date && date.getTime() >= windowStart && date.getTime() <= Date.now();
     });
-    const dailyFeed = feed.filter(item => {
-      const date = getEventDate(item);
-      return date && date.getTime() >= Date.now() - 24 * 60 * 60 * 1000 && date.getTime() <= Date.now();
-    });
     selectedFeed.forEach(item => {
       const serviceName = getFeedServiceLabel(item);
       const countryInfo = getCountryFromRange({ country: item.country || '', range: item.number || '' });
@@ -1342,15 +1313,8 @@ async function loadFeed() {
       const appEntry = appCounts.get(serviceName) || { count: 0, icon: getServiceIcon(serviceName) };
       appEntry.count += 1;
       appCounts.set(serviceName, appEntry);
-      const carrier = String(item.carrier || item.network || item.operator || item.mobile_network || '').trim();
+      const carrier = item.carrier || '';
       if (carrier) carrierCounts.set(carrier, (carrierCounts.get(carrier) || 0) + 1);
-    });
-    dailyFeed.forEach(item => {
-      const digits = String(item.number || item.range || item.phone_range || '').replace(/\D/g, '');
-      if (digits.length >= 7) {
-        const prefix = digits.slice(0, 7);
-        rangeCounts.set(prefix, (rangeCounts.get(prefix) || 0) + 1);
-      }
     });
     const metricEvents = document.querySelector('#radar-metric-events');
     const metricApps = document.querySelector('#radar-metric-apps');
@@ -1362,7 +1326,6 @@ async function loadFeed() {
     const appChart = document.querySelector('#radar-top-apps-chart');
     const carrierChart = document.querySelector('#radar-carrier-chart');
     const carrierLegend = document.querySelector('#radar-carrier-legend');
-    const rangesList = document.querySelector('#radar-top-ranges');
     const renderAppChart = entries => {
       if (!entries.length) return '<span class="radar-ranking-empty">Waiting for app activity…</span>';
       const maxCount = Math.max(1, ...entries.map(([, data]) => data.count));
@@ -1388,32 +1351,6 @@ async function loadFeed() {
         if (carrierLegend) carrierLegend.innerHTML = carrierEntries.map(([name,count],index) => '<span><i style="background:' + palette[index] + '"></i>' + escapeHTML(name) + ' <b>' + count.toLocaleString() + '</b></span>').join('');
       }
     }
-    if (rangesList) {
-      const entries = [...rangeCounts.entries()].sort((a,b) => b[1]-a[1]).slice(0,10);
-      rangesList.innerHTML = entries.length ? entries.map(([prefix,count]) => '<div class="radar-hit-range"><span class="radar-range-bullet"></span><strong>' + escapeHTML(prefix) + 'XXX</strong><b>' + count.toLocaleString() + ' Hits</b></div>').join('') : '<span class="radar-ranking-empty">No number-range activity in the last 24 hours</span>';
-    }
-    const dailyCountryCounts = new Map();
-    const dailyRangeCounts = new Map();
-    dailyFeed.forEach(item => {
-      const countryInfo = getCountryFromRange({ country: item.country || '', range: item.number || '' });
-      const countryName = countryInfo.name || item.country || '';
-      if (countryName && countryName !== 'Unknown country') dailyCountryCounts.set(countryName, (dailyCountryCounts.get(countryName) || 0) + 1);
-      const digits = String(item.number || '').replace(/\D/g, '');
-      if (digits.length >= 7) {
-        const prefix = digits.slice(0, 7);
-        dailyRangeCounts.set(prefix, (dailyRangeCounts.get(prefix) || 0) + 1);
-      }
-    });
-    const bestCountry = [...dailyCountryCounts.entries()].sort((a,b) => b[1]-a[1])[0];
-    const bestRange = [...dailyRangeCounts.entries()].sort((a,b) => b[1]-a[1])[0];
-    const bestCountryEl = document.querySelector('#radar-best-country');
-    const bestCountryCountEl = document.querySelector('#radar-best-country-count');
-    const bestRangeEl = document.querySelector('#radar-best-range');
-    const bestRangeCountEl = document.querySelector('#radar-best-range-count');
-    if (bestCountryEl) bestCountryEl.textContent = bestCountry ? bestCountry[0] : 'No country data';
-    if (bestCountryCountEl) bestCountryCountEl.textContent = bestCountry ? bestCountry[1].toLocaleString() + ' verification codes' : 'No verified country activity in 24 hours';
-    if (bestRangeEl) bestRangeEl.textContent = bestRange ? bestRange[0] + 'XXX' : 'No range data';
-    if (bestRangeCountEl) bestRangeCountEl.textContent = bestRange ? bestRange[1].toLocaleString() + ' verification codes' : 'No number-range activity in 24 hours';
     if (!selectedFeed.length) {
       container.innerHTML = '<div class="empty-state"><strong>No activity in this time range</strong><p>Choose a wider window to see more public verification events.</p></div>';
     } else container.innerHTML = selectedFeed.slice(0, 50).map(item => {
@@ -1421,31 +1358,15 @@ async function loadFeed() {
       const icon = getServiceIcon(service);
       const country = getCountryFromRange({ country: item.country || '', range: item.number || '' });
       const countryName = country.name || item.country || 'Unknown country';
-      const number = item.number || 'Number hidden';
+      const number = item.masked_number || 'Number hidden';
       const receivedAt = item.created_at || item.received_at || item.timestamp || item.date || item.time || '';
       const eventTime = receivedAt ? new Date(typeof receivedAt === 'number' && receivedAt < 1e12 ? receivedAt * 1000 : receivedAt) : null;
       const timeLabel = eventTime && !Number.isNaN(eventTime.getTime())
         ? (Date.now() - eventTime.getTime() < 60000 ? 'Just now' : new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }).format(-Math.max(1, Math.floor((Date.now() - eventTime.getTime()) / 60000)), 'minute'))
         : 'Time unavailable';
-      const otpFields = [item.otp, item.code, item.otp_code, item.otpCode, item.verification_code, item.verificationCode, item.pin];
-      const cleanOtp = value => {
-        const digits = String(value ?? '').replace(/\D/g, '');
-        return digits.length >= 4 && digits.length <= 8 ? digits : '';
-      };
-      let otp = '';
-      for (const value of otpFields) { otp = cleanOtp(value); if (otp) break; }
-      const messageText = [item.message, item.sms, item.body, item.text, item.content].filter(Boolean).join(' ');
-      if (!otp) {
-        const labelled = messageText.match(/(?:whatsapp\s+)?(?:otp|verification|security|login)\s*(?:code|pin)?\s*(?:is|:|-)?\s*([0-9][0-9\s-]{2,10}[0-9])/i);
-        if (labelled) otp = cleanOtp(labelled[1]);
-      }
-      if (!otp) {
-        const separated = messageText.match(/(?:^|\D)(\d{3}[ -]?\d{3})(?:\D|$)/);
-        if (separated) otp = cleanOtp(separated[1]);
-      }
       return `<article class="radar-event" data-service="${escapeHTML(service.toLowerCase())}" data-country="${escapeHTML(countryName.toLowerCase())}">
         <div class="radar-event-topline"><div class="radar-event-app"><span class="radar-event-icon">${icon ? '<img src="' + escapeHTML(icon) + '" alt="" loading="lazy">' : '<b>' + escapeHTML(service.charAt(0).toUpperCase()) + '</b>'}</span><span><strong>${escapeHTML(service)}</strong><small>Verification activity</small></span></div><time class="radar-event-time">${escapeHTML(timeLabel)}</time></div>
-        <div class="radar-event-bottom"><div class="radar-event-destination"><span class="radar-event-country">${country.flag} ${escapeHTML(countryName)}</span><strong class="radar-event-number">${escapeHTML(number)}</strong></div><div class="radar-event-code"><small>OTP CODE</small><strong>${escapeHTML(otp || '—')}</strong></div></div>
+        <div class="radar-event-bottom"><div class="radar-event-destination"><span class="radar-event-country">${country.flag} ${escapeHTML(countryName)}</span><strong class="radar-event-number">${escapeHTML(number)}</strong></div></div>
       </article>`;
     }).join('');
     if (updated) updated.textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });

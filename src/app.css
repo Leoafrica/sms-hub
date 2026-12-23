@@ -5956,3 +5956,5 @@ main{padding-bottom:clamp(105px,14vw,130px)!important}
   main{padding-bottom:52px!important}
   .mobile-bottom-nav{display:none!important}
 }
+
+/* GitHub Actions deployment trigger after TGCLOUD_TOKEN setup. */

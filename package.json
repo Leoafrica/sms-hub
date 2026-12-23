@@ -2,9 +2,9 @@
   "name": "home",
   "private": true,
   "scripts": {
-    "deploy": "tgcloud push",
-    "status": "tgcloud status",
-    "run": "tgcloud run",
+    "deploy": "npm run build && npx tgcloud push",
+    "status": "npx tgcloud status",
+    "run": "npx tgcloud run",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",

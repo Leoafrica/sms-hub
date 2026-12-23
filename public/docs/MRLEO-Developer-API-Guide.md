@@ -73,13 +73,34 @@ Returns the currently available number ranges from the provider catalogue.
 
 ### getFeed
 
-Returns public activity from the MRLEO SMS Radar feed.
+Returns privacy-safe public activity from the MRLEO SMS Radar feed. The server normalizes service and country, masks each phone number to the country calling code plus the final two digits, and only returns carrier names from an approved list. OTPs, message text, full phone numbers and unrecognized provider text are never returned.
 
 ```json
 {
   "action": "getFeed"
 }
 ```
+
+A successful response is an array of objects with this shape:
+
+```json
+[
+  {
+    "service": "WhatsApp",
+    "country": "NG",
+    "time": "2026-12-23T12:00:00.000Z",
+    "masked_number": "+234••42",
+    "carrier": "MTN"
+  }
+]
+```
+
+- `service` is one of the supported fixed names, or `Other`.
+- `country` is a two-letter country code; it is empty when the country cannot be identified.
+- `time` is an ISO 8601 timestamp; it is empty when unavailable.
+- `masked_number` contains only the country calling code and final two digits. It is empty when safe masking is not possible.
+- `carrier` is a recognized carrier name from the server allowlist, or an empty string when it cannot be verified.
+- No OTP, SMS body, message text, full phone number, or unrecognized provider label is included.
 
 ### provisionNumber
 
@@ -136,4 +157,4 @@ Never send your API key to end users or include it in source control.
 
 ---
 
-**MRLEO DIGITAL · Developer API Documentation · Version 1**
+**MRLEO DIGITAL · Developer API Documentation · Version 1.1**

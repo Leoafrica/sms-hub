@@ -1044,6 +1044,14 @@ function getOrderExpiryMs(order) {
   const duration = String(order?.provider || '').toLowerCase() === 'mknetwork' ? 15 : 20;
   return Number.isFinite(createdAt) ? createdAt + duration * 60000 : Date.now() + duration * 60000;
 }
+function formatFeedTime(value) {
+  if (value === null || value === undefined || value === '') return '';
+  const raw = String(value).trim();
+  const numeric = typeof value === 'number' || /^\d{10,13}$/.test(raw);
+  const timestamp = numeric ? (Number(raw) < 1e12 ? Number(raw) * 1000 : Number(raw)) : raw;
+  const date = new Date(timestamp);
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleString();
+}
 function otpCacheKey() {
   return OTP_CACHE_PREFIX + inboxOwnerKey;
 }

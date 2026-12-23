@@ -45,6 +45,7 @@ document.querySelector('#app').innerHTML = `
     <button class="menu-link" data-go="top-users" data-icon="trophy">Leaderboard</button>
     <a class="menu-link" href="https://t.me/LEOOTPNUMBER" target="_blank" rel="noopener noreferrer" data-icon="support">Support</a>
     <button class="menu-link" data-go="settings" data-icon="settings">Settings</button>
+    <button class="menu-link" id="admin-menu-link" data-go="admin" data-icon="shield" hidden>Admin Panel</button>
     <div class="menu-divider"></div>
     <button class="menu-link menu-signout" id="menu-signout" data-icon="signout">Sign Out</button>
     <div class="menu-footer" aria-label="MRLEO DIGITAL footer">
@@ -1031,8 +1032,72 @@ async function loadRanges() {
 
 let activeNumberOrders = [];
 let numberInboxDisplayCleared = false;
+let inboxOwnerKey = 'guest';
+const OTP_CACHE_PREFIX = 'mrleo-private-otp-cache-v1:';
 const numberInboxLocks = new Set();
 const numberOtpReceived = new Set();
+
+function getOrderExpiryMs(order) {
+  const explicitExpiry = Date.parse(order?.expires_at || '');
+  if (Number.isFinite(explicitExpiry)) return explicitExpiry;
+  const createdAt = Date.parse(order?.created_at || '');
+  const duration = String(order?.provider || '').toLowerCase() === 'mknetwork' ? 15 : 20;
+  return Number.isFinite(createdAt) ? createdAt + duration * 60000 : Date.now() + duration * 60000;
+}
+function otpCacheKey() {
+  return OTP_CACHE_PREFIX + inboxOwnerKey;
+}
+function readSavedOtpCache() {
+  try {
+    const value = JSON.parse(localStorage.getItem(otpCacheKey()) || '{}');
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  } catch { return {}; }
+}
+function writeSavedOtpCache(cache) {
+  try { localStorage.setItem(otpCacheKey(), JSON.stringify(cache)); } catch { /* Storage may be unavailable or full. */ }
+}
+function pruneSavedOtpCache(orders = []) {
+  const activeExpiries = new Map(orders.map(order => [String(order.number || ''), getOrderExpiryMs(order)]));
+  const cache = readSavedOtpCache();
+  const now = Date.now();
+  for (const [number, record] of Object.entries(cache)) {
+    const orderExpiry = activeExpiries.get(number);
+    const savedExpiry = Number(record?.expiresAt || 0);
+    if (!orderExpiry || !savedExpiry || Math.min(orderExpiry, savedExpiry) <= now || !record?.otp) {
+      delete cache[number];
+      continue;
+    }
+    record.expiresAt = Math.min(orderExpiry, savedExpiry);
+  }
+  writeSavedOtpCache(cache);
+  numberOtpReceived.clear();
+  Object.entries(cache).forEach(([number, record]) => {
+    if (record?.otp && Number(record.expiresAt) > now) numberOtpReceived.add(number);
+  });
+  return cache;
+}
+function saveOtpSnapshot(order, otp, receivedAt) {
+  const number = String(order?.number || '');
+  const expiresAt = getOrderExpiryMs(order);
+  if (!number || !otp || expiresAt <= Date.now()) return;
+  const cache = readSavedOtpCache();
+  cache[number] = {
+    otp: String(otp),
+    receivedAt: receivedAt ? String(receivedAt) : new Date().toISOString(),
+    expiresAt
+  };
+  writeSavedOtpCache(cache);
+}
+function removeSavedOtpForNumber(number) {
+  const cache = readSavedOtpCache();
+  delete cache[String(number || '')];
+  writeSavedOtpCache(cache);
+  numberOtpReceived.delete(String(number || ''));
+}
+function clearSavedOtpCache() {
+  try { localStorage.removeItem(otpCacheKey()); } catch { /* Storage may be unavailable. */ }
+  numberOtpReceived.clear();
+}
 
 function renderNumberOrderCards(orders) {
   const inbox = document.querySelector('#inbox');
@@ -1043,7 +1108,7 @@ function renderNumberOrderCards(orders) {
   }
   inbox.innerHTML = orders.map(order => {
     const id = String(order.id || order.number);
-    const expiry = order.expires_at || new Date(new Date(order.created_at).getTime() + (String(order.provider).toLowerCase() === 'mknetwork' ? 15 : 20) * 60000).toISOString();
+    const expiry = new Date(getOrderExpiryMs(order)).toISOString();
     const otpReceived = order.status === 'success';
     return `
       <article class="assigned-number-card" data-number-card="${escapeHTML(id)}" data-number="${escapeHTML(order.number)}" data-otp-received="false">
@@ -1055,6 +1120,19 @@ function renderNumberOrderCards(orders) {
         <div class="number-card-inbox" id="messages-${escapeHTML(id)}">${otpReceived ? '<div class="loading">Loading received OTP…</div>' : '<div class="loading">Waiting for OTP…</div>'}</div>
       </article>`;
   }).join('');
+  const savedOtps = pruneSavedOtpCache(orders);
+  orders.forEach(order => {
+    const number = String(order.number || '');
+    const saved = savedOtps[number];
+    if (!saved?.otp) return;
+    const id = String(order.id || number);
+    const card = inbox.querySelector('[data-number-card="' + CSS.escape(id) + '"]');
+    const container = inbox.querySelector('#messages-' + CSS.escape(id));
+    if (!card || !container) return;
+    card.dataset.otpReceived = 'true';
+    numberOtpReceived.add(number);
+    container.innerHTML = '<article class="message-item"><div class="message-top"><strong>SMS received</strong><small>' + escapeHTML(saved.receivedAt ? formatFeedTime(saved.receivedAt) : '') + '</small></div><div class="otp">' + escapeHTML(saved.otp) + '</div><p class="sms-message-body">Verification code saved on this device until the number expires.</p></article>';
+  });
   inbox.querySelectorAll('[data-copy-number]').forEach(button => button.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(button.dataset.copyNumber || '');
@@ -1073,7 +1151,7 @@ async function provisionNumber(range, button, provider = 'zenex') {
     if (!number) throw new Error('The provider did not return a valid number. Please refresh the range list and try again.');
     selectedNumber = number;
     try { await navigator.clipboard.writeText(number); } catch { /* Clipboard may require a fresh user gesture. */ }
-    numberOtpReceived.delete(number);
+    removeSavedOtpForNumber(number);
     numberInboxDisplayCleared = false;
     await loadNumberOrders();
     tg?.HapticFeedback?.notificationOccurred('success');
@@ -1099,6 +1177,7 @@ async function loadInboxForOrder(order) {
     const otp = getSmsOtp(message);
     const body = getSmsBody(message);
     const receivedAt = message.created_at || message.timestamp || message.date || '';
+    if (otp) saveOtpSnapshot(order, otp, receivedAt);
     container.innerHTML = `
       <article class="message-item">
         <div class="message-top"><strong>SMS received</strong><small>${escapeHTML(receivedAt ? formatFeedTime(receivedAt) : '')}</small></div>
@@ -1167,9 +1246,10 @@ async function loadNumberOrders() {
     const orders = await callEndpoint('getNumberOrders');
     const now = Date.now();
     activeNumberOrders = (Array.isArray(orders) ? orders : [])
-      .filter(order => order && order.number && ['pending','success'].includes(order.status) && (!order.expires_at || new Date(order.expires_at).getTime() > now))
+      .filter(order => order && order.number && ['pending','success'].includes(order.status) && getOrderExpiryMs(order) > now)
       .sort((a,b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime())
       .slice(0,10);
+    pruneSavedOtpCache(activeNumberOrders);
     if (activeNumberOrders[0]) selectedNumber = String(activeNumberOrders[0].number);
     if (!numberInboxDisplayCleared) renderNumberOrderCards(activeNumberOrders);
     await loadAllNumberInboxes();
@@ -1731,7 +1811,10 @@ async function signOutUser() {
   await logSecurityEvent('global_signout',{scope:'global'});
   const { error } = await supabase.auth.signOut({scope:'global'});
   if (error) alert('Unable to sign out. Please try again.');
-  else window.location.reload();
+  else {
+    clearSavedOtpCache();
+    window.location.reload();
+  }
 }
 function setAnnouncementDot(show) {
  const dot = document.querySelector('#announcement-dot');
@@ -1820,6 +1903,9 @@ async function initializeDashboard(user = null) {
       user = null;
     }
   }
+  inboxOwnerKey = isTelegramWebApp
+    ? 'telegram:' + String(tg?.initDataUnsafe?.user?.id || 'user')
+    : 'supabase:' + String(user?.id || 'guest');
 
   const topNotificationButton = document.querySelector('#topbar-notifications');
   const topNotificationPanel = document.querySelector('#topbar-notification-panel');

@@ -40,7 +40,9 @@ const CARRIER_ALIASES = {
   "turk telekom":"Türk Telekom","stc":"stc","zain":"Zain","du":"du"
 };
 function textValue(value) {
-  return typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '';
+  if (typeof value === 'string' || typeof value === 'number') return String(value).trim();
+  if (value && typeof value === 'object') return textValue(value.name || value.label || value.title || value.key || value.code);
+  return '';
 }
 function countryFromNumber(number) {
   const digits=String(number||'').replace(/\D/g,'');
@@ -71,12 +73,13 @@ function maskRadarNumber(number,country) {
 function normalizeService(item) {
   const values=[item?.service,item?.app,item?.application,item?.platform,item?.service_name,item?.app_name,item?.application_name,item?.product,item?.sender,item?.message,item?.sms,item?.body,item?.text,item?.content]
     .map(textValue).filter(Boolean).join(' ').toLowerCase().replace(/[._-]+/g,' ');
+  const normalized=' '+values.replace(/[^a-z0-9]+/g,' ').trim()+' ';
   const aliases={
     'WhatsApp':['whatsapp','whats app'],'Telegram':['telegram'],'Facebook':['facebook'],'Instagram':['instagram'],
     'TikTok':['tiktok'],'Google':['google','gmail'],'X (Twitter)':['twitter','x.com'],'WeChat':['wechat'],
     'imo':['imo'],'Netflix':['netflix'],'LinkedIn':['linkedin'],'Discord':['discord']
   };
-  for(const name of SERVICE_NAMES) if(aliases[name].some(alias=>values.includes(alias))) return name;
+  for(const name of SERVICE_NAMES) if(aliases[name].some(alias=>normalized.includes(' '+alias.replace(/[^a-z0-9]+/g,' ').trim()+' '))) return name;
   return 'Other';
 }
 function normalizeCarrier(item) {

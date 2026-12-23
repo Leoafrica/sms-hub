@@ -1,9 +1,7 @@
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BackButton } from './components/BackButton.tsx';
-import './style.css';
-import './design-refresh.css';
-import './polish.css';
+import './app.css';
 import { startWebAuth } from './web-auth.js';
 import { supabase } from './supabase.ts';
 
@@ -2284,6 +2282,7 @@ if (isTelegramWebApp) {
 } else {
   startWebAuth({
     onAuthenticated(user, notice = {}) {
+      document.body.classList.remove('web-auth-mode');
       document.querySelector('#app').innerHTML = dashboardMarkup;
       initializeDashboard(user);
       if(user?.id){supabase.auth.getSession().then(({data})=>{const sid=decodeSessionId(data.session?.access_token||''),marker='mrleo-signin-recorded-'+sid;if(sid&&!sessionStorage.getItem(marker)){sessionStorage.setItem(marker,'1');logSecurityEvent('sign_in',{session_id:sid});}});}

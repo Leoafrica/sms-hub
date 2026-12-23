@@ -1,4 +1,4 @@
-name: Deploy MRLEO DIGITAL to TGCloud
+name: Validate MRLEO DIGITAL website
 
 on:
   push:
@@ -9,15 +9,11 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: tgcloud-production
-  cancel-in-progress: false
-
 jobs:
-  build-and-deploy:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout redesign branch
+      - name: Checkout website branch
         uses: actions/checkout@v4
         with:
           ref: fix/radar-professional-ui
@@ -28,9 +24,5 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Build production app
+      - name: Build website
         run: npm run build
-      - name: Deploy to TGCloud
-        run: npx tgcloud push
-        env:
-          TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}

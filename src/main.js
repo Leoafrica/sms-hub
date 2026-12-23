@@ -132,7 +132,7 @@ document.querySelector('#app').innerHTML = `
       </section>
       <section class="panel radar-panel">
         <div class="radar-toolbar">
-          <div><p class="eyebrow">ACTIVITY STREAM</p><h3>Latest messages</h3></div>
+          <div><p class="eyebrow">ACTIVITY STREAM</p><h3>Latest public activity</h3></div>
         </div>
         <div id="feed" class="feed-list radar-feed">
           <div class="loading">Connecting to live activity…</div>

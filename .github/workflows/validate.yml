@@ -24,6 +24,11 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Check serverless module syntax
+        run: |
+          while IFS= read -r file; do
+            node --input-type=module --check < "$file"
+          done < <(find tgcloud -type f -name '*.js' | sort)
       - name: Type check
         run: npm run typecheck
       - name: Build
